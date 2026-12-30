@@ -1,3 +1,5 @@
-# Rabatz im Browser
+# Rabatz
 
-Testseite für Partyspiele, die Mikrofon oder Neigen brauchen. Aufnahmen bleiben auf dem Handy.
+Kostenlose Partyspiele für ein Handy, das herumgeht: https://deadwaddawd.github.io/rabitz-/
+
+Aufnahmen und Namen bleiben auf dem Handy.
