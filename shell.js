@@ -1,8 +1,9 @@
 // Zack (intern: Rabatz): gemeinsame Hülle. Spiele melden sich mit Rabatz.register({...}) an.
 window.Rabatz=(()=>{
 const COLORS=['#d3142e','#1440b8','#0a7a4b','#7a22b5','#b34700','#00708a','#b0126e','#4a4f12','#5b3a1e','#33415c','#8c0f3f','#1f6f1f','#5a35d6','#9a5b00','#0d5c63','#444'];
-// Website: Diese Spiele brauchen die KI und öffnen sich in Claude
-const CLAUDE='https://claude.ai/artifact/7TSsWe2qyHJRUNEJKZviXK',KI={teuerstes:1,ueberleb:1},KI_PLUS={fotojagd:1,team:1},standalone=()=>navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+// In der Fassung für die Website setzt bauen.py hier die Adresse ein: Diese Spiele brauchen die KI und öffnen sich in Claude
+const CLAUDE='https://claude.ai/artifact/7TSsWe2qyHJRUNEJKZviXK',KI={teuerstes:1,ueberleb:1},KI_PLUS={fotojagd:1,team:1},WEB='https://deadwaddawd.github.io/rabitz-/';
+const standalone=()=>navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
 const games={},ORDER=['rueckwaerts','teuerstes','ueberleb','imposter','duell','fotojagd','stirnraten','finger','luegt','koepfe','ranking','schaetzen','werwolf','kritzeln','wetten','zehn','team','eher','code','tabu','bombe','wer-eher','wahrheit','bingo'],
 TAGS={rueckwaerts:'raten',duell:'zocken',code:'zocken',finger:'zocken',kritzeln:'raten',stirnraten:'raten',tabu:'raten',schaetzen:'raten',teuerstes:'raten',wetten:'raten',imposter:'bluff',luegt:'bluff',werwolf:'bluff',koepfe:'fragen','wer-eher':'fragen',wahrheit:'fragen',eher:'fragen',zehn:'fragen',ranking:'fragen',ueberleb:'zocken',fotojagd:'zocken',team:'zocken',bombe:'zocken',bingo:'zocken'},CATS=[['','Alles'],['bluff','Bluffen'],['raten','Raten'],['fragen','Fragen'],['zocken','Zocken']];
 const $=(s,r=document)=>r.querySelector(s);
@@ -56,8 +57,9 @@ const mic=(btn,input,hint)=>{const SR=window.SpeechRecognition||window.webkitSpe
 const micStop=()=>{rec?.abort();rec=null};
 const MIC='<svg class="mic" viewBox="0 0 24 24" width="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.500v3"/></svg>';
 
-const VERSION='2.1',BAU='31.12.2026, 00:05 (b8afdd)';
-let players=store.get('players',[]),sel=[],cur=null,live=null;
+const VERSION='2.2',BAU='31.12.2026, 00:31 (9fed09)';
+let players=store.get('players',[]),sel=[],cur=null,live=null,dazu=false;
+const cat={w:'',all:false,y:0,neu:true}; // Startseite merkt sich Filter und Stelle
 const app=()=>$('#app'),top=()=>$('#top');
 const theme=g=>{const s=document.documentElement.style;for(const k of['--bg','--ink','--accent','--on'])s.removeProperty(k);if(g){s.setProperty('--bg',g.color);s.setProperty('--ink',g.ink);s.setProperty('--accent',g.accent);s.setProperty('--on',g.on||'#1c0a12')}};
 // Passt ein Bild auf den Schirm, wird das Scrollen abgeschaltet. Ist es nur knapp zu hoch, wird es ein wenig verkleinert.
@@ -71,8 +73,11 @@ const soGehts='<button class="btn2 sg" data-regeln>So geht’s</button>';
 const fenster=(titel,html)=>{$('dialog.regeln')?.remove();const d=document.createElement('dialog');d.className='regeln';d.setAttribute('aria-label',titel);
  d.innerHTML=`<h2>${esc(titel)}</h2>${html}<button class="btn" data-zu>Alles klar</button>`;
  d.onclick=e=>{if(e.target===d||e.target.closest('[data-zu]'))d.close()};d.onclose=()=>{d.remove();if(!$('dialog[open]'))document.documentElement.classList.remove('dunkel')};document.body.append(d);d.showModal();document.documentElement.classList.add('dunkel');d.scrollTop=0;fx.pop(d);return d};
-const regeln=g=>fenster('So geht’s',`<ol>${((window.claude&&g.rulesKi)||g.rules).map(r=>`<li>${esc(r)}</li>`).join('')}</ol>`);
-addEventListener('click',e=>{if(e.target.closest?.('[data-regeln]')&&games[cur])regeln(games[cur])});
+const regeln=g=>{const L=live,an=L?L.timers.filter(t=>t.an):[];an.forEach(t=>t.pause());fenster('So geht’s',`<ol>${((window.claude&&g.rulesKi)||g.rules).map(r=>`<li>${esc(r)}</li>`).join('')}</ol>`).addEventListener('close',()=>{if(live===L)an.forEach(t=>t.resume())})};
+addEventListener('click',e=>{if(e.target.closest?.('[data-regeln]')&&games[cur]){if(live)$('.psb')?.click();regeln(games[cur])}});
+const TON=()=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.500v5h4l5.500 4.500V5L7 9.500z" fill="currentColor"/>${mute?'<path d="M16 9.500l5 5M21 9.500l-5 5"':'<path d="M15.500 9q2.500 3 0 6M18.500 6.500q5 5.500 0 11"'} fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"/></svg>`;
+const ZAHN='<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5.200" stroke-width="3.600"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4M4.600 4.600l2.800 2.800M16.600 16.600l2.800 2.800M4.600 19.400l2.800-2.800M16.600 7.400l2.800-2.800" stroke-width="3.400"/></g></svg>';
+addEventListener('click',e=>{const b=e.target.closest?.('[data-ton]');if(!b)return;mute=!mute;store.set('mute',mute);b.innerHTML=TON();b.setAttribute('aria-label',mute?'Ton einschalten':'Ton ausschalten');sound.pop()});
 // Zweimal tippen für alles, was sich nicht zurücknehmen lässt: if(!sure(knopf))return
 const sure=b=>{if(b.dataset.arm)return true;b.dataset.arm=1;const t=b.textContent;b.textContent='Sicher? Nochmal tippen';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=t}},2500);return false};
 // Zurück-Geste: aus dem Spiel zur Spieleliste statt aus der Seite. Eingebettet (Claude) bleibt der Verlauf unberührt
@@ -101,7 +106,7 @@ const plus=e=>e.p?punkte(e.p).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([n,x])
 function eintragen(e){if(!party)return;
  if(e.p){const da=new Map(party.l.flatMap(x=>x.p||[]).map(([n])=>[klein(n),n]));e.p=e.p.map(([n,x])=>[da.get(klein(n))??n,x])}
  const i=party.l.findIndex(x=>x.l===e.l),alt=party.l[i];if(alt&&JSON.stringify(alt.p)===JSON.stringify(e.p))return;
- e.t=alt?.t||Date.now();if(alt)party.l[i]=e;else party.l.push(e);partySpeichern();meldung(`<b>Party</b> ${plus(e)}`)}
+ e.t=alt?.t||Date.now();if(alt)party.l[i]=e;else party.l.push(e);partySpeichern();if(cur==='duell')meldung(`<b>Party</b> ${plus(e)}`)}
 function partyEnde(){const q=party;party=null;partySpeichern();store.del('sprung');if(q?.l.length)store.set('partys',[{t:q.t,n:q.l.length,r:tabelle(q).map(a=>[a.n,a.x,a.s])},...store.get('partys',[])].slice(0,20));return q}
 // Zahlencode aus Claude: Spiel (1), Zufall (2), Plätze in der Reihenfolge des Alphabets (je 1), Prüfzahl (6)
 const CODES=['teuerstes','ueberleb','fotojagd','team'],klein=n=>n.trim().toLowerCase(),abc=l=>[...l].sort((a,b)=>klein(a)<klein(b)?-1:1);
@@ -111,20 +116,24 @@ const gruppen=(l,n)=>n===0?[[]]:l.length<n?[]:[...gruppen(l.slice(1),n-1).map(x=
 const codeLesen=t=>{const c=String(t).replace(/\D/g,''),n=c.length-9,g=CODES[+c[0]-1];if(n<1||n>players.length||!g)return null;
  const k=c.slice(0,-6),l=gruppen(abc(players),n).filter(x=>pruef(k,x)===c.slice(-6));return l.length===1?{l:'c'+c,g,k:c,p:l[0].map((x,i)=>[x,+c[3+i]])}:null};
 // In Claude, wenn der Absprung aus dem Partymodus kam: Code zeigen und kopieren
-function codeZeigen(g,p,me,L){if(!window.claude||party||me.code||!CODES.includes(g)||Date.now()-store.get('mitcode',0)>12*36e5)return;const c=me.code=L.code??=codeAus(g,p);let ok=false;
- const kopieren=()=>{try{return navigator.clipboard.writeText(c).then(()=>ok=true,()=>false)}catch{return Promise.resolve(false)}};kopieren();
- setTimeout(()=>{if(me.dead)return;const d=fenster('Ergebnis für eure Party',`<p class="code">${c.replace(/(.{3})(?=.)/g,'$1 ')}</p><p data-m>${ok?'Der Code ist schon kopiert. Geht zurück zu Zack, dort wird er abgefragt.':'Kopiert den Code und geht zurück zu Zack, dort wird er abgefragt.'}</p><button class="btn" data-k>Code kopieren</button>`),z=$('[data-zu]',d);z.className='btn2';z.textContent='Schließen';
-  $('[data-k]',d).onclick=async e=>{const b=e.currentTarget;const r=await kopieren();$('[data-m]',d).textContent=r?'Kopiert! Jetzt zurück zu Zack.':'Kopieren geht hier nicht. Merkt euch die Zahlen oder macht ein Bildschirmfoto.';if(r){b.textContent='Kopiert';sound.good()}}},1800)}
+function codeZeigen(g,p,me,L){const m=store.get('mitcode',0),web=store.get('mitweb',0);if(!window.claude||party||me.code||!CODES.includes(g)||Date.now()-m>12*36e5)return;const c=me.code=L.code??=codeAus(g,p);
+ const kopieren=()=>{try{return navigator.clipboard.writeText(c).then(()=>true,()=>false)}catch{return Promise.resolve(false)}};
+ setTimeout(()=>{if(me.dead)return;const d=fenster('Ergebnis für eure Party',`<p class="code">${c.replace(/(.{3})(?=.)/g,'$1 ')}</p><p data-m>${web?'Ein Tipp bringt euch zurück, das Ergebnis geht mit.':'Kopiert den Code und geht zurück zu Zack, dort wird er abgefragt.'}</p>${web?`<a class="btn" data-k target="_blank" rel="noopener" href="${WEB}#code-${c}">Zurück zu Zack</a>`:'<button class="btn" data-k>Code kopieren</button>'}`),z=$('[data-zu]',d);z.className='btn2';z.textContent='Schließen';
+  $('[data-k]',d).onclick=async e=>{const b=e.currentTarget,r=await kopieren();if(web){$('[data-m]',d).textContent=r?'Der Code ist zur Sicherheit auch kopiert.':'';return}$('[data-m]',d).textContent=r?'Kopiert! Jetzt zurück zu Zack.':'Kopieren geht hier nicht. Merkt euch die Zahlen oder macht ein Bildschirmfoto.';if(r){b.textContent='Kopiert';sound.good()}}},1800)}
 // Zurück auf der Website: einmal nachfragen, danach bleibt nur der kleine Hinweis auf der Startseite
 const sprung=()=>{const s=store.get('sprung',null);return party&&s&&games[s.id]&&Date.now()-s.t<8*36e5?s:null};
 function abfrage(){const s=sprung();if(!party)return;if(s){s.gefragt=1;store.set('sprung',s)}
- const d=fenster(s?'Wie ging es aus?':'Code eintragen',`<p>${s?esc(spielName(s.id))+': ':''}Claude hat euch nach dem Spiel einen Zahlencode kopiert.</p><button class="btn" data-ein>Code einfügen</button><form class="add"><input inputmode="numeric" autocomplete="off" aria-label="Zahlencode" placeholder="Oder Code eintippen"><button>Fertig</button></form><p class="hint" role="status" data-m></p><div class="row"><button class="btn2" data-hand>Ohne Code</button><button class="btn2" data-nix>${s?'Nicht gespielt':'Abbrechen'}</button></div>`);
+ const d=fenster(s?'Wie ging es aus?':'Code eintragen',`<p>${s?esc(spielName(s.id))+': ':''}Tippt in Claude am Spielende auf „Code kopieren“ und fügt ihn hier ein.</p><button class="btn" data-ein>Code einfügen</button><form class="add"><input inputmode="numeric" autocomplete="off" aria-label="Zahlencode" placeholder="Oder Code eintippen"><button>Fertig</button></form><p class="hint" role="status" data-m></p><div class="row"><button class="btn2" data-hand>Ohne Code</button><button class="btn2" data-nix>${s?'Nicht gespielt':'Abbrechen'}</button></div>`);
  $('.btn[data-zu]',d).remove();const m=t=>{$('[data-m]',d).textContent=t;sound.bad();fx.shake($('.add',d))};
- const nimm=t=>{if(!/\d/.test(t))return m('Da ist kein Code. Kopiert ihn in Claude nochmal oder tippt ihn ein.');const e=codeLesen(t);if(!e)return m('Der Code passt nicht. Heißen in Claude alle genau wie hier? Sonst geht „Ohne Code“.');
+ const nimm=t=>{if(!/\d/.test(t))return m('Da ist kein Code. Kopiert ihn in Claude nochmal oder tippt ihn ein.');const e=codeLesen(t);if(!e)return m('Der Code passt nicht. Wurden zwischendurch Namen geändert? Dann geht „Ohne Code“.');
   if(party.l.some(x=>x.k===e.k))return m('Dieses Ergebnis habt ihr schon eingetragen.');eintragen(e);store.del('sprung');sound.win();d.close();partySeite()};
  $('[data-ein]',d).onclick=async()=>{let t;try{t=await navigator.clipboard.readText()}catch{return m('Einfügen hat nicht geklappt. Tippt den Code hier ein.')}nimm(t)};
  $('.add',d).onsubmit=e=>{e.preventDefault();nimm($('input',d).value)};
  $('[data-hand]',d).onclick=()=>{d.close();vonHand(s?.id)};$('[data-nix]',d).onclick=()=>{store.del('sprung');d.close();if(cur==='party')partySeite();else if(!cur)home()}}
+// Der Rückweg-Link aus Claude: …#code-123… trägt das Ergebnis ohne Tippen ein
+function codeLink(){const c=/^#code-(\d{10,30})$/.exec(location.hash)?.[1];if(!c)return false;try{history.replaceState(null,'',base())}catch{}
+ const e=party&&codeLesen(c);if(e&&!party.l.some(x=>x.k===e.k)){eintragen(e);store.del('sprung');sound.win();partySeite()}
+ else{party?partySeite():home();if(!party||!e)fenster('Code aus Claude',`<p class="code">${c.replace(/(.{3})(?=.)/g,'$1 ')}</p><p>${party?'Der Code passt nicht zu den Namen hier. Tragt das Ergebnis „Von Hand“ ein.':'In diesem Fenster läuft keine Party. Öffnet Zack dort, wo ihr die Party gestartet habt, und fügt den Code ein.'}</p>`)}return true}
 const zurueck=()=>{const s=sprung();if(s&&!s.gefragt&&!live&&!document.hidden&&!$('dialog[open]')&&Date.now()-s.t>4000)abfrage()};
 document.addEventListener('visibilitychange',()=>setTimeout(zurueck,350));addEventListener('pageshow',()=>setTimeout(zurueck,600));
 addEventListener('click',e=>{const a=e.target.closest?.('[data-sprung]');if(a&&party)store.set('sprung',{id:a.dataset.sprung,t:Date.now()})});
@@ -151,67 +160,80 @@ ${p.l.length?`<h3>Gespielt</h3><div class="panel verlauf">${[...p.l].reverse().m
   else if('aus'in d){if(!sure(b))return;const q=partyEnde();q.l.some(x=>x.p)?partySeite(q):raus()}
   else if(d.wer){const m={};for(const e of p.l){const i=e.p?e.p.findIndex(x=>x[0]===d.wer):-1;if(i<0)continue;(m[e.g]??=[]).push([e.p[i][1],punkte(e.p)[i][1]])}
    fenster(d.wer,`<ul class="verl">${Object.entries(m).map(([g,l])=>`<li><b>${esc(g?spielName(g):'Anderes Spiel')}</b><br>${l.map(([x,y])=>`Platz ${x} (+${y})`).join(', ')}</li>`).join('')}</ul>`)}}}
-function clear(){micStop();$('.meldung')?.remove();if(live){live.dead=true;live.timers.forEach(t=>t.stop());live.offs.forEach(f=>{try{f()}catch{}});live=null}
+const stopp=()=>{if(live){live.dead=true;live.timers.forEach(t=>t.stop());live.offs.forEach(f=>{try{f()}catch{}});live=null}};
+// Endbild jedes Spiels: neben „Nochmal“ das Zahnrad, darüber bei laufender Party der Stand
+function schlussbild(k){if(k.closest('.nochmal'))return;const w=document.createElement('div'),z=document.createElement('button');w.className='nochmal';z.className='zahn';z.innerHTML=ZAHN;z.setAttribute('aria-label','Einstellungen ändern');z.onclick=e=>{e.stopPropagation();sound.tap();live?.nochmal(false)};
+ if(getComputedStyle(k).position==='sticky')w.classList.add('haft');k.style.position='static';k.before(w);w.append(k,z);
+ if(party?.l.length){const t=tabelle(party);if(t.length){const b=document.createElement('button');b.className='pstand';b.innerHTML=`<b>Party</b><span>${t.slice(0,4).map(a=>`${esc(a.n)} ${a.x}`).join(', ')}</span>`;b.onclick=e=>{e.stopPropagation();sound.tap();stopp();partySeite()};w.before(b)}}}
+function clear(){micStop();$('.meldung')?.remove();stopp();
  const o=app(),n=document.createElement('main');n.id='app';o.replaceWith(n);scrollTo(0,0);let head='',ended=false;$('dialog.regeln')?.close();
  new MutationObserver(()=>{const h=n.querySelector('h1,h2'),t=h?.textContent||'';if(h&&t!==head){head=t;fx.pop(h)}
-  const e=!!live&&cur!=='duell'&&[...n.querySelectorAll('.btn')].some(b=>/^(Nochmal|Revanche)/.test(b.textContent.trim()));if(e&&!ended&&!n.querySelector('[data-still]')){fx.confetti();sound.win()}ended=e;passt()}).observe(n,{childList:true,subtree:true});return n}
-const plHTML=ohne=>`${ohne?'':`<div class="players">${players.map((p,i)=>`<span class="pl" style="--c:${COLORS[i%COLORS.length]}"><span>${esc(p)}</span><button data-rm="${i}" aria-label="${esc(p)} entfernen">×</button></span>`).join('')}</div>`}
-<form class="add"><input id="newpl" maxlength="16" autocomplete="off" enterkeyhint="done" placeholder="${players.length?'Noch jemand?':'Wer spielt mit?'}" aria-label="Name"><button type="button" data-mic aria-label="Name einsprechen">${MIC}</button><button>Dazu</button></form><p class="hint" id="plh" role="status"></p>`;
+  const k=!!live&&cur!=='duell'&&[...n.querySelectorAll('.btn')].find(b=>/^(Nochmal|Revanche)/.test(b.textContent.trim())),e=!!k;if(e)schlussbild(k);
+  if(e!==ended&&live){const b=$('#top [data-top]');if(b)b.textContent=e?'Alle Spiele':'Beenden'}
+  if(e&&!ended&&!n.querySelector('[data-still]')){const los=()=>{if(n.isConnected){fx.confetti();sound.win()}};if(n.querySelector('.podest.neu'))setTimeout(los,1500);else los()}ended=e;passt()}).observe(n,{childList:true,subtree:true});return n}
+// Namen als farbige Knöpfe. wahl: Antippen lässt aussetzen, sonst löscht das ×. Das Eingabefeld klappt über „+“ auf
+const plHTML=(min,wahl)=>{const offen=dazu||players.length<min;return`<div class="players">${players.map((p,i)=>wahl?`<button class="pl" style="--c:${COLORS[i%COLORS.length]}" data-sel="${i}" aria-pressed="${wahl.includes(p)}"><span>${esc(p)}</span></button>`:`<span class="pl" style="--c:${COLORS[i%COLORS.length]}"><span>${esc(p)}</span><button data-rm="${i}" aria-label="${esc(p)} entfernen">×</button></span>`).join('')}${offen?'':'<button class="plus" data-plus aria-label="Noch jemanden eintragen">+</button>'}</div>${offen?`
+<form class="add"><input id="newpl" maxlength="16" autocomplete="off" enterkeyhint="done" placeholder="${players.length?'Noch jemand?':'Wer spielt mit?'}" aria-label="Name"><button type="button" data-mic aria-label="Name einsprechen">${MIC}</button><button>Dazu</button></form>`:''}<p class="hint" id="plh" role="status"></p>`};
 function wirePlayers(root,redraw){
- root.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){players.splice(+b.dataset.rm,1);store.set('players',players);redraw()}
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(e.target.closest('[data-plus]')){dazu=true;redraw();$('#newpl').focus()}if(b){players.splice(+b.dataset.rm,1);store.set('players',players);redraw()}
   const m=e.target.closest('.add [data-mic]');if(m)mic(m,$('#newpl'),$('#plh'))});
  root.addEventListener('submit',e=>{if(!e.target.matches('.add'))return;e.preventDefault();const v=$('#newpl').value.trim(),h=$('#plh');if(!v)return;
   if(players.length>=16)return h.textContent='Mehr als 16 passen nicht rein.';if(players.some(p=>p.toLowerCase()===v.toLowerCase()))return h.textContent='Diesen Namen gibt es schon.';
-  micStop();players.push(v);store.set('players',players);const voice=e.target.dataset.voice;redraw();if(!voice)$('#newpl').focus()})}
-const partyKnopf=()=>{const t=party?tabelle(party):[],s=sprung();return`<button class="pk" data-party>${s?`<b>Party</b><span>Ergebnis von ${esc(spielName(s.id))} fehlt noch</span>`:party?`<b>Party läuft</b><span>${t.length?t.slice(0,3).map(a=>`${esc(a.n)} ${a.x}`).join(', '):'Noch keine Punkte'}</span>`:'<b>Partymodus</b><span>Punkte über alle Spiele sammeln</span>'}</button>`};
+  micStop();players.push(v);dazu=true;store.set('players',players);const voice=e.target.dataset.voice;redraw();if(!voice)$('#newpl').focus()})}
+const partyKnopf=()=>{const t=party?tabelle(party):[],s=sprung();return`<button class="pk" data-party>${s?`<b>Party</b><span>Ergebnis von ${esc(spielName(s.id))} fehlt noch</span>`:party?`<b>Party läuft</b><span>${t.length?t.slice(0,3).map(a=>`${esc(a.n)} ${a.x}`).join(', '):'Noch keine Punkte'}</span>`:'<b>Partymodus</b><span>Punkte über alle Spiele</span>'}</button>`};
 const range=g=>g.min===g.max?`Genau ${g.min} Spieler`:g.max>=16?(g.min>1?`Ab ${g.min} Spielern`:'Beliebig viele'):`${g.min} bis ${g.max} Spieler`;
-function home(){zeit();if(party&&Date.now()-(party.z||party.t)>20*36e5)partyEnde();cur=null;theme();store.del('session');if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}top().innerHTML='';
- const el=clear();el.className='home';let q='',cat='',all=false,such=false;
- const fits=g=>players.length<2||all||(g.min<=players.length&&g.max>=players.length);
- const list=()=>ORDER.map(id=>games[id]).filter(g=>g&&(q?(g.title+' '+g.tag+' '+(TAGS[g.id]||'')+' '+(g.words||'')).toLowerCase().includes(q):fits(g)&&(!cat||TAGS[g.id]===cat)));
+function home(){zeit();dazu=false;if(party&&Date.now()-(party.z||party.t)>20*36e5)partyEnde();cur=null;theme();store.del('session');if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}top().innerHTML='';
+ const el=clear();el.className='home';let q='',such=false;
+ const fits=g=>players.length<2||cat.all||(g.min<=players.length&&g.max>=players.length);
+ const list=()=>ORDER.map(id=>games[id]).filter(g=>g&&(q?(g.title+' '+g.tag+' '+(TAGS[g.id]||'')+' '+(g.words||'')).toLowerCase().includes(q):fits(g)&&(!cat.w||TAGS[g.id]===cat.w)));
  const tiles=()=>{const l=list(),n=players.length,f=$('.found',el);
-  f.classList.toggle('neu',!q);f.innerHTML=`<p class="hint">${q?`${l.length} gefunden`:n<2?'Tragt eure Namen ein, dann seht ihr nur Spiele, die passen.':all?'Alle Spiele, auch für andere Gruppengrößen.':`${l.length} Spiele passen zu ${n} Leuten.`}${n>1&&!q?` <button class="link" data-all>${all?'Nur passende':'Alle zeigen'}</button>`:''}</p>
-<div class="tiles">${l.map((g,i)=>`<button class="tile" data-game="${g.id}" style="--i:${Math.min(i,8)};--pc:${g.color};--pi:${g.ink}">${g.art}<span class="big">${esc(g.title)}</span><b>${esc(g.tag)}</b><small>${range(g)}${KI[g.id]?'<br>Öffnet in Claude':''}</small></button>`).join('')||'<p class="panel">Nichts gefunden. Versuch es mit „raten“ oder „bluff“.</p>'}</div>`};
- const d=()=>{el.innerHTML=`<header data-logo>${HERO}</header>${plHTML()}${standalone()||!/iPhone|iPad/.test(navigator.userAgent)?'':'<details class="panel"><summary>Ohne Leisten spielen</summary><p>Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Über das neue Symbol startet Zack im Vollbild.</p></details>'}${partyKnopf()}<div class="find">${such?`<input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Spiel suchen" aria-label="Spiel suchen" value="${esc(q)}"><button class="ic" data-such aria-label="Suche schließen">×</button>`:`<button class="ic" data-such aria-label="Spiel suchen">${LUPE}</button><button class="ic wf" data-luck aria-label="Überrasch uns: zufälliges Spiel">${WUERFEL}</button><div class="cats">${CATS.map(([k,t])=>`<button class="chip" data-cat="${k}" aria-pressed="${cat===k}">${t}</button>`).join('')}</div>`}</div><div class="found"></div>${document.fullscreenEnabled?'<button class="link" data-full>Vollbild an oder aus</button>':''}<button class="link" data-mute>${mute?'Ton einschalten':'Ton ausschalten'}</button><button class="link" data-dev>Version ${VERSION}</button>`;tiles()};
+  f.classList.toggle('neu',!q&&cat.neu);cat.neu=false;f.innerHTML=`<p class="hint">${q?`${l.length} gefunden`:n<2?'Tragt eure Namen ein, dann seht ihr nur Spiele, die passen.':cat.all?'Alle Spiele, auch für andere Gruppengrößen.':`${l.length} Spiele passen zu ${n} Leuten.`}${n>1&&!q?` <button class="link" data-all>${cat.all?'Nur passende':'Alle zeigen'}</button>`:''}</p>
+<div class="tiles">${l.map((g,i)=>`<button class="tile" data-game="${g.id}" style="--i:${Math.min(i,8)};--pc:${g.color};--pi:${g.ink}">${g.art}<span class="big">${esc(g.title)}</span><b>${esc(g.tag)}</b><small>${range(g)}${KI[g.id]?'<br>Öffnet in Claude':''}</small></button>`).join('')||'<p class="panel">Nichts gefunden. Versuch es mit „raten“ oder „bluff“.</p>'}</div>`;sichtbar(f)};
+ const d=()=>{const kl=players.length>1;el.innerHTML=`<header data-logo class="${kl?'klein':''}">${HERO}</header>${plHTML(2)}${VOLLBILD()}${partyKnopf()}<div class="find">${such?`<input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Spiel suchen" aria-label="Spiel suchen" value="${esc(q)}"><button class="ic" data-such aria-label="Suche schließen">×</button>`:`<button class="ic" data-such aria-label="Spiel suchen">${LUPE}</button><button class="ic wf" data-luck aria-label="Überrasch uns: zufälliges Spiel">${WUERFEL}</button><div class="cats">${CATS.map(([k,t])=>`<button class="chip" data-cat="${k}" aria-pressed="${cat.w===k}">${t}</button>`).join('')}</div>`}</div><div class="found"></div>${document.fullscreenEnabled?'<button class="link" data-full>Vollbild an oder aus</button>':''}<button class="link" data-mute>${mute?'Ton einschalten':'Ton ausschalten'}</button><button class="link" data-dev>Version ${VERSION}</button>`;tiles()};
  d();wirePlayers(el,d);
  // Logo antippen: Knall. Fünfmal schnell hintereinander öffnet den Dev-Modus
  let tipps=0,tippT;el.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-logo]'))return;clearTimeout(tippT);tippT=setTimeout(()=>tipps=0,900);sound.pop();
   if(!calm()){$('.knall',el)?.animate([{transform:'scale(1)'},{transform:'scale(1.13) rotate(4deg)',offset:.35},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});$('.wort',el)?.animate([{transform:'scale(1)'},{transform:'scale(.86) rotate(-5deg)',offset:.3},{transform:'scale(1.08)',offset:.65},{transform:'scale(1)'}],{duration:380});el.querySelectorAll('.typ').forEach((t,i)=>t.animate([{transform:'translateY(0)'},{transform:'translateY(-16px)',offset:.4},{transform:'translateY(0)'}],{duration:360,delay:i*45,easing:'ease-out'}))}
   if(++tipps>=5){tipps=0;setTimeout(devTor,150)}});
- // Ab und zu wackelt ein sichtbares Spielbild
- if(!calm()){const w=setInterval(()=>{if(!el.isConnected)return clearInterval(w);if(document.hidden||$('dialog[open]'))return;const l=[...el.querySelectorAll('.tile>svg')].filter(x=>{const r=x.getBoundingClientRect();return r.top>-20&&r.bottom<innerHeight+40});
-  l[Math.floor(Math.random()*l.length)]?.animate([0,-5,5,-4,3,0].map((x,i)=>({transform:`rotate(${x}deg) scale(${i&&i<5?1.07:1})`})),{duration:800,easing:'ease-in-out'})},1500)}
+ if(cat.y)scrollTo(0,cat.y);
  el.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value.trim().toLowerCase();tiles()}});
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset;
-  if('cat'in t){const x=b.parentNode.scrollLeft;cat=t.cat;q='';d();$('.cats',el).scrollLeft=x}else if('such'in t){such=!such;q='';d();if(such)$('#q').focus()}else if('all'in t){all=!all;tiles()}else if('mute'in t){mute=!mute;store.set('mute',mute);b.textContent=mute?'Ton einschalten':'Ton ausschalten'}
-  else if('dev'in t)devTor();else if('party'in t){partySeite();if(sprung())abfrage()}else if('full'in t)full();else if('luck'in t){const l=list();if(!l.length)return;const tl=[...el.querySelectorAll('.tile')];sound.drum(700);if(!calm())$('svg',b).animate([{transform:'none'},{transform:'translateY(-14px) rotate(220deg) scale(1.15)',offset:.35},{transform:'translateY(0) rotate(540deg)',offset:.7},{transform:'translateY(-4px) rotate(640deg)',offset:.85},{transform:'rotate(720deg)'}],{duration:800,easing:'ease-out'});let i=0;const w=Math.floor(Math.random()*l.length);const h=setInterval(()=>{if(!el.isConnected)return clearInterval(h);fx.pop(tl[Math.floor(Math.random()*tl.length)]);if(++i>7){clearInterval(h);sound.pop();intro(l[w].id)}},90)}
-  else if(t.game){sound.pop();intro(t.game)}})}
-const kopf=g=>`<div class="art">${g.art}</div><h1 class="center">${esc(g.title)}</h1><p class="center">${esc(g.tag)}</p>${soGehts}`;
-function intro(id){const g=games[id];zeit();cur=id;theme(g);store.del('session');sel=players.slice(0,g.max);spur(id);
- if(KI[id]){top().innerHTML='<button data-top>Alle Spiele</button>';$('[data-top]').onclick=raus;const el=clear();el.className='intro';
-  el.innerHTML=`${kopf(g)}<p class="center wer">Hier spielt die KI mit. Das Spiel öffnet sich deshalb in Claude, ${party?'tragt dort dieselben Namen ein. Am Ende bekommt ihr einen Zahlencode, den ihr hier für die Party einfügt':'eure Namen tragt ihr dort nochmal ein'}.</p><a class="btn" data-sprung="${id}" href="${CLAUDE}#${id}${party?'-party':''}">In Claude spielen</a>`;return}
+  if('cat'in t){const x=b.parentNode.scrollLeft;cat.w=t.cat;q='';d();$('.cats',el).scrollLeft=x}else if('such'in t){such=!such;q='';d();if(such)$('#q').focus()}else if('all'in t){cat.all=!cat.all;tiles()}else if('mute'in t){mute=!mute;store.set('mute',mute);b.textContent=mute?'Ton einschalten':'Ton ausschalten'}
+  else if('dev'in t)devTor();else if('party'in t){partySeite();if(sprung())abfrage()}else if('full'in t)full();else if('luck'in t){const S=store.get('stat',{}),neulich=Object.keys(S).filter(k=>S[k].t>Date.now()-12*36e5).sort((a,b)=>S[b].t-S[a].t),alle=list(),echt=alle.filter(g=>!['bingo','finger'].includes(g.id)),frisch=echt.filter(g=>!neulich.slice(0,5).includes(g.id)),l=frisch.length?frisch:echt.length?echt:alle;if(!l.length)return;const tl=[...el.querySelectorAll('.tile')];sound.drum(700);if(!calm())$('svg',b).animate([{transform:'none'},{transform:'translateY(-14px) rotate(220deg) scale(1.15)',offset:.35},{transform:'translateY(0) rotate(540deg)',offset:.7},{transform:'translateY(-4px) rotate(640deg)',offset:.85},{transform:'rotate(720deg)'}],{duration:800,easing:'ease-out'});let i=0;const w=Math.floor(Math.random()*l.length);const h=setInterval(()=>{if(!el.isConnected)return clearInterval(h);fx.pop(tl[Math.floor(Math.random()*tl.length)]);if(++i>7){clearInterval(h);sound.pop();cat.y=scrollY;intro(l[w].id)}},90)}
+  else if(t.game){sound.pop();cat.y=scrollY;intro(t.game)}})}
+const VOLLBILD=()=>!CLAUDE||standalone()||!/iPhone|iPad/.test(navigator.userAgent)?'':'<details class="panel"><summary>Ohne Leisten spielen</summary><p>Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Über das neue Symbol startet Zack im Vollbild.</p></details>';
+// Spielbilder bewegen sich nur, solange man sie sieht
+let auge;const sichtbar=f=>{auge?.disconnect();if(!('IntersectionObserver'in window))return;auge=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('da',x.isIntersecting)),{rootMargin:'20px'});f.querySelectorAll('.tile').forEach(t=>auge.observe(t))};
+// Startknopf in der Einrichtung jedes Spiels: „Los geht’s“ drückt ihn nach der ersten Partie gleich mit, „Nochmal“ auch
+const START={teuerstes:'[data-do=begin]',ueberleb:'[data-a=begin]',schaetzen:'[data-a=begin]',kritzeln:'[data-a=begin]',wetten:'[data-a=begin]',tabu:'[data-a=begin]',luegt:'[data-a=begin]',imposter:'[data-a=deal]',werwolf:'[data-a=deal]',bingo:'[data-a=deal]',duell:'[data-los]',fotojagd:'[data-do=go]',stirnraten:'[data-go]',koepfe:'[data-a=go]',ranking:'[data-a=go]',team:'[data-a=go]',code:'[data-a=go]','wer-eher':'[data-a=go]',zehn:'[data-start]',eher:'[data-a=new]',bombe:'[data-a=los]',wahrheit:'[data-a=los]'};
+const kennt=(id,n)=>!!store.get('stat',{})[id]?.n&&!!START[id]&&id!=='bingo'&&!(id==='tabu'&&n>3)&&!(id==='werwolf'&&!store.get('werwolf.cfg2.'+n,null));
+// Sprung zu Claude: Die Namen reisen im Link mit, …#teuerstes-party-Tom-Anna. Alles außer Buchstaben und Ziffern wird zu Z + vier Zeichen
+const nameAus=n=>[...n].flatMap(c=>c.split('')).map(c=>c==='Z'?'ZZ':/[A-Za-z0-9]/.test(c)?c:'Z'+c.charCodeAt(0).toString(16).padStart(4,'0')).join(''),nameEin=t=>t.replace(/Z(Z|[0-9a-f]{4})/g,(_,x)=>x==='Z'?'Z':String.fromCharCode(parseInt(x,16))).trim().slice(0,16);
+const ziel=(id,namen)=>`${CLAUDE}#${id}-${party?standalone()?'party':'partyweb':'mit'}${namen.map(n=>'-'+nameAus(n)).join('')}`;
+function intro(id){const g=games[id];zeit();dazu=false;cur=id;theme(g);store.del('session');spur(id);
  top().innerHTML='<button data-top>Alle Spiele</button>';$('[data-top]').onclick=raus;
- const el=clear();el.className='intro';
- const d=()=>{sel=sel.filter(p=>players.includes(p));if(players.length<=g.max)sel=[...players];const n=sel.length,ok=n>=g.min;
-  el.innerHTML=`${kopf(g)}
-<div class="wer"><h3>Wer spielt?</h3>${players.length>g.max?`<p data-voll>${n} von ${g.max} Plätzen vergeben${n<g.max?'':'. Zum Tauschen erst jemanden abwählen'}.</p><div class="chips">${players.map((p,i)=>`<button class="chip" data-sel="${i}" aria-pressed="${sel.includes(p)}">${esc(p)}</button>`).join('')}</div>`:''}${plHTML(players.length>g.max)}</div>
-<button class="btn" data-go>${ok?'Los geht’s':`Noch ${g.min-n} ${g.min-n===1?'Name':'Namen'} eintragen`}</button>${KI_PLUS[id]?`<a class="link" data-sprung="${id}" href="${CLAUDE}#${id}${party?'-party':''}">Lieber mit KI? In Claude spielen</a>`:''}`};
- d();wirePlayers(el,()=>{d()});
- el.addEventListener('click',e=>{const s=e.target.closest('[data-sel]');if(s){const p=players[+s.dataset.sel];if(sel.includes(p))sel=sel.filter(x=>x!==p);else if(sel.length>=g.max){sound.bad();return fx.shake($('[data-voll]',el))}else sel.push(p);const l=s.parentNode.scrollTop;d();$('.wer .chips',el).scrollTop=l}
-  if(e.target.closest('[data-go]')){if(sel.length<g.min){const i=$('#newpl');fx.shake(i.closest('.add'));return players.length<g.min?i.focus():0}play(id,players.filter(p=>sel.includes(p)))}})}
-function play(id,names,saved,lauf){const g=games[id];zeit();cur=id;theme(g);spur(id);
+ const el=clear(),aus=new Set(players.slice(g.max));el.className='intro';
+ const d=()=>{players.filter(p=>!aus.has(p)).slice(g.max).forEach(p=>aus.add(p));sel=players.filter(p=>!aus.has(p));const n=sel.length,ok=n>=g.min,k=kennt(id,n),viele=players.length>g.max;
+  el.innerHTML=`<div class="art">${g.art}</div><h1 class="center">${esc(g.title)}${k?'<button class="frag" data-regeln aria-label="So geht’s">?</button>':''}</h1><p class="center">${esc(g.tag)}</p>${k?'':soGehts}
+<div class="wer"><h3>Wer spielt?${players.length>g.min&&!viele?' <small>Antippen setzt aus</small>':''}</h3>${viele?`<p data-voll>${n} von ${g.max} Plätzen vergeben${n<g.max?'':'. Zum Tauschen erst jemanden abwählen'}.</p>`:''}${plHTML(g.min,sel)}</div>
+${KI[id]?'<p class="center hint">Öffnet sich in Claude, eure Namen kommen mit.</p>':''}<div class="nochmal">${KI[id]&&ok?`<a class="btn" data-sprung="${id}" href="${ziel(id,sel)}">In Claude spielen</a>`:`<button class="btn" data-go>${ok?'Los geht’s':players.length>=g.min?`Noch ${g.min-n} antippen`:`Noch ${g.min-players.length} ${g.min-players.length===1?'Name':'Namen'} eintragen`}</button>`}${k&&ok?`<button class="zahn" data-zahn aria-label="Einstellungen ändern">${ZAHN}</button>`:''}</div>${KI_PLUS[id]&&ok?`<a class="link" data-sprung="${id}" href="${ziel(id,sel)}">Lieber mit KI? In Claude spielen</a>`:''}`};
+ d();wirePlayers(el,d);
+ el.addEventListener('click',e=>{const s=e.target.closest('[data-sel]');if(s){const p=players[+s.dataset.sel],l=s.parentNode.scrollTop;if(!aus.has(p))aus.add(p);else if(sel.length>=g.max){sound.bad();return fx.shake($('[data-voll]',el))}else aus.delete(p);d();$('.players',el).scrollTop=l}
+  const z=e.target.closest('[data-zahn]');if(z||e.target.closest('[data-go]')){if(sel.length<g.min){const i=$('#newpl');fx.shake(i?.closest('.add')||$('.players',el));return players.length<g.min?i?.focus():0}play(id,sel,null,null,{schnell:!z&&kennt(id,sel.length)})}})}
+function play(id,names,saved,lauf,o={}){const g=games[id];zeit();cur=id;theme(g);spur(id);
  const zaehl=()=>{const a=store.get('stat',{}),x=a[id]??={n:0,s:0};x.n++;x.t=Date.now();store.set('stat',a);if(!store.get('seit',0))store.set('seit',Date.now())};if(!saved)zaehl();
  let L=lauf||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5)};
- top().innerHTML=`<b>${esc(g.title)}</b><button data-top>Beenden</button>`;let armed=0;
- $('[data-top]').onclick=e=>{const b=e.currentTarget;if(armed)return intro(id);armed=1;b.textContent='Wirklich? Nochmal tippen';setTimeout(()=>{armed=0;if(b.isConnected)b.textContent='Beenden'},2500)};
+ top().innerHTML=`<b>${esc(g.title)}</b><button class="ti" data-regeln aria-label="So geht’s">?</button><button class="ti" data-ton aria-label="${mute?'Ton einschalten':'Ton ausschalten'}">${TON()}</button><button data-top>Beenden</button>`;let armed=0;
+ $('[data-top]').onclick=e=>{const b=e.currentTarget;if(b.textContent==='Alle Spiele')return ctx.exit();if(armed)return intro(id);armed=1;b.textContent='Wirklich beenden?';setTimeout(()=>{armed=0;if(b.isConnected&&b.textContent!=='Alle Spiele')b.textContent='Beenden'},2500)};
  const el=clear();el.className='g-'+id;
- const me=live={dead:false,timers:[],offs:[]};uhr=Date.now();
+ const me=live={dead:false,timers:[],offs:[],nochmal:schnell=>play(id,names,null,null,{schnell,vorher:stand})};uhr=Date.now();
  let stand=saved??null;const session=s=>{stand=s;store.set('session',{id,names,s,l:L,t:Date.now()})};session(stand);
- const ctx={root:el,players:names.map((name,i)=>({name,color:COLORS[Math.max(0,players.indexOf(name))%COLORS.length],i})),saved:saved??null,
+ const ctx={root:el,players:names.map((name,i)=>({name,color:COLORS[Math.max(0,players.indexOf(name))%COLORS.length],i})),saved:saved??null,vorher:o.vorher??null,schnell:!!o.schnell,
   get dead(){return me.dead},
   save:s=>{if(!me.dead)session(s)},
-  exit:()=>{if(!me.dead)intro(id)},
-  again:()=>{if(!me.dead)play(id,names)},
+  // „Anderes Spiel“ führt zur Spieleliste, „Nochmal“ startet sofort mit denselben Einstellungen
+  exit:()=>{if(me.dead)return;zeit();stopp();raus()},
+  again:()=>{if(!me.dead)me.nochmal(true)},
   onEnd:f=>me.offs.push(f),
   // Für den Partymodus. ergebnis([Wert je Spieler]) mehr ist besser; ergebnis(null) = gemeinsam gespielt. Darf bei jedem Zeichnen des Endbilds gerufen werden
   ergebnis(v,namen=names,kennung=''){if(me.dead)return;const p=v&&namen.map((n,i)=>[n,plaetze(v)[i]]);L.fertig=1;session(stand);eintragen({l:kennung||L.id,g:id,p:p||null});if(p){codeZeigen(id,p,me,L);session(stand)}},
@@ -219,10 +241,17 @@ function play(id,names,saved,lauf){const g=games[id];zeit();cur=id;theme(g);spur
   neu(){if(me.dead||!L.fertig)return;L={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5)};me.code=null;$('.meldung')?.remove();session(stand);zaehl()},
   // Countdown nach echter Uhr. tick(restSekunden) einmal pro Sekunde, end() am Schluss
   timer(sec,tick,end){let left=sec*1000,t0=performance.now(),h,last=-1,on=true;const loop=()=>{if(!on||me.dead)return;const r=left-(performance.now()-t0);const s=Math.max(0,Math.ceil(r/1000));if(s!==last){last=s;tick?.(s)}if(r<=0){on=false;end?.();return}h=setTimeout(loop,100)};
-   const T={stop(){on=false;clearTimeout(h)},pause(){if(on){on=false;clearTimeout(h);left-=performance.now()-t0}},resume(){if(!on&&left>0){on=true;t0=performance.now();loop()}},get left(){return Math.max(0,on?left-(performance.now()-t0):left)/1000}};me.timers.push(T);loop();return T},
+   const T={stop(){on=false;clearTimeout(h)},pause(){if(on){on=false;clearTimeout(h);left-=performance.now()-t0}},resume(){if(!on&&left>0){on=true;t0=performance.now();loop()}},get an(){return on},get left(){return Math.max(0,on?left-(performance.now()-t0):left)/1000}};me.timers.push(T);loop();return T},
   // Zwischenbildschirm „Gib das Handy an X“; cb erst nach Tippen
-  pass(name,cb,text='Niemand sonst schaut hin.'){el.innerHTML=`<div class="fill center"><p class="big" style="font-size:26px">Gib das Handy an</p><h1>${esc(name)}</h1><p>${esc(text)}</p></div><button class="btn" data-pass>Ich bin ${esc(name)}</button>`;scrollTo(0,0);$('[data-pass]',el).onclick=e=>{e.stopPropagation();cb()}}};
- g.start(ctx)}
+  pass(name,cb,text='Niemand sonst schaut hin.'){const c=COLORS[Math.max(0,players.indexOf(name))%COLORS.length],l=Math.max(...name.split(/[\s-]/).map(w=>w.length));el.innerHTML=`<div class="gib" style="--c:${c}"></div><div class="fill center gibt" style="--l:${Math.max(3,l)}"><p class="big">Gib das Handy an</p><h1>${esc(name)}</h1><p>${esc(text)}</p></div><button class="btn gibt" data-pass>Ich bin ${esc(name)}</button>`;scrollTo(0,0);$('[data-pass]',el).onclick=e=>{e.stopPropagation();cb()}},
+  // Gemeinsame Siegerehrung mit Treppchen. werte: Zahl je Spieler, text(i): was unter dem Namen steht, extra: eigenes HTML darunter
+  siegerehrung({werte,text=i=>werte[i],titel,unter='',extra='',nochmal}){const neu=!L.geehrt;L.geehrt=1;session(stand);const r=plaetze(werte),P=ctx.players,o=P.map(p=>p.i).sort((a,b)=>r[a]-r[b]),w=o.filter(i=>r[i]===1),nm=l=>l.map(i=>esc(P[i].name)),leer=w.length===P.length&&P.length>2,
+    top=leer?[]:o.slice(0,3),reihe=top.length>2?[top[1],top[0],top[2]]:top,rest=leer?o:o.slice(3);
+   el.innerHTML=`<div class="sieg center"><h1>${titel??(w.length>3?'Gleichstand!':w.length>1?nm(w).slice(0,-1).join(', ')+' und '+nm(w).at(-1)+' gewinnen!':nm(w)[0]+' gewinnt!')}</h1>${unter?`<p>${unter}</p>`:''}</div>${top.length?`<div class="podest${neu?' neu':''}">${reihe.map(i=>`<div class="stufe r${r[i]}" style="--c:${P[i].color}">${figur(P[i],r[i]===1)}<div class="block"><b class="big">${r[i]}</b><strong>${esc(P[i].name)}</strong><span>${text(i)}</span></div></div>`).join('')}</div>`:''}${rest.length?`<div class="panel platz">${rest.map(i=>`<p style="--c:${P[i].color}"><b>${r[i]}</b><i></i><strong>${esc(P[i].name)}</strong><span>${text(i)}</span></p>`).join('')}</div>`:''}${extra}<div style="flex:1"></div><button class="btn" data-sie>${P.length===2?'Revanche':'Nochmal'}</button><button class="btn2" data-sie="x">Anderes Spiel</button>`;
+   scrollTo(0,0);if(neu)sound.drum(1300);el.querySelectorAll('[data-sie]').forEach(b=>b.onclick=e=>{e.stopPropagation();sound.tap();b.dataset.sie?ctx.exit():nochmal?nochmal():ctx.again()})}};
+ g.start(ctx);if(o.schnell&&START[id]&&!me.dead)$(START[id],el)?.click()}
+const HAUT=['#ffd0a8','#a8683c','#f3bd8b','#7a4526'],HAAR=['<path d="M28 46q-3-30 23-30t23 30q-8-14-23-14t-23 14z"/>','<path d="M27 50q-6-34 24-35 30 1 24 35 5 14 1 24-10-6-6-24-4-14-19-14T32 50q4 18-6 24-4-10 1-24z"/>','<path d="M29 42l4-18 8 8 9-14 8 13 10-9 6 20q-22-12-45 0z"/>','<path d="M30 44q-8-8 2-14 0-10 10-9 8-9 17-1 11-2 11 10 9 6 2 14-20-12-42 0z"/>'];
+const figur=(p,krone)=>`<svg viewBox="0 0 102 ${krone?116:104}" aria-hidden="true"><g transform="translate(0 ${krone?12:0})" stroke="#1c0a12" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M16 108V96q0-26 35-26t35 26v12z" fill="${p.color}"/>${krone?`<path d="M22 86L8 58M80 86l14-28" fill="none" stroke-width="13"/><path d="M22 86L8 58M80 86l14-28" fill="none" stroke="${HAUT[p.i%4]}" stroke-width="6"/>`:''}<circle cx="51" cy="50" r="25" fill="${HAUT[p.i%4]}"/><g fill="#1c0a12" stroke="none">${HAAR[p.i%4]}</g><path d="M42 49v1M60 49v1"/>${krone?'<path d="M41 57h20q-2 11-10 11t-10-11z" fill="#fff" stroke-width="3"/><path class="kr" d="M30 24L27 1l13 10L51-6l11 17L75 1l-3 23z" fill="#ffd60a"/>':p.i%2?'<path d="M43 62q8-6 16 0" fill="none"/>':'<path d="M44 61h14" fill="none"/>'}</g></svg>`;
 const LUPE='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13.5" cy="13.5" r="8.500" fill="#fff" stroke="currentColor" stroke-width="4"/><path d="M20.500 20.500l8 8" stroke="currentColor" stroke-width="5.500" stroke-linecap="round"/><path d="M9.500 13.500a4 4 0 0 1 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
 WUERFEL='<svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#1c0a12" stroke-width="2.200" stroke-linejoin="round"><path d="M16 2.500l12 6.500-12 7L4 9z" fill="#fff"/><path d="M4 9l12 7v13.500L4 22.500z" fill="#ffd0dc"/><path d="M28 9l-12 7v13.500l12-7z" fill="#ff8fab"/></g><g fill="#1c0a12"><ellipse cx="16" cy="9.200" rx="2.300" ry="1.400"/><ellipse cx="7.500" cy="14.800" rx="1.300" ry="1.900"/><ellipse cx="12.500" cy="23.800" rx="1.300" ry="1.900"/><ellipse cx="10" cy="19.300" rx="1.300" ry="1.900"/><ellipse cx="25" cy="14" rx="1.300" ry="1.900"/><ellipse cx="19.300" cy="24.600" rx="1.300" ry="1.900"/></g></svg>';
 const HERO=`<svg viewBox="0 0 400 246" role="img" aria-label="Zack">
@@ -230,8 +259,16 @@ const HERO=`<svg viewBox="0 0 400 246" role="img" aria-label="Zack">
 <g transform="translate(0 37)"><g class="typ t0"><g stroke="#1c0a12" stroke-width="3"><path d="M48 224v-34q0-24 26-24t26 24v34z" fill="#1440b8"/><circle cx="74" cy="152" r="21" fill="#ffd0a8"/></g><path class="auge" d="M66 150v1M80 150v1" fill="none" stroke="#1c0a12" stroke-width="3" stroke-linecap="round"/><g fill="#1c0a12"><path d="M65 158h18q-2 9-9 9t-9-9z"/></g><path d="M54 146q4-20 22-19 20 1 20 20-14-10-22-9-12 0-20 8z" fill="#1c0a12"/></g><g class="typ t1"><g stroke="#1c0a12" stroke-width="3"><path d="M120 224v-26q0-20 24-20t24 20v26z" fill="#fff"/><circle cx="144" cy="168" r="18" fill="#a8683c"/></g><path class="auge" d="M137 166v1M151 166v1" fill="none" stroke="#1c0a12" stroke-width="3" stroke-linecap="round"/><g fill="#1c0a12"><circle cx="144" cy="176" r="4"/></g><path d="M126 162q0-16 18-16t18 16l-8-6h-20z" fill="#1c0a12"/></g><g class="typ t2"><g stroke="#1c0a12" stroke-width="3"><path d="M226 224v-30q0-22 26-22t26 22v30z" fill="#0a7a4b"/><circle cx="252" cy="160" r="20" fill="#f3bd8b"/></g><path class="auge" d="M245 157v1M260 157v1" fill="none" stroke="#1c0a12" stroke-width="3" stroke-linecap="round"/><g fill="#1c0a12"><path d="M244 165h17q-2 8-8 8t-9-8z"/></g><path d="M233 154l19-32 17 30q-18-8-36 2z" fill="#ff4f79" stroke="#1c0a12" stroke-width="3"/><circle cx="252" cy="121" r="6" fill="#ffe14d"/></g><g class="typ t3"><g stroke="#1c0a12" stroke-width="3"><path d="M304 224v-34q0-22 25-22t25 22v34z" fill="#7a22b5"/><circle cx="329" cy="154" r="20" fill="#7a4526"/></g><path class="auge" d="M322 151v1M336 151v1" fill="none" stroke="#1c0a12" stroke-width="3" stroke-linecap="round"/><g fill="#1c0a12"><path d="M321 159h17q-2 9-9 9t-8-9z"/></g><path d="M309 150q2-20 20-20t20 20q6 14 2 22l-6-22q-16-8-30 0l-6 22q-4-8 0-22z" fill="#1c0a12"/></g></g><g class="funk f1" fill="#ffe14d"><path d="M16 24l12 6-8 10zM384 60l-14 2 8 12zM196 8l10 8-12 6z"/></g><g class="funk f2" fill="#fff"><circle cx="62" cy="14" r="6"/><circle cx="352" cy="18" r="7"/><circle cx="14" cy="96" r="5"/></g></svg>`;
 // Direktlink: …#imposter öffnet das Spiel sofort
 // …#teuerstes-party kommt aus dem Partymodus der Website: am Ende einen Zahlencode zeigen
-const fromHash=()=>{const h=location.hash.slice(1),id=h.replace(/-party$/,'');if(h!==id&&games[id]&&window.claude)store.set('mitcode',Date.now());return games[id]?id:''};
-addEventListener('hashchange',()=>{const id=fromHash();if(id&&id!==cur)intro(id)});
+// …-party / …-partyweb / …-mit bringen die Namen mit: …#teuerstes-party-Tom-Anna. -party zeigt am Ende den Zahlencode, -partyweb dazu den Link zurück
+const hashLesen=()=>{const h=location.hash.slice(1),id=games[h]?h:Object.keys(games).find(k=>/^-(party|partyweb|mit)(-|$)/.test(h.slice(k.length))&&h.startsWith(k));if(!id)return null;
+ const[,art,...n]=h===id?[]:h.slice(id.length).split('-'),namen=[];for(const x of n){const y=nameEin(x);if(y&&!namen.some(z=>klein(z)===klein(y))&&namen.length<16)namen.push(y)}return{id,art:art||'',namen}};
+const fromHash=()=>hashLesen()?.id||'';
+// Mit Namen im Link geht es ohne Umweg ins Spiel, sonst auf die Spielseite
+const ankommen=()=>{const h=hashLesen();if(!h)return false;const g=games[h.id];
+ if(window.claude&&h.art){if(h.art==='mit')store.del('mitcode');else store.set('mitcode',Date.now());store.set('mitweb',h.art==='partyweb'?1:0)}
+ if(h.namen.length){players=h.namen;store.set('players',players)}
+ if(h.namen.length>=g.min&&h.namen.length<=g.max)play(h.id,players);else intro(h.id);return true};
+addEventListener('hashchange',()=>{if(codeLink())return;const h=hashLesen();if(h&&(h.id!==cur||h.namen.length))ankommen()});
 const full=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen?.();else d.documentElement.requestFullscreen?.({navigationUI:'hide'}).catch(()=>{})};
 // Dev-Modus: Inhalte, Statistik, Gerät. Das Passwort hält nur Neugierige ab, geheim ist hier nichts
 function devTor(){if(store.get('dev',false))return dev();
@@ -252,5 +289,5 @@ function dev(tab='inhalt'){zeit();cur='dev';theme();store.del('session');spur('d
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab)return dev(b.dataset.tab);const w=b.dataset.weg;if(!w||(w!=='dev'&&!sure(b)))return;
   if(w==='deck.'){try{Object.keys(localStorage).filter(k=>k.startsWith('rabatz.deck.')).forEach(k=>localStorage.removeItem(k))}catch{}}else{store.del(w);if(w==='stat')store.del('seit')}
   w==='dev'?raus():dev(tab)}}
-function boot(){const s=store.get('session',null);if(s&&games[s.id]&&s.s&&Date.now()-s.t<3*36e5&&Array.isArray(s.names)){try{if(!fromHash()||fromHash()===s.id)return play(s.id,s.names,s.s,s.l)}catch(e){console.error(e)}}const id=fromHash();id?intro(id):home()}
-return{sure,fenster,offen,topf,umstellen,register:g=>{games[g.id]=g},boot,esc,shuffle,draw,sound,fx,buzz,beep,mic,micStop,MIC,store}})();
+function boot(){if(codeLink())return;const s=store.get('session',null),h=hashLesen();if(s&&games[s.id]&&s.s&&Date.now()-s.t<3*36e5&&Array.isArray(s.names)&&(!h||h.id===s.id&&(!h.namen.length||!s.l?.fertig&&h.namen.join()===s.names.join()))){try{return play(s.id,s.names,s.s,s.l)}catch(e){console.error(e)}}ankommen()||home()}
+return{sure,ton:()=>`<button class="ti" data-regeln aria-label="So geht’s">?</button><button class="ti" data-ton aria-label="Ton">${TON()}</button>`,fenster,offen,topf,umstellen,register:g=>{games[g.id]=g},boot,esc,shuffle,draw,sound,fx,buzz,beep,mic,micStop,MIC,store}})();

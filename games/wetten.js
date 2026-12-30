@@ -83,7 +83,7 @@ const crown=L>4&&!sad?`<path d="M66 44l-7-34 21 15 19-23 19 23 21-15-6 34q-34-8-
 const arms=L>2&&!mood?`<path d="M${100-w+8} 150q-34 4-24 28l22 12M${100+w-8} 150q34 4 24 28l-22 12" fill="none" stroke="${INK}" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><path d="M${100-w+8} 150q-34 4-24 28l22 12M${100+w-8} 150q34 4 24 28l-22 12" fill="none" stroke="${shirt}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`:'';
 return `<svg viewBox="0 0 200 200" aria-hidden="true">${arms}<path d="M${100-w} 204v-${Math.min(52,44+L*2)}q2-${26+L} ${w-14}-${28+L*2}h28q${w-16} 2 ${w-14} ${28+L*2}v${Math.min(52,44+L*2)}z" fill="${shirt}" ${st}/>${L>2?`<path d="M80 ${top+8}q20 40 40 0" fill="none" stroke="#ffe14d" stroke-width="7"/><circle cx="100" cy="${top+30}" r="9" fill="#ffe14d" ${st}/>`:''}
 <g transform="rotate(${sad?9:-L*2.4} 100 120)"><path d="M55 80q-4-44 46-44t46 44q4 54-46 54T55 80z" fill="#ffd0a8" ${st}/><path d="M53 74q-2-${30+L*3} 30-${34+L*4} 34-${8+L*3} 58 ${10-L} 10 12 8 ${24+L} -12-20-32-20-22 14-46 2-14 4-18 18z" fill="#7a3416" ${st}/>${eyes}<path d="${br}" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M100 94q8 8 0 11" fill="none" ${st}/><g ${st}>${mo}</g>${L>3&&!mood?'<path d="M124 96l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#ffe14d"/>':''}${crown}${mood?'<path d="M44 56q-10 15 0 18 10-3 0-18zM158 48q-10 15 0 18 10-3 0-18zM36 90q-8 12 0 15 8-3 0-15z" fill="#bfeaff" stroke="#032416" stroke-width="3"/>':''}</g>${extra}</svg>`};
-const ART=fig(5,'#ff5a3c','',`<g transform="translate(150 8)"><path d="M0 2h46v34H22l-14 12 2-12H0z" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><text x="23" y="28" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="25" fill="${INK}">12!</text></g>`);
+const ART=fig(5,'#ff5a3c','',`<g transform="translate(150 8)"><path d="M0 2h46v34H22l-14 12 2-12H0z" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><text class="m" style="--a:m-zwei;--t:scale(1.18);--o:173px 27px;--d:3.2s;transform-box:fill-box;transform-origin:center" x="23" y="28" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="25" fill="${INK}">12!</text></g>`);
 const css=()=>{if(document.querySelector('style[data-g=wetten]'))return;const s=document.createElement('style');s.dataset.g='wetten';s.textContent=`
 .g-wetten{min-height:calc(100vh - 60px - env(safe-area-inset-top,0px));min-height:calc(100dvh - 60px - env(safe-area-inset-top,0px));padding-bottom:max(20px,env(safe-area-inset-bottom))!important}
 .g-wetten.w-bid,.g-wetten.w-cnt{gap:8px}
@@ -223,7 +223,7 @@ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
  if(d.set){S[d.set]=d.set==='goal'?+d.v:d.v==='true';save();return render()}
  if(!d.a)return;const now=performance.now();
  // Doppeltipper und gleichzeitiges Drücken abfangen
- if(d.a==='tap'){if(now-lastTap<140)return;lastTap=now}else if(now-lock<280)return;
+ if(d.a==='tap'){if(now-lastTap<140)return;lastTap=now}else if(now-lock<280&&!(ctx.schnell&&S.phase==='setup'))return;
  A[d.a](b)});
 // Handy gesperrt oder App gewechselt: Uhr anhalten
 const vis=()=>{if(document.hidden&&S.phase==='count'){S.phase='ready';save();render()}};

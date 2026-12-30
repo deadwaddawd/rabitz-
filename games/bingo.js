@@ -624,7 +624,7 @@ const onClick=e=>{const b=e.target.closest('button');if(!b){if(e.target.classLis
  case'swap':if(busy)return;swap=!swap;root.querySelector('.house').classList.toggle('swap',swap);b.textContent=swap?'Abbrechen':'Tauschen';return msg(swap?'Welches Türchen soll weg? Geht nur einmal.':base());
  case'cd':if(!busy)countdown();return;case'probe':return countdown(true);case'x':return closeOv();
  case'bok':S.b=null;save();closeOv();if(S.scr==='card')msg(base());return;
- case'pause':ctx.exit();document.querySelector('#top [data-top]')?.click();return;
+ case'pause':return ctx.exit();
  case'end':S.scr='end';save();root.innerHTML='<div class="fill center"><h2>Und den Abend gewinnt …</h2></div>';sound.drum(1200);later(1300,()=>show());return;
  case'back':S.scr='card';save();return show();
  case'again':return deal(S.pack,S.p);case'exit':return ctx.exit()}};
@@ -638,8 +638,8 @@ color:'#111d4a',ink:'#ffffff',accent:'#ffd60a',on:'#1c0a12',
 rules:['Jede Person hat ein Haus mit neun Türchen. Darauf steht, was heute passieren könnte.','Passiert es wirklich, tippst du dein Türchen auf. Steht es in „Anführungszeichen“, muss es jemand sagen. Absichtlich nachhelfen gilt nicht.','Jedes Türchen bringt 1 Punkt. Drei in einer Reihe sind Bingo: 5 Punkte extra und eine Aufgabe für die anderen.','Alle neun offen heißt Haus voll: 10 Punkte extra.','Spielt zwischendurch ruhig etwas anderes. Euer Bingo wartet auf euch.'],
 art:`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M140 22h22v44h-22z" fill="#fff"/><path d="M16 78L62 26h76l46 52z" fill="#d3142e" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M56 32q4-12 16-10h56q12-2 16 10-8 8-18 1-10 9-20 0-10 8-20 0-12 8-30-1z" fill="#fff"/><path d="M26 78h148v112H26z" fill="#d3142e" stroke="#fff" stroke-width="5"/>
 <g fill="#fff6e2" stroke="#1c0a12" stroke-width="3"><path d="M36 88h36v27H36zM82 88h36v27H82zM128 88h36v27h-36zM36 121h36v27H36zM128 121h36v27h-36zM36 154h36v27H36zM82 154h36v27H82z"/></g>
-<g fill="#ffd60a" stroke="#1c0a12" stroke-width="3" stroke-linejoin="round"><path d="M82 121h36v27H82zM128 154h36v27h-36z"/><path d="M128 154l-14 7v29l14-9z" fill="#fff6e2"/><path d="M146 158l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#fff"/></g>
+<g fill="#ffd60a" stroke="#1c0a12" stroke-width="3" stroke-linejoin="round"><path d="M82 121h36v27H82zM128 154h36v27h-36z"/><g class="m" style="--t:scaleX(.45);--o:128px 170px;--d:3.6s"><path d="M128 154l-14 7v29l14-9z" fill="#fff6e2"/></g><g class="m" style="--t:scale(1.25) rotate(20deg);--o:146px 167px;--d:3.6s"><path d="M146 158l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#fff"/></g></g>
 <g stroke="#1c0a12" stroke-width="4" stroke-linecap="round" fill="none"><path d="M93 130v1M107 130v1M92 138q8 8 16 0"/></g><g fill="#e09a00"><circle cx="66" cy="102" r="3"/><circle cx="112" cy="102" r="3"/><circle cx="158" cy="102" r="3"/><circle cx="66" cy="135" r="3"/><circle cx="158" cy="135" r="3"/><circle cx="66" cy="168" r="3"/><circle cx="112" cy="168" r="3"/></g>
-<g fill="#ffd60a"><path d="M22 14l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/><circle cx="184" cy="20" r="5"/><circle cx="190" cy="60" r="3"/><circle cx="8" cy="60" r="3"/></g></svg>`,
+<g fill="#ffd60a"><g class="m" style="--t:rotate(30deg) scale(1.12);--o:22px 26px;--d:4s"><path d="M22 14l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/></g><g class="m" style="--a:m-licht;--l:.2;--d:2.4s"><circle cx="184" cy="20" r="5"/><circle cx="190" cy="60" r="3"/><circle cx="8" cy="60" r="3"/></g></g></svg>`,
 start});
 })();

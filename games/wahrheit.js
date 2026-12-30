@@ -659,14 +659,14 @@ mich bei einem Gegenstand entschuldigt, gegen den ich gelaufen bin.
 
 const art=`<svg viewBox="0 0 200 200" aria-hidden="true">
 <ellipse cx="100" cy="108" rx="92" ry="78" fill="#c2114e"/><ellipse cx="100" cy="108" rx="74" ry="61" fill="none" stroke="#f7b5d3" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round"/>
-<g transform="rotate(38 100 104)" stroke="#3a0622" stroke-width="5" stroke-linejoin="round">
+<g class="m" style="--a:m-kreisel;--o:100px 104px;--d:11s;animation-timing-function:cubic-bezier(.2,.7,.1,1)"><g transform="rotate(38 100 104)" stroke="#3a0622" stroke-width="5" stroke-linejoin="round">
 <path d="M86 20h28v36q0 10 12 22 10 10 10 26v64q0 16-16 16H80q-16 0-16-16v-64q0-16 10-26 12-12 12-22z" fill="#17885a"/>
 <rect x="82" y="6" width="36" height="20" rx="6" fill="#ffd23f"/>
 <rect x="64" y="104" width="72" height="58" fill="#fff6e4"/>
 <path d="M78 92q0-10 7-17" fill="none" stroke="#a6ecc9" stroke-width="7" stroke-linecap="round"/></g>
 <g fill="none" stroke="#3a0622" stroke-width="5" stroke-linecap="round"><path d="M64 124q5-7 11-2M88 142q5-7 11-1"/><path d="M61 145q3 11 15 9"/></g>
-<circle cx="55" cy="133" r="5" fill="#ff7fa9"/><circle cx="89" cy="158" r="5" fill="#ff7fa9"/>
-<g fill="none" stroke="#3a0622" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 62Q34 30 68 22"/><path d="M54 12l16 9-10 15"/><path d="M182 146q-14 32-48 40"/><path d="M148 196l-16-9 10-15"/></g></svg>`;
+<circle cx="55" cy="133" r="5" fill="#ff7fa9"/><circle cx="89" cy="158" r="5" fill="#ff7fa9"/></g>
+<g fill="none" stroke="#3a0622" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><g class="m" style="--t:rotate(7deg);--o:100px 104px;--d:3.4s"><path d="M20 62Q34 30 68 22"/><path d="M54 12l16 9-10 15"/><path d="M182 146q-14 32-48 40"/><path d="M148 196l-16-9 10-15"/></g></g></svg>`;
 
 const css=`.g-wahrheit{gap:12px}
 .g-wahrheit .wheel{display:block;width:min(100%,330px,46vh);margin:0 auto;height:auto;touch-action:manipulation}
@@ -888,7 +888,7 @@ ${pl.map((p,i)=>{const m=mid(i),a=m-step/2,z=m+step/2,flip=((m%360)+360)%360>=18
   const unit=x=>wop?(x===1?'1 Punkt':x+' Punkte'):x+' Finger';
   show(`<div class="center"><h1 style="font-size:clamp(34px,10.500vw,52px)">${head}</h1>${win.length>1&&!all?`<p class="big" style="font-size:24px;margin-top:8px">${list}</p>`:''}<p style="margin-top:8px">${sub}</p></div>
 <div class="rank">${[...pl].sort((a,b)=>v[b.i]-v[a.i]).map(p=>`<div style="--c:${p.color}"><b>${1+v.filter(x=>x>v[p.i]).length}.</b><span>${esc(p.name)}</span><b>${unit(v[p.i])}</b></div>`).join('')}</div>
-<div class="stick"><button class="btn" data-a="nochmal">${duo?'Revanche':'Nochmal'}</button><div class="row" style="margin-top:0"><button class="btn2" data-a="neu">Einstellungen</button><button class="btn2" data-a="raus">Anderes Spiel</button></div></div>`)}
+<div class="stick"><button class="btn" data-a="nochmal">${duo?'Revanche':'Nochmal'}</button><button class="btn2" data-a="raus" style="width:100%">Anderes Spiel</button></div>`)}
 
  const render=()=>({setup,spin,pick,task,ersatz,nie,end})[S.ph]();
  root.addEventListener('toggle',e=>{if(e.target.matches('.more'))mehr=e.target.open},true);
@@ -915,7 +915,7 @@ ${pl.map((p,i)=>{const m=mid(i),a=m-step/2,z=m+step/2,flip=((m%360)+360)%360>=18
    case'nskip':newNie();save();nie();nieFlip();break;
    case'ende':if(S.did){S.did.forEach(i=>S.f[i]--);S.did=[]}S.ph='end';save();render();break;
    case'nochmal':ctx.neu();los();break;
-   case'neu':ctx.again();break;
+   
    case'raus':ctx.exit();break}});
  save();render()}
 

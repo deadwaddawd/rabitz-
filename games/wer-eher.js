@@ -440,10 +440,10 @@ const MOOD={
  sauer:'<path d="M34 74q16-14 32 0M28 30l16 8M72 30l-16 8" fill="none"/>'};
 const face=(c,m='norm',crown)=>`<svg class="face" viewBox="0 ${crown?-34:0} 100 ${crown?134:100}" aria-hidden="true"><g stroke="#1c0a12" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="52" r="42" fill="${c}"/><circle cx="35" cy="46" r="9" fill="#fff"/><circle cx="65" cy="46" r="9" fill="#fff"/><g class="mund">${MOOD[m]}</g>${crown?'<path class="krone" d="M18 18l-6-40 22 16 16-24 16 24 22-16-6 40q-32-9-64 0z" fill="#ffe14d"/>':''}</g><circle cx="36" cy="48" r="4" fill="#1c0a12"/><circle cx="64" cy="48" r="4" fill="#1c0a12"/></svg>`;
 const hand=(t,c,s)=>`<g transform="${t}"><path d="M-62-17h36v34h-36z" fill="${c}"/><path d="M-30-20h9v40h-9z" fill="#fff"/><path d="M-21-15q12-7 24-4l32 1q8 1 8 8t-8 8l-20 1q6 5 1 10 3 6-3 9-5 5-14 3-13 0-20-5z" fill="${s}"/><path d="M15-1H2M16 9H4" /></g>`;
-const art=`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 6l13 25 26-13 1 29 30-1-12 27 30 9-22 20 22 20-30 9 12 27-30-1-1 29-26-13-13 25-13-25-26 13-1-29-30 1 12-27-30-9 22-20-22-20 30-9-12-27 30 1 1-29 26 13z" fill="#ffe14d"/>
+const art=`<svg viewBox="0 0 200 200" aria-hidden="true"><g class="m" style="--a:m-rund;--d:60s;--o:100px 100px;animation-timing-function:linear"><path d="M100 6l13 25 26-13 1 29 30-1-12 27 30 9-22 20 22 20-30 9 12 27-30-1-1 29-26-13-13 25-13-25-26 13-1-29-30 1 12-27-30-9 22-20-22-20 30-9-12-27 30 1 1-29 26 13z" fill="#ffe14d"/></g>
 <g stroke="#1c0a12" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M58 200v-14q0-32 42-32t42 32v14z" fill="#d3142e"/><path d="M88 138h24v20q-12 10-24 0z" fill="#e8a878"/><circle cx="61" cy="104" r="9" fill="#f3bd8b"/><circle cx="139" cy="104" r="9" fill="#f3bd8b"/><path d="M62 92q0-38 38-38t38 38v14q0 40-38 40t-38-40z" fill="#f3bd8b"/><path d="M59 92q-6-46 41-48 47 0 41 48-8-4-12-18-22 10-50-2-6 16-20 20z" fill="#1c0a12"/><circle cx="84" cy="98" r="11" fill="#fff"/><circle cx="116" cy="98" r="11" fill="#fff"/><ellipse cx="100" cy="127" rx="9" ry="11" fill="#1c0a12"/><path d="M74 82l12-4M126 82l-12-4" fill="none"/>
-${hand('translate(24 66) rotate(18)','#0a7a4b','#a8683c')}${hand('translate(176 66) scale(-1 1) rotate(18)','#ff4f79','#ffd0a8')}${hand('translate(26 156) rotate(-24)','#fff','#f3bd8b')}${hand('translate(174 156) scale(-1 1) rotate(-24)','#ff9a1f','#7a4526')}</g>
-<g fill="#1c0a12"><circle cx="86" cy="99" r="4"/><circle cx="114" cy="99" r="4"/></g></svg>`;
+<g class="m" style="--a:m-zwei;--t:translate(6px,2px);--d:4s;--w:0s">${hand('translate(24 66) rotate(18)','#0a7a4b','#a8683c')}</g><g class="m" style="--a:m-zwei;--t:translate(-6px,2px);--d:4s;--w:-1s">${hand('translate(176 66) scale(-1 1) rotate(18)','#ff4f79','#ffd0a8')}</g><g class="m" style="--a:m-zwei;--t:translate(6px,-3px);--d:4s;--w:-3s">${hand('translate(26 156) rotate(-24)','#fff','#f3bd8b')}</g><g class="m" style="--a:m-zwei;--t:translate(-6px,-3px);--d:4s;--w:-2s">${hand('translate(174 156) scale(-1 1) rotate(-24)','#ff9a1f','#7a4526')}</g></g>
+<g class="m" style="--a:m-kurz;--t:translate(-4px,-4px);--d:4s" fill="#1c0a12"><circle cx="86" cy="99" r="4"/><circle cx="114" cy="99" r="4"/></g></svg>`;
 const css=`
 .g-wer-eher .lab{font-weight:700;margin-bottom:8px}
 .g-wer-eher .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -590,7 +590,7 @@ ${!duo&&S.mode==='geheim'?`<div class="seg"><span>Sich selbst wählen</span><but
 <div class="panel zeig" style="text-align:left">${face(P[w<0?0:w].color,w<0?'froh':'baff',w>=0)}<p>${w<0?'<b>Gleich viele Stimmen.</b> Ihr seid beide verdächtig.':`<b>${esc(P[w].name)} war es meistens:</b> ${t[w]} von ${t[0]+t[1]} Stimmen.`}<br>${S.hits} von ${S.n} einig, längste Serie ${S.best}.</p></div></div></div><div class="foot" data-fuss></div>`);
   R.sound.drum(1100);R.fx.count(el.querySelector('[data-pz]'),pz,x=>Math.round(x)+' %',1200);
   ctx.timer(1.3,null,()=>{const s=el.querySelector('[data-spaet]'),f=el.querySelector('[data-fuss]');if(!f)return;s.style.visibility='';R.fx.stamp(s.querySelector('h2'));
-   f.innerHTML=`<button class="btn" data-a="replay">Nochmal</button><div class="row">${over()?'<button class="btn2" data-a="setup">Andere Fragen</button>':'<button class="btn2" data-a="resume">Weiterspielen</button>'}<button class="btn2" data-a="exit">Anderes Spiel</button></div>`})},
+   f.innerHTML=`<button class="btn" data-a="replay">Nochmal</button><div class="row">${over()?'':'<button class="btn2" data-a="resume">Weiterspielen</button>'}<button class="btn2" data-a="exit">Anderes Spiel</button></div>`})},
  vote(){const p=P[S.turn];ctx.pass(p.name,()=>{if(ctx.dead)return;show(`<p class="lab" style="margin:0">${esc(p.name)} stimmt ab, ${S.turn+1} von ${N}</p>${qH('s')}${who(S.self?P:P.filter(x=>x!==p))}<div class="foot"><button class="btn" data-a="ballot" disabled>Stimme abgeben</button></div>`)},'Niemand sonst schaut hin.')},
  all(){show(`<div class="fill center"><h1>Alle Stimmen sind drin</h1><p>Handy in die Mitte.</p></div><div class="foot"><button class="btn" data-a="reveal">Enthüllen</button></div>`)},
  rev(){const c=count(),m=Math.max(...c),w=P.filter(p=>c[p.i]===m),z=P.filter(p=>!c[p.i]);
@@ -600,7 +600,7 @@ ${z.length?`<p class="hint late">Ohne Stimme: ${esc(z.map(p=>p.name).join(', '))
  end(){ctx.ergebnis(null);const t=S.awards,m=Math.max(...t.map(a=>a.n)),w=t.filter(a=>a.n===m&&m);
   show(`<div class="center"><h2>Die Auszeichnungen</h2><p>${w.length&&w.length<4?`Am häufigsten genannt: <b>${esc(w.map(a=>P[a.i].name).join(' und '))}</b>`:w.length?'Ganz vorn herrscht dichtes Gedränge.':'Keine einzige Stimme. Ihr seid sehr höflich.'}</p></div>
 ${t.map(a=>`<div class="panel award" style="--c:${P[a.i].color}">${face(P[a.i].color,a.n===m&&m?'froh':'norm',a.n===m&&m)}<div><p><b>${esc(P[a.i].name)}</b></p><h3>${esc(a.t)}</h3><p>${esc(a.s)}</p><p class="hint"><b>${S.mode==='offen'?`${a.n} ${a.n===1?'Krone':'Kronen'}`:`${a.n} ${a.n===1?'Stimme':'Stimmen'}, ${S.crowns[a.i]} ${S.crowns[a.i]===1?'Krone':'Kronen'}`}${a.p?`, am stärksten bei ${esc(a.p==='eigene'?'Eigene Fragen':label(a.p))}`:''}</b></p></div></div>`).join('')}
-<div class="foot"><button class="btn" data-a="replay">Nochmal</button><div class="row">${over()?'<button class="btn2" data-a="setup">Andere Fragen</button>':'<button class="btn2" data-a="resume">Weiterspielen</button>'}<button class="btn2" data-a="exit">Anderes Spiel</button></div></div>`)}
+<div class="foot"><button class="btn" data-a="replay">Nochmal</button><div class="row">${over()?'':'<button class="btn2" data-a="resume">Weiterspielen</button>'}<button class="btn2" data-a="exit">Anderes Spiel</button></div></div>`)}
  };
  const mitte=()=>`<div class="mitte"><span>${S.rounds?`Frage ${Math.min(S.n+(S.used?0:1),S.rounds)} von ${S.rounds}`:`Frage ${S.n+(S.used?0:1)}`}</span>${S.streak>1?`<span>Serie ${S.streak}</span>`:''}<button data-a="schluss">${S.n?'Auswerten':'Überspringen'}</button></div>`;
  function countdown(){
@@ -674,7 +674,7 @@ ${t.map(a=>`<div class="panel award" style="--c:${P[a.i].color}">${face(P[a.i].c
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;const d=b.dataset;if((d.a==='end'||d.a==='schluss'&&S.n)&&!R.sure(b))return;
   if(b.closest('.half')){if(!e.detail)tipp(b);return}
   if(d.re)return reagiere(d.re);
-  if(d.a){if(b.type==='submit'&&b.form)e.preventDefault();if(performance.now()-shown<300)return;return A[d.a]?.(b)}
+  if(d.a){if(b.type==='submit'&&b.form)e.preventDefault();if(performance.now()-shown<300&&!(ctx.schnell&&S.ph==='setup'))return;return A[d.a]?.(b)}
   if(d.who!=null){const i=+d.who;if(performance.now()-shown<300)return;if(S.ph==='pick'&&!multi)return kroenen([i]);if(S.ph==='vote')sel=[i];else sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i];
    el.querySelectorAll('[data-who]').forEach(x=>x.setAttribute('aria-pressed',sel.includes(+x.dataset.who)));el.querySelector('.foot .btn').disabled=sel.length<(multi?2:1);R.sound.tick();return}
   if(S.ph!=='setup')return;

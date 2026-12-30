@@ -119,12 +119,12 @@ const RUN=`<svg class="run" viewBox="0 0 320 150" aria-hidden="true"><path d="M0
 <g class="rock"><circle cx="78" cy="82" r="56" fill="#4a3a38" stroke="${K}" stroke-width="5"/><path d="M40 60l22-14 12 16-18 14zM88 98l26-6 4 20-20 8zM50 108l14 8-8 10zM96 46l16 10-8 8z" fill="#2e2322"/></g>
 <g class="hop" stroke="${K}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><g class="l1"><path d="M232 102l-14 32h12" fill="none" stroke-width="9"/></g><g class="l2"><path d="M236 102l16 32h12" fill="none" stroke-width="9"/></g><path d="M214 106q-2-38 20-38t20 38z" fill="#c6f135"/><path d="M220 80l-20-20M248 80l24-16" fill="none" stroke-width="9"/><circle cx="238" cy="46" r="25" fill="${SKIN}"/><path d="M212 46q-4-26 24-28 24 0 28 20-16 4-28-4-12 0-24 12z" fill="${K}"/><circle cx="240" cy="46" r="6" fill="#fff"/><circle cx="256" cy="46" r="6" fill="#fff"/><path d="M239 46v.1M255 46v.1" stroke-width="5"/><ellipse cx="248" cy="61" rx="6" ry="5" fill="${K}"/></g></svg>`;
 const ART=`<svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="${K}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-<path d="M200 0L128 14 60 4l24 26L52 34l28 18z" fill="#ff9d1c"/><path d="M200 0l-70 26-34-8 14 20-20 4 20 14z" fill="#ffe14d"/>
-<circle cx="118" cy="58" r="42" fill="#5a4643"/><path d="M96 48l14 6M140 48l-14 6" fill="none" stroke-width="6"/><circle cx="106" cy="61" r="4" fill="#c6f135"/><circle cx="130" cy="61" r="4" fill="#c6f135"/><path d="M99 76q19 14 38 0l-6 12-6-5-7 7-7-7-6 5z" fill="#fff"/>
+<g class="m" style="--t:translate(-5px,6px) rotate(-3deg);--o:118px 58px;--d:2.6s"><path d="M200 0L128 14 60 4l24 26L52 34l28 18z" fill="#ff9d1c"/><path d="M200 0l-70 26-34-8 14 20-20 4 20 14z" fill="#ffe14d"/>
+<circle cx="118" cy="58" r="42" fill="#5a4643"/><path d="M96 48l14 6M140 48l-14 6" fill="none" stroke-width="6"/><circle cx="106" cy="61" r="4" fill="#c6f135"/><circle cx="130" cy="61" r="4" fill="#c6f135"/><path d="M99 76q19 14 38 0l-6 12-6-5-7 7-7-7-6 5z" fill="#fff"/></g>
 <path d="M58 198v-26q0-22 30-22t30 22v26z" fill="#1440b8"/><path d="M64 172l-24 10M112 168l22-28" fill="none" stroke-width="14"/><path d="M64 172l-24 10M112 168l22-28" fill="none" stroke="${SKIN}" stroke-width="6"/>
-<path d="M136 146v-22" fill="none"/><path d="M108 124q28-32 56 0-7-6-14 0-7-6-14 0-7-6-14 0-7-6-14 0z" fill="#c6f135"/>
-<circle cx="82" cy="130" r="27" fill="${SKIN}"/><path d="M55 130q-6-30 26-31 30 2 27 27-10-12-24-10-14-2-29 14z" fill="${K}"/><circle cx="74" cy="131" r="8" fill="#fff"/><circle cx="94" cy="130" r="8" fill="#fff"/><path d="M76 128v.1M96 127v.1" stroke-width="7"/><ellipse cx="86" cy="147" rx="7" ry="5" fill="${K}"/></g>
-<path d="M44 108q8 11 0 15-8-4 0-15zM30 134q8 11 0 15-8-4 0-15z" fill="#8fd8ff"/></svg>`;
+<g class="m" style="--t:rotate(7deg);--o:136px 146px;--d:1.7s"><path d="M136 146v-22" fill="none"/><path d="M108 124q28-32 56 0-7-6-14 0-7-6-14 0-7-6-14 0-7-6-14 0z" fill="#c6f135"/></g>
+<circle cx="82" cy="130" r="27" fill="${SKIN}"/><path d="M55 130q-6-30 26-31 30 2 27 27-10-12-24-10-14-2-29 14z" fill="${K}"/><circle cx="74" cy="131" r="8" fill="#fff"/><circle cx="94" cy="130" r="8" fill="#fff"/><g class="m" style="--a:m-kurz;--t:translate(-4px,2px);--d:5s"><path d="M76 128v.1M96 127v.1" stroke-width="7"/></g><ellipse cx="86" cy="147" rx="7" ry="5" fill="${K}"/></g>
+<g class="m" style="--t:translate(-3px,9px);--d:1.9s"><path d="M44 108q8 11 0 15-8-4 0-15zM30 134q8 11 0 15-8-4 0-15z" fill="#8fd8ff"/></g></svg>`;
 const CSS=`.g-ueberleb .fig{display:block;height:130px;margin:auto;overflow:visible}
 .g-ueberleb .danger{font:400 clamp(25px,7.6vw,38px)/1.2 Anton,Impact,sans-serif;text-align:center;overflow-wrap:anywhere;hyphens:auto}
 .g-ueberleb .danger.long{font-size:clamp(21px,6vw,28px)}
@@ -170,7 +170,7 @@ rules:['Alle lesen dieselbe absurde Gefahr.','Reihum tippt jeder geheim ein, wie
 start(ctx){
 if(!document.getElementById('g-ueberleb-css')){const s=document.createElement('style');s.id='g-ueberleb-css';s.textContent=CSS;document.head.append(s)}
 const root=ctx.root,P=ctx.players,N=P.length,$=s=>root.querySelector(s);
-let S=ctx.saved?.v===1?ctx.saved:{v:1,ph:'home',max:3,r:0,danger:'',plans:[],drafts:{},turn:0,first:0,vote:false,sticky:false,res:null,order:[],k:0,pts:P.map(()=>0),alive:P.map(()=>0),best:[]};
+let S=ctx.saved?.v===1?ctx.saved:{v:1,ph:'home',max:Rabatz.store.get('ueberleb.max',3),r:0,danger:'',plans:[],drafts:{},turn:0,first:0,vote:false,sticky:false,res:null,order:[],k:0,pts:P.map(()=>0),alive:P.map(()=>0),best:[]};
 let tts=null,ctl=null,go=0,speed=null,times=[];// go: Nummer des aktuellen Bildschirms, alte Timer laufen ins Leere
 const save=()=>ctx.save(S);
 const later=(f,ms)=>{const g=go,h=setTimeout(()=>{if(!ctx.dead&&g===go)f()},ms);times.push(h);return h};
@@ -266,7 +266,7 @@ async function consult(){ctl?.abort();const c=ctl=new AbortController();S.err=''
  }catch(e){if(!live())return;ctl=null;c.abort();S.err=ERR[e?.code]||'Das hat nicht geklappt. Versucht es noch einmal oder stimmt selbst ab.';S.ph='judge';show();sound.bad()}
  finally{clearTimeout(h)}}
 
-const A={max:v=>{S.max=+v;show()},begin:()=>{S.r=0;newRound()},swap:()=>{S.danger=draw('ueberleb',D);show()},own:()=>{S.own=!S.own;show()},
+const A={max:v=>{S.max=+v;Rabatz.store.set('ueberleb.max',S.max);show()},begin:()=>{S.r=0;newRound()},swap:()=>{S.danger=draw('ueberleb',D);show()},own:()=>{S.own=!S.own;show()},
  plan:()=>{S.ph='write';show()},mic:(v,b)=>mic(b,$('#'+v),$('#h')),ask:consult,
  vote:()=>{ctl?.abort();ctl=null;S.sticky=S.err===ERR.none||S.err===ERR.not_granted;S.vote=true;S.res=P.map(()=>({s:[],ok:false,c:0}));startReveal()},
  redo:()=>{S.err='';S.turn=0;S.drafts={...S.plans};S.ph='write';show()},

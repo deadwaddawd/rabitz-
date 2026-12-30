@@ -307,9 +307,9 @@ const face=(n,m='')=>`<g stroke="#1c0a12" stroke-width="5" stroke-linejoin="roun
 <path d="${m==='oh'?'M60 139q14-6 26 0 3 13-12 14-16 0-14-14z':'M50 138q18 14 42 2'}" fill="${m==='oh'?'#1c0a12':'none'}"/>
 <path d="${m==='oh'?'M46 72l14-4M84 66l14 4':'M44 76l20 4M82 76l18-8'}" fill="none"/></g>
 <g fill="#1c0a12"><circle cx="${m==='oh'?58:52}" cy="95" r="5.500"/><circle cx="${m==='oh'?90:84}" cy="93" r="5.500"/></g>`;
-const ART=`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M34 200q0-46 42-46t44 46z" fill="#00c2a8" stroke="#1c0a12" stroke-width="5"/>${face(94)}
-<g stroke="#1c0a12" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="#ffd0a8"><path d="M142 200v-34q0-10 12-10h20q12 0 12 12v32z"/><path d="M150 164l16-36q5-9 12-5t4 12l-14 32z"/><path d="M178 164l-18-36q-5-8-12-4t-4 12l16 32z"/><path d="M142 178q14-10 28 2" fill="none"/></g>
-<path d="M154 62l8-14M174 66l14-10M182 84l14-2" stroke="#ffe14d" stroke-width="6" stroke-linecap="round"/></svg>`;
+const ART=`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M34 200q0-46 42-46t44 46z" fill="#00c2a8" stroke="#1c0a12" stroke-width="5"/>${face(94).replace('class="nose"','class="nose m" style="--t:scaleX(1.13);--o:80px 116px;--d:4s"').replace(/<g fill="#1c0a12">.*$/,'<g class="m" style="--a:m-kurz;--t:translateX(9px);--d:4.6s">$&</g>')}
+<g stroke="#1c0a12" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="#ffd0a8"><path d="M142 200v-34q0-10 12-10h20q12 0 12 12v32z"/><g class="m" style="--a:m-kurz;--t:rotate(9deg);--o:168px 166px;--d:4.6s"><path d="M150 164l16-36q5-9 12-5t4 12l-14 32z"/><path d="M178 164l-18-36q-5-8-12-4t-4 12l16 32z"/></g><path d="M142 178q14-10 28 2" fill="none"/></g>
+<g class="m" style="--a:m-licht;--l:.15;--d:2.3s"><path d="M154 62l8-14M174 66l14-10M182 84l14-2" stroke="#ffe14d" stroke-width="6" stroke-linecap="round"/></g></svg>`;
 const fig=(n,m)=>`<svg class="fig" viewBox="10 14 190 156" aria-hidden="true">${face(n,m)}</svg>`;
 
 if(!document.getElementById('css-luegt')){const st=document.createElement('style');st.id='css-luegt';st.textContent=`

@@ -51,12 +51,12 @@ button{transition:transform .12s}button:active{transform:scale(.95)}
 summary{font:400 22px Anton,Impact,sans-serif;cursor:pointer;min-height:32px}details[open] summary{margin-bottom:10px}
 .fest,.fest body{overflow:hidden;overscroll-behavior:none}
 #app.intro{height:calc(100vh - 60px - env(safe-area-inset-top,0px));height:calc(100svh - 60px - env(safe-area-inset-top,0px));gap:12px}
-.intro .art{flex:1 1 0;min-height:0;max-height:280px;margin:auto 0 0;display:grid;place-items:center}.intro .art svg{display:block;width:100%;height:100%;min-height:0}
+.intro .art{flex:1 1 0;min-height:84px;max-height:280px;margin:auto 0 0;display:grid;place-items:center}.intro .art svg{display:block;width:100%;height:100%;min-height:0}
 .intro h1{font-size:clamp(36px,11.500vw,60px)}.intro .sg{align-self:center;flex:none;padding:8px 26px}
-.intro .wer{flex:0 1 auto;min-height:150px;display:flex;flex-direction:column;gap:10px;margin:0 0 auto}.intro .wer>*{flex:none}.intro .wer>.players,.intro .wer>.chips{flex:0 1 auto;min-height:46px;overflow-y:auto;overscroll-behavior:contain}
-.intro .wer .hint:empty{display:none}.intro .wer:has(>.chips){min-height:200px}p.wer{min-height:0!important}.intro>.btn{flex:none}
+.intro .wer{flex:0 1 auto;min-height:104px;display:flex;flex-direction:column;gap:10px;margin:0 0 auto}.intro .wer>*{flex:none}.intro .wer>.players{flex:0 1 auto;min-height:46px;overflow-y:auto;overscroll-behavior:contain}
+.intro .wer .hint:empty{display:none}
 @media(max-height:580px){.intro .art{display:none}.intro h1{margin-top:auto}}
-@media(max-height:540px){#app.intro{height:auto}.intro .wer>.players,.intro .wer>.chips{max-height:none;overflow:visible;flex:none}}
+@media(max-height:540px){#app.intro{height:auto}.intro .wer>.players{max-height:none;overflow:visible;flex:none}}
 dialog.regeln{border:0;border-radius:20px;background:#fff;color:#1c0a12;width:min(100vw - 28px,560px);max-width:none;max-height:calc(100dvh - 40px);padding:22px 20px 24px;overscroll-behavior:contain}
 .players:empty{display:none}dialog.regeln .seg button{background:#eadfe4}dialog.regeln .seg [aria-pressed=true]{background:#1c0a12}
 dialog.regeln::backdrop{background:transparent}.dunkel,.dunkel body{background:color-mix(in srgb,var(--bg) 28%,#1c0a12)}.dunkel #app,.dunkel #top{opacity:.28}dialog.regeln ol,dialog.regeln ul{margin:14px 0 20px;padding-left:24px;display:grid;gap:10px;line-height:1.35}
@@ -72,6 +72,24 @@ dialog.regeln .btn2,dialog.regeln .chip{background:#eadfe4}dialog.regeln .chip[a
 dialog.regeln .code{font:400 34px/1.2 Anton,Impact,sans-serif;letter-spacing:.04em;text-align:center;margin:14px 0;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}dialog.regeln .add{margin:12px 0 4px}dialog.regeln [data-m]:not(:empty){margin:8px 0 14px}dialog.regeln .chips{margin:12px 0 16px}dialog.regeln select{width:100%;font:inherit;font-size:17px;min-height:50px;border:2px solid #1c0a12;border-radius:12px;padding:8px 12px;background:#fff;color:#1c0a12;margin:12px 0}dialog.regeln>p,dialog.regeln [data-i]>p{margin:10px 0}dialog.regeln .btn2{width:100%;margin-top:10px}
 .g-duell~.meldung{top:50%;margin-top:-24px}
 
+/* Kopfzeile im Spiel, Zahnrad, Pluszeichen */
+#top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hilf{display:flex;gap:10px;justify-content:center;margin:12px 0}.hilf .ti{background:#eadfe4;color:#1c0a12}#top .ti,.hilf .ti{flex:none;min-height:44px;width:44px;padding:0;display:grid;place-items:center;font-size:21px}.ti svg{width:25px;height:25px;display:block}
+.nochmal{display:flex;gap:10px;flex:none}.nochmal>.btn{flex:1;width:auto}.nochmal.haft{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2}
+.zahn{flex:none;width:62px;min-height:62px;padding:0;display:grid;place-items:center;background:#fff;color:#1c0a12;box-shadow:0 5px 0 rgba(0,0,0,.35)}.zahn svg{width:30px;height:30px}
+.plus{background:var(--soft);color:#1c0a12;width:52px;min-height:46px;padding:0;font-size:26px;line-height:1}
+.players button.pl{padding:6px 14px;touch-action:manipulation;text-align:left}.players button.pl[aria-pressed=false]{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor;opacity:.6;text-decoration:line-through}
+.intro h3 small{font:500 15px Barlow,sans-serif;margin-left:6px}.frag{display:inline-grid;place-items:center;vertical-align:middle;width:44px;min-height:44px;padding:0;margin-left:10px;border-radius:50%;background:var(--soft);color:#1c0a12;font:700 22px Barlow,sans-serif}
+.pstand{display:flex;gap:12px;align-items:center;width:100%;background:#1c0a12;color:#fff;border-radius:12px;padding:6px 14px;text-align:left;min-height:46px;flex:none}.pstand b{color:#ffe14d;font:400 18px Anton,Impact,sans-serif}.pstand span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.btn{display:grid;place-items:center;text-align:center;text-decoration:none;font-weight:700;border-radius:12px;padding:8px 14px}a.link{color:inherit;font-weight:700;padding:12px}
+.home header.klein{padding-top:10px}.home header.klein svg{height:136px}
+/* Weitergeben: ganze Fläche in der Farbe der Person */
+.gib{position:fixed;inset:-2px;background:var(--c);z-index:0}.gibt{position:relative;z-index:1;color:#fff}.gibt .big{font-size:26px}.gibt h1{font-size:min(calc(150vw/var(--l)),30vh,132px);line-height:1.05;overflow-wrap:normal;color:#fff}.gibt p{color:#fff}.btn.gibt{background:#fff;color:#1c0a12}
+html:has(.gib) #top{position:relative;z-index:1;color:#fff}
+.g-tabu>.foot:has([data-a=begin]),.g-bombe>.fill:has([data-a=los]),.g-teuerstes .go[data-do=begin]:not(.foot *){order:5}.g-teuerstes .go[data-do=begin]:not(.foot *){margin-top:auto}
+/* Siegerehrung */
+.sieg h1{font-size:clamp(34px,11vw,56px)}.podest{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin-top:4px}.stufe{flex:1 1 0;max-width:170px;text-align:center;display:flex;flex-direction:column;align-items:center}.stufe svg{width:88px;height:auto;display:block;margin-bottom:-6px}.stufe .block{width:100%;background:var(--c);color:#fff;border:4px solid #1c0a12;border-bottom-width:6px;border-radius:12px 12px 0 0;padding:8px 6px;min-height:92px;display:flex;flex-direction:column;gap:2px;line-height:1.2;overflow-wrap:anywhere}.stufe .block .big{font-size:32px;line-height:1}.stufe.r1 .block{min-height:138px}.stufe.r1 .block .big{font-size:50px}.stufe.r2 .block{min-height:112px}.stufe span{font-size:15px}
+.platz{display:grid;gap:10px;padding:14px 16px}.platz p{display:flex;align-items:center;gap:10px}.platz p>b{width:20px;text-align:center}.platz i{width:18px;height:18px;border-radius:50%;background:var(--c);flex:none}.platz strong{flex:1}
+
 /* Bewegung: ruhig im Hintergrund, aus bei „Bewegung reduzieren“ */
 [data-logo]{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .home header svg g{transform-box:fill-box;transform-origin:center}.home header svg g[transform]{transform-box:view-box;transform-origin:0 0}
@@ -84,6 +102,19 @@ dialog.regeln .code{font:400 34px/1.2 Anton,Impact,sans-serif;letter-spacing:.04
 .auge{transform-box:fill-box;transform-origin:center;animation:auge 4.3s infinite}.t1 .auge{animation-delay:-1.7s}.t2 .auge{animation-delay:-3s}.t3 .auge{animation-delay:-.8s}
 @keyframes auge{0%,94%,100%{opacity:1}96%,98%{opacity:0}}
 .funk{animation:funk 2.2s ease-in-out infinite alternate}.f2{animation-delay:-1.1s}@keyframes funk{to{opacity:.35;transform:translateY(-5px)}}
+/* Spielbilder: jedes Teil hat eine eigene kleine Bewegung. --t Ziel, --d Dauer, --w Versatz, --o Drehpunkt im Bild */
+.m{transform-box:view-box;transform-origin:var(--o,50% 50%);animation:var(--a,m-sanft) var(--d,3s) ease-in-out var(--w,0s) infinite}.tile:not(.da) .m{animation-play-state:paused}
+@keyframes m-sanft{0%,100%{transform:none}50%{transform:var(--t)}}
+@keyframes m-kurz{0%,64%,100%{transform:none}74%,88%{transform:var(--t)}}
+@keyframes m-zwei{0%,66%,100%{transform:none}72%,84%{transform:var(--t)}78%{transform:none}}
+@keyframes m-licht{0%,100%{opacity:1}50%{opacity:var(--l,.35)}}
+@keyframes m-flacker{0%,100%{transform:none}25%{transform:scale(1.14) rotate(9deg)}50%{transform:scale(.92) rotate(-6deg)}75%{transform:scale(1.07) rotate(4deg)}}
+@keyframes m-rund{from{transform:none}to{transform:rotate(360deg)}}
+@keyframes m-kreisel{0%,55%{transform:none}92%,100%{transform:rotate(360deg)}}
+@keyframes m-malt{0%{stroke-dashoffset:1;opacity:1}38%,88%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.m.auf{transform-box:fill-box;transform-origin:50% 50%;animation-name:m-blinz}@keyframes m-blinz{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
+.gib{animation:gib .32s cubic-bezier(.2,.8,.3,1) both}@keyframes gib{from{transform:translateX(100%)}}.fill.gibt h1{animation:gibn .42s .1s cubic-bezier(.2,1.4,.4,1) both}@keyframes gibn{from{transform:translateX(40vw);opacity:0}}
+.podest.neu .stufe{animation:stufe .5s cubic-bezier(.2,1.3,.4,1) backwards;animation-delay:.1s}.podest.neu .r2{animation-delay:.55s}.podest.neu .r1{animation-delay:1.25s}.sieg:has(+.neu) h1{animation:sieg .4s 1.45s cubic-bezier(.2,1.4,.4,1) backwards}@keyframes stufe{from{transform:translateY(90px);opacity:0}}@keyframes sieg{from{transform:scale(.5);opacity:0}}.kr{transform-box:fill-box;transform-origin:50% 100%;animation:krone 2.6s ease-in-out infinite}@keyframes krone{50%{transform:rotate(5deg) translateY(-2px)}}
 .neu .tile{animation:kachel .38s cubic-bezier(.2,1.3,.4,1) backwards;animation-delay:calc(var(--i)*45ms)}@keyframes kachel{from{opacity:0;transform:translateY(26px) scale(.94)}}
 .intro .art svg{animation:schweb 3.2s ease-in-out infinite}@keyframes schweb{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(-7px) rotate(1deg)}}
 .intro>.btn:not(:disabled),.party>.btn{position:relative;overflow:hidden}.intro>.btn::after,.party>.btn::after{content:"";position:absolute;inset:-20% auto -20% -40%;width:26%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:glanz 4.5s ease-in-out infinite;pointer-events:none}@keyframes glanz{0%,62%{left:-40%}85%,100%{left:130%}}
@@ -94,5 +125,4 @@ dialog.regeln .code{font:400 34px/1.2 Anton,Impact,sans-serif;letter-spacing:.04
 .home>.hint:empty{display:none}
 #q::-webkit-search-cancel-button{display:none}
 
-a.btn{display:grid;place-items:center;text-align:center;text-decoration:none;font-weight:700;border-radius:12px;padding:8px 14px}a.link{color:inherit;font-weight:700;padding:12px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#1c0a12;z-index:60}

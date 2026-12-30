@@ -288,15 +288,15 @@ ${seg('auf','Rollen der Toten',[[0,'Geheim'],[1,'Zeigen']])}<div class="row ww-m
   if(d.a&&performance.now()-shown>300)act[d.a]()});
  save();render()
 }
-const art=`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="92" r="84" fill="#ffd166"/><g fill="#e8b442"><circle cx="42" cy="66" r="11"/><circle cx="160" cy="58" r="8"/><circle cx="168" cy="112" r="12"/></g>
+const art=`<svg viewBox="0 0 200 200" aria-hidden="true"><g class="m" style="--t:scale(1.035);--o:100px 92px;--d:5s"><circle cx="100" cy="92" r="84" fill="#ffd166"/></g><g fill="#e8b442"><circle cx="42" cy="66" r="11"/><circle cx="160" cy="58" r="8"/><circle cx="168" cy="112" r="12"/></g>
 <path d="M42 200q-2-40 24-52h68q26 12 24 52z" fill="#d94a3a" stroke="#0b1b2b" stroke-width="5"/>
 <path d="M48 26l34 26h36l34-26 6 66 14 16-18 8 2 18-22 2-34 34-34-34-22-2 2-18-18-8 14-16z" fill="#5f7386" stroke="#0b1b2b" stroke-width="5" stroke-linejoin="round"/>
-<path d="M56 44l18 16-15 16zM144 44l-18 16 15 16z" fill="#f2a7a0"/>
+<g class="m" style="--a:m-zwei;--t:translateY(2px);--d:4.4s"><path d="M56 44l18 16-15 16zM144 44l-18 16 15 16z" fill="#f2a7a0"/></g>
 <path d="M100 88l30 22-4 24-26 28-26-28-4-24z" fill="#f4efe4"/>
-<path d="M62 84l30 12q-6 14-18 12-10-4-12-24zM138 84l-30 12q6 14 18 12 10-4 12-24z" fill="#fff2a8" stroke="#0b1b2b" stroke-width="4" stroke-linejoin="round"/><circle cx="80" cy="99" r="4.500" fill="#0b1b2b"/><circle cx="120" cy="99" r="4.500" fill="#0b1b2b"/>
+<g class="m auf" style="--d:4.4s"><path d="M62 84l30 12q-6 14-18 12-10-4-12-24zM138 84l-30 12q6 14 18 12 10-4 12-24z" fill="#fff2a8" stroke="#0b1b2b" stroke-width="4" stroke-linejoin="round"/><circle cx="80" cy="99" r="4.500" fill="#0b1b2b"/><circle cx="120" cy="99" r="4.500" fill="#0b1b2b"/></g>
 <path d="M87 116h26l-13 14z" fill="#0b1b2b" stroke="#0b1b2b" stroke-width="4" stroke-linejoin="round"/>
-<path d="M76 134q24 16 48 0-6 24-24 26-18-2-24-26z" fill="#0b1b2b"/><path d="M82 138l5 11 6-8zM118 138l-5 11-6-8z" fill="#fff"/><path d="M90 154q10-8 20 0-10 9-20 0z" fill="#e8574a"/>
-<path d="M54 176q46 26 92 0" fill="none" stroke="#ffd166" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="190" r="8" fill="#ffd166" stroke="#0b1b2b" stroke-width="4"/></svg>`;
+<path d="M76 134q24 16 48 0-6 24-24 26-18-2-24-26z" fill="#0b1b2b"/><path d="M82 138l5 11 6-8zM118 138l-5 11-6-8z" fill="#fff"/><g class="m" style="--t:translateY(4px);--d:1.4s"><path d="M90 154q10-8 20 0-10 9-20 0z" fill="#e8574a"/></g>
+<path d="M54 176q46 26 92 0" fill="none" stroke="#ffd166" stroke-width="6" stroke-linecap="round"/><g class="m" style="--t:translateX(4px);--d:2.2s"><circle cx="100" cy="190" r="8" fill="#ffd166" stroke="#0b1b2b" stroke-width="4"/></g></svg>`;
 Rabatz.register({id:'werwolf',daten:()=>[['Erzähltexte',[['werwolf.night',NIGHT],['werwolf.dead',DEAD],['werwolf.calm',CALM],['werwolf.wolfout',WOLFOUT],['werwolf.inno',INNOCENT],['werwolf.weg',WEG],['werwolf.nobody',NOBODY],['werwolf.shot',SHOT],['werwolf.noshot',NOSHOT],['werwolf.fool',FOOL]]],['Nachtfragen und Sprüche',[['werwolf.harm',HARMLESS],['werwolf.flav',FLAVOR],['werwolf.wis',WISDOM]]],['Rollen',[[null,Object.keys(ROLE)]]]],title:'Werwolf',tag:'Nachts wird gefressen, tagsüber wird gelogen.',min:5,max:16,color:'#123a5c',ink:'#ffffff',accent:'#ffd166',on:'#1c0a12',art,
  rules:['Jede Person bekommt geheim eine Rolle: Wölfe gegen Dorf.',
  'Nachts geht das Handy reihum, und alle beantworten zwei Fragen.',

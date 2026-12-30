@@ -403,7 +403,7 @@ const css=document.createElement('style');css.textContent=`
 .g-imposter .im-own{display:flex;flex-direction:column;gap:12px}`;
 document.head.append(css);
 
-const art=`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M22 200q2-58 52-62h40q50 4 54 62z" fill="#ff3b30"/><path d="M74 138l20 24 20-24z" fill="#1c0a12"/><circle cx="92" cy="84" r="54" fill="#ffd0a8"/><path d="M36 82q-4-60 56-62 62 0 56 64-14-32-54-34-40 0-58 32z" fill="#1c0a12"/><path d="M50 74l28 10M112 82l20-8" stroke="#1c0a12" stroke-width="7" stroke-linecap="round"/><ellipse cx="68" cy="94" rx="11" ry="8" fill="#fff"/><circle cx="73" cy="94" r="6" fill="#1c0a12"/><path d="M58 116q18 14 36 4" fill="none" stroke="#1c0a12" stroke-width="6" stroke-linecap="round"/><path d="M140 128l8 66" stroke="#fff" stroke-width="9" stroke-linecap="round"/><g transform="rotate(10 138 84)"><circle cx="138" cy="84" r="46" fill="#ffe14d" stroke="#1c0a12" stroke-width="5"/><circle cx="122" cy="74" r="7" fill="#1c0a12"/><circle cx="154" cy="74" r="7" fill="#1c0a12"/><path d="M112 92h52q-4 24-26 24t-26-24z" fill="#1c0a12"/></g><circle cx="148" cy="168" r="17" fill="#ffd0a8"/><path d="M136 164h24M137 173h22" stroke="#1c0a12" stroke-width="3" stroke-linecap="round"/></svg>`;
+const art=`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M22 200q2-58 52-62h40q50 4 54 62z" fill="#ff3b30"/><path d="M74 138l20 24 20-24z" fill="#1c0a12"/><circle cx="92" cy="84" r="54" fill="#ffd0a8"/><path d="M36 82q-4-60 56-62 62 0 56 64-14-32-54-34-40 0-58 32z" fill="#1c0a12"/><path d="M50 74l28 10M112 82l20-8" stroke="#1c0a12" stroke-width="7" stroke-linecap="round"/><g class="m auf" style="--d:4.8s"><ellipse cx="68" cy="94" rx="11" ry="8" fill="#fff"/><circle cx="73" cy="94" r="6" fill="#1c0a12"/></g><path d="M58 116q18 14 36 4" fill="none" stroke="#1c0a12" stroke-width="6" stroke-linecap="round"/><g class="m" style="--a:m-kurz;--t:rotate(11deg) translate(3px,-3px);--o:150px 196px;--d:5.5s"><path d="M140 128l8 66" stroke="#fff" stroke-width="9" stroke-linecap="round"/><g transform="rotate(10 138 84)"><circle cx="138" cy="84" r="46" fill="#ffe14d" stroke="#1c0a12" stroke-width="5"/><circle cx="122" cy="74" r="7" fill="#1c0a12"/><circle cx="154" cy="74" r="7" fill="#1c0a12"/><path d="M112 92h52q-4 24-26 24t-26-24z" fill="#1c0a12"/></g><circle cx="148" cy="168" r="17" fill="#ffd0a8"/><path d="M136 164h24M137 173h22" stroke="#1c0a12" stroke-width="3" stroke-linecap="round"/></g></svg>`;
 const MASK=look=>`<circle cx="100" cy="76" r="54" fill="#ffe14d" stroke="#1c0a12" stroke-width="5"/><g${look?' class="im-look"':''} fill="#1c0a12"><circle cx="81" cy="66" r="8"/><circle cx="119" cy="66" r="8"/></g><path d="M70 88h60q-5 28-30 28t-30-28z" fill="#1c0a12"/>`;
 const COVER=`<svg viewBox="40 16 120 120" aria-hidden="true">${MASK(1)}</svg>`;
 const FACE={
@@ -456,7 +456,7 @@ function start(ctx){
 
  function settings(keep){
   const m=[1,2,3,4,5,6,7].slice(0,maxK),b=(k,v,t)=>`<button data-o="${k}" data-v="${v}" aria-pressed="${String(opt[k])===String(v)}">${t}</button>`,more=keep&&root.querySelector('.more')?.open;
-  html(`<h3>Themen</h3><div class="chips">${Object.keys(P).map(p=>`<button class="chip" data-pack="${p}" aria-pressed="${opt.packs.includes(p)}">${P[p][0]}</button>`).join('')}</div>
+  html(`<h2>Worüber wird gelogen?</h2><div class="chips">${Object.keys(P).map(p=>`<button class="chip" data-pack="${p}" aria-pressed="${opt.packs.includes(p)}">${P[p][0]}</button>`).join('')}</div>
 <div class="seg"><span>Imposter</span>${m.map(x=>b('k',x,x)).join('')}</div>
 <details class="more" ${more?'open':''}><summary>Mehr Einstellungen</summary>
 <div class="seg"><span style="flex-basis:100%">Modus</span>${b('twin',false,'Klassisch')}${b('twin',true,'Fast gleiches Wort')}</div>
@@ -527,8 +527,8 @@ ${S.shown?'<p class="center"><b>Richtig geraten?</b></p><div class="row"><button
 <div class="im-stick"><button class="btn" data-a="deal">Nächste Runde</button></div><div class="im-links"><button class="link" data-a="set">Einstellungen</button><button class="link" data-a="end">Spiel beenden</button></div>`);
  }
  function end(){
-  const m=Math.max(...S.pts),w=pl.map((_,i)=>i).filter(i=>S.pts[i]===m);if(m)ctx.ergebnis([...S.pts]);
-  html(`<p class="center">Nach ${S.rnd} ${S.rnd===1?'Runde':'Runden'}</p><h1 class="center" style="${w.length>1?'font-size:36px':''}">${m?list(w):'Niemand'}</h1><p class="center big" style="font-size:26px">${!m?'hat Punkte geholt':w.length>1?'teilen sich den Sieg':'gewinnt'}</p><div class="panel">${rank()}</div><div class="im-stick"><button class="btn" data-a="again">Nochmal</button></div><button class="btn btn2" data-a="exit">Anderes Spiel</button>`);
+  const m=Math.max(...S.pts);if(m)ctx.ergebnis([...S.pts]);
+  ctx.siegerehrung({werte:S.pts,text:i=>S.pts[i]===1?'1 Punkt':S.pts[i]+' Punkte',titel:m?null:'Niemand hat gepunktet',unter:`Nach ${S.rnd} ${S.rnd===1?'Runde':'Runden'}`});
  }
  function render(){stop();micStop();({set:settings,own:ownView,deal:dealView,peek(){html(`<h2>Wer will nachsehen?</h2><div class="im-sus">${pl.map((p,i)=>`<button data-pk="${i}" style="--c:${p.color}">${esc(p.name)}</button>`).join('')}</div><button class="btn btn2" data-a="talk">Zurück</button>`)},talk,disc:()=>disc(false),vote,reveal,guess,score,end}[S.ph]||settings)()}
  const act={deal,own:()=>go('own'),set:()=>go('set'),talk:()=>go('talk'),peek:()=>go('peek'),

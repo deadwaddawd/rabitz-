@@ -130,7 +130,7 @@ const css=`.g-duell .tisch{align-self:center;width:160px;height:236px;border:8px
 
 function start(ctx){
  if(!document.getElementById('g-duell-css')){const s=document.createElement('style');s.id='g-duell-css';s.textContent=css;document.head.append(s)}
- const root=ctx.root,S=ctx.saved||{ph:'setup',ziel:5,flip:0,p:[0,0],wins:[0,0],g:null,n:0};
+ const root=ctx.root,S=ctx.saved||{ph:'setup',ziel:Rabatz.store.get('duell.ziel',5),flip:0,p:[0,0],wins:[0,0],g:null,n:0};
  const save=()=>ctx.save(S);
  // Hälfte 0 = unten, 1 = oben
  const P=h=>ctx.players[S.flip?1-h:h];
@@ -150,7 +150,7 @@ function start(ctx){
 <button class="btn" data-los>Duell starten</button>`}
  root.addEventListener('click',e=>{const q=s=>e.target.closest(s);
   if(q('[data-flip]')){S.flip=S.flip?0:1;setup()}
-  else if(q('[data-z]')){S.ziel=+q('[data-z]').dataset.z;setup()}
+  else if(q('[data-z]')){S.ziel=+q('[data-z]').dataset.z;Rabatz.store.set('duell.ziel',S.ziel);setup()}
   else if(q('[data-los]')){sound.good();match()}
   else if(q('.psb'))pause();
   else if(q('[data-weiter]')){q('.mn').remove();S.ph==='end'?ende():ansage()}
@@ -215,14 +215,14 @@ function start(ctx){
 
  // Pause bricht das laufende Minispiel ab, danach geht es mit der Ansage der Runde weiter
  function pause(){if(S.ph!=='play'||!view||!view.isConnected||view.querySelector('.mn'))return;stop();grow(0);
-  const m=document.createElement('div');m.className='mn';m.innerHTML=`<div class="panel"><h2 class="center">Pause</h2><p class="center">${N[0]} ${S.p[0]}, ${N[1]} ${S.p[1]}</p><button class="btn" data-weiter>Weiter</button><button class="btn btn2" data-neu>Von vorn</button><button class="btn btn2" data-aus>Beenden</button></div>`;view.append(m);m.querySelector('button').focus({preventScroll:true})}
+  const m=document.createElement('div');m.className='mn';m.innerHTML=`<div class="panel"><h2 class="center">Pause</h2><div class="hilf">${Rabatz.ton()}</div><p class="center">${N[0]} ${S.p[0]}, ${N[1]} ${S.p[1]}</p><button class="btn" data-weiter>Weiter</button><button class="btn btn2" data-neu>Von vorn</button><button class="btn btn2" data-aus>Beenden</button></div>`;view.append(m);m.querySelector('button').focus({preventScroll:true})}
 
  if(S.ph==='play'&&S.g){board();ansage()}else if(S.ph==='end')ende();else setup()}
 
 Rabatz.register({id:'duell',daten:()=>[['Minispiele',[['duell.spiele',IDS]]]],title:'Duell',tag:'Zwei Leute, ein Handy, kein Erbarmen.',min:2,max:2,color:'#ff5a1f',ink:'#1f0a00',accent:'#1f0a00',on:'#ffffff',
 rules:['Legt das Handy flach zwischen euch. Jeder spielt auf seiner Hälfte.','Es kommen kurze Minispiele: schnell sein, genau hinschauen, nicht reinfallen.','Tippt beide auf „Bereit“, dann geht es gleichzeitig los.','Wer zu früh oder falsch tippt, verschenkt oft den Punkt.','Wer zuerst genug Punkte hat, gewinnt. Revanche geht sofort.'],
 art:`<svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(-12 100 100)"><rect x="56" y="22" width="88" height="156" rx="15" fill="#1f0a00"/><path d="M63 98V37q0-8 8-8h58q8 0 8 8v45z" fill="#1440b8"/><path d="M63 104v59q0 8 8 8h58q8 0 8-8V88z" fill="#ffe14d"/></g>
-<path d="M112 52L72 108h24l-10 42 46-60h-26z" fill="#fff" stroke="#1f0a00" stroke-width="5" stroke-linejoin="round"/>
-<g stroke="#1f0a00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g><path d="M4 0h52l-2 26 22 28q6 9-2 14-7 4-14-4L44 48q-24 4-36-14z" fill="#ffd0a8"/><path d="M30 46l8 14q5 8-3 12-7 3-12-5L12 44" fill="#ffd0a8"/><path d="M0-6h62v14H0z" fill="#d3142e"/></g><g transform="rotate(180 100 100)"><path d="M4 0h52l-2 26 22 28q6 9-2 14-7 4-14-4L44 48q-24 4-36-14z" fill="#8a5230"/><path d="M30 46l8 14q5 8-3 12-7 3-12-5L12 44" fill="#8a5230"/><path d="M0-6h62v14H0z" fill="#0a7a4b"/></g></g>
-<g stroke="#1f0a00" stroke-width="6" stroke-linecap="round"><path d="M92 26l6-12M170 66l14-6M30 134l-14 6M106 178l-6 12"/></g></svg>`,start});
+<g class="m" style="--a:m-zwei;--t:scale(1.16);--o:102px 100px;--d:3.6s"><path d="M112 52L72 108h24l-10 42 46-60h-26z" fill="#fff" stroke="#1f0a00" stroke-width="5" stroke-linejoin="round"/></g>
+<g stroke="#1f0a00" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g><g class="m" style="--a:m-zwei;--t:translate(5px,7px);--d:3.6s;--w:.12s"><path d="M4 0h52l-2 26 22 28q6 9-2 14-7 4-14-4L44 48q-24 4-36-14z" fill="#ffd0a8"/><path d="M30 46l8 14q5 8-3 12-7 3-12-5L12 44" fill="#ffd0a8"/><path d="M0-6h62v14H0z" fill="#d3142e"/></g></g><g transform="rotate(180 100 100)"><g class="m" style="--a:m-zwei;--t:translate(5px,7px);--d:3.6s"><path d="M4 0h52l-2 26 22 28q6 9-2 14-7 4-14-4L44 48q-24 4-36-14z" fill="#8a5230"/><path d="M30 46l8 14q5 8-3 12-7 3-12-5L12 44" fill="#8a5230"/><path d="M0-6h62v14H0z" fill="#0a7a4b"/></g></g></g>
+<g stroke="#1f0a00" stroke-width="6" stroke-linecap="round"><g class="m" style="--a:m-licht;--l:.15;--d:1.8s"><path d="M92 26l6-12M170 66l14-6M30 134l-14 6M106 178l-6 12"/></g></g></svg>`,start});
 })();

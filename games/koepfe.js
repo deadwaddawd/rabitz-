@@ -458,29 +458,29 @@ const CSS=`
 
 const ART=`<svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="#3b0a2a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
 <path d="M46 12h108q22 0 22 22v14q0 22-22 22h-39l-15 17-15-17H46q-22 0-22-22V34q0-22 22-22z" fill="#fff"/>
-<path d="M78 25q22-10 44 0l-22 38z" fill="#ffc93c"/><path d="M76 26q24-12 48 0" fill="none" stroke="#c4552d" stroke-width="8"/>
+<g class="m" style="--t:rotate(-9deg) translateY(-2px);--o:100px 40px;--d:3s"><path d="M78 25q22-10 44 0l-22 38z" fill="#ffc93c"/><path d="M76 26q24-12 48 0" fill="none" stroke="#c4552d" stroke-width="8"/></g>
 <path d="M6 198q0-46 45-46t45 46z" fill="#1440b8"/><path d="M104 198q0-46 45-46t45 46z" fill="#ff7a3d"/>
 <path d="M40 142h22v16q-11 9-22 0z" fill="#ffd0a8"/><path d="M138 142h22v16q-11 9-22 0z" fill="#8a5230"/>
 <circle cx="53" cy="116" r="37" fill="#ffd0a8"/><circle cx="147" cy="116" r="37" fill="#8a5230"/>
 <path d="M16 118q-6-44 36-44 26 0 35 22-24 6-46-5-8 18-25 27z" fill="#d3142e"/>
 <path d="M113 98q-4-10 6-14 0-12 13-11 8-9 18-3 12-5 18 5 13 0 13 13 9 8 2 17 5 12-5 18-6-20-20-29-22 10-45 4z" fill="#3b0a2a"/></g>
-<g fill="none" stroke="#3b0a2a" stroke-width="5" stroke-linecap="round"><path d="M52 113q5-7 10 0M74 113q4-6 8 0M118 113q4-6 8 0M138 113q5-7 10 0"/></g>
-<g fill="#fff" stroke="#3b0a2a" stroke-width="4" stroke-linejoin="round"><path d="M50 127h30q-3 15-15 15t-15-15zM120 127h30q-3 15-15 15t-15-15z"/></g>
+<g fill="none" stroke="#3b0a2a" stroke-width="5" stroke-linecap="round"><g class="m" style="--t:translateY(-2px);--d:2.4s"><path d="M52 113q5-7 10 0M74 113q4-6 8 0M118 113q4-6 8 0M138 113q5-7 10 0"/></g></g>
+<g fill="#fff" stroke="#3b0a2a" stroke-width="4" stroke-linejoin="round"><g class="m" style="--t:scaleY(1.18);--o:100px 127px;--d:2.4s"><path d="M50 127h30q-3 15-15 15t-15-15zM120 127h30q-3 15-15 15t-15-15z"/></g></g>
 <g fill="#ff4f79"><circle cx="41" cy="128" r="6"/><circle cx="160" cy="128" r="6"/></g></svg>`;
 
 function start(ctx){
  if(!document.getElementById('css-koepfe')){const s=document.createElement('style');s.id='css-koepfe';s.textContent=CSS;document.head.append(s)}
  const el=ctx.root,P=ctx.players,nm=i=>esc(P[i].name);
- let S=ctx.saved||{ph:'setup',m:0,pack:'mix',len:1},act=null,lockT=0;
+ let S=ctx.saved||{ph:'setup',m:0,pack:'mix',len:1,...Rabatz.store.get('koepfe.opt',{})},act=null,lockT=0;
  const save=()=>ctx.save(S);
  // Schutz gegen Doppeltippen: nach jedem neuen Bild kurz taub
- const show=(html,fn)=>{el.innerHTML=html;act=fn;lockT=performance.now()+280;scrollTo(0,0)};
+ const show=(html,fn)=>{el.innerHTML=html;act=fn;lockT=ctx.schnell?0:performance.now()+280;scrollTo(0,0)};
  el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&act&&performance.now()>lockT&&!ctx.dead)act(b.dataset.a,b)});
  const pass=(i,cb,t)=>{act=null;ctx.pass(P[i].name,cb,t)};
  const fill=(s,a,t)=>esc(s).replace(/\{a\}/g,nm(a)).replace(/\{t\}/g,nm(t));
 
  function setup(){
-  S={ph:'setup',m:S.m||0,pack:S.pack||'mix',len:S.len||1};save();
+  S={ph:'setup',m:S.m||0,pack:S.pack||'mix',len:S.len||1};Rabatz.store.set('koepfe.opt',{m:S.m,pack:S.pack,len:S.len});save();
   show(`<h2>Was wollt ihr spielen?</h2>
 <button class="k-mode" data-a="m0" aria-pressed="${S.m===0}"><span class="big">Kennst du mich?</span><span>Eine Person antwortet, die andere rät.</span></button>
 <button class="k-mode" data-a="m1" aria-pressed="${S.m===1}"><span class="big">Gleicher Gedanke</span><span>Beide wählen gleichzeitig. ${ROUNDS} schnelle Runden, etwa 3 Minuten.</span></button>
@@ -607,8 +607,8 @@ ${top.length?`<div class="panel"><h3>Die überraschendsten Antworten</h3><ul cla
    list=m.length?`<div class="panel"><h3>Hier wart ihr euch gar nicht einig</h3><ul class="k-list">${m.map(l=>`<li><span>${l.o.length===2?`${esc(l.o[0])} oder ${esc(l.o[1])}?`:esc(l.q)}</span><b>${nm(0)}: ${esc(l.x[0])}</b><b>${nm(1)}: ${esc(l.x[1])}</b></li>`).join('')}</ul></div>`:'';
   }
   show(`<div class="center" ${pct<40?'data-still':''}><p><b>Eure Verbindung</b></p><p class="k-pct big">${pct} %</p><h2>${u[1]}</h2><p>${u[2]}</p></div><div class="row">${stat}</div>
-<button class="btn" data-a="n">Nochmal</button><div class="row"><button class="btn2" data-a="s">Anderer Modus</button><button class="btn2" data-a="x">Anderes Spiel</button></div>${list}`,a=>{
-   if(a==='n')neu();if(a==='s'){S.m=1-S.m;setup()}if(a==='x')ctx.exit()});
+<button class="btn" data-a="n">Nochmal</button><button class="btn2" data-a="x">Anderes Spiel</button>${list}`,a=>{
+   if(a==='n')neu();if(a==='x')ctx.exit()});
  }
 
  ({setup,ask:stage,reveal:()=>S.open||S.r?reveal():together(),duell:ready,end:ende}[S.ph]||setup)();

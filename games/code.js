@@ -39,11 +39,11 @@ ${o?`<g ${K} stroke-width="3.500"><path d="M62 146l7-20h26l7 20z" fill="#ffd21f"
 <g class="wheel"><path d="M100 87v30M87 94.500l26 15M113 94.500l-26 15" ${K} stroke-width="6"/><circle cx="100" cy="102" r="7.500" fill="#ffd21f" ${K} stroke-width="4"/></g>${face(m)}</g>
 <path d="M36 62v20M36 112v20" ${K} stroke-width="9"/>${extra}</svg>`}
 const ART=`<svg viewBox="0 0 200 200" aria-hidden="true">
-<path d="M28 112Q4 120 12 146M172 104q24-4 20-30" fill="none" ${K} stroke="#4df0a0" stroke-width="9"/><circle cx="13" cy="149" r="9" fill="#4df0a0" ${K} stroke-width="4"/><circle cx="191" cy="70" r="9" fill="#4df0a0" ${K} stroke-width="4"/>
+<path d="M28 112Q4 120 12 146M172 104q24-4 20-30" fill="none" ${K} stroke="#4df0a0" stroke-width="9"/><circle cx="13" cy="149" r="9" fill="#4df0a0" ${K} stroke-width="4"/><g class="m" style="--t:translate(-2px,-5px);--d:1.6s"><circle cx="191" cy="70" r="9" fill="#4df0a0" ${K} stroke-width="4"/></g>
 <path d="M50 154v18h26v-18M124 154v18h26v-18" fill="#0f9d68" ${K}/><rect x="26" y="18" width="148" height="140" rx="22" fill="#4df0a0" ${K}/><rect x="40" y="32" width="120" height="112" rx="13" fill="#24c585" ${K}/>
-<g ${K}><circle cx="75" cy="62" r="19" fill="#fff"/><circle cx="125" cy="62" r="19" fill="#fff"/></g><circle cx="68" cy="65" r="9" fill="#120d26"/><circle cx="118" cy="65" r="9" fill="#120d26"/><path d="M56 38l28-4M144 44l-26-10" ${K} stroke-width="6"/>
+<g ${K}><circle cx="75" cy="62" r="19" fill="#fff"/><circle cx="125" cy="62" r="19" fill="#fff"/></g><g class="m" style="--a:m-kurz;--t:translate(12px,2px);--d:4.8s"><circle cx="68" cy="65" r="9" fill="#120d26"/><circle cx="118" cy="65" r="9" fill="#120d26"/></g><g class="m" style="--a:m-kurz;--t:translateY(-3px);--d:4.8s"><path d="M56 38l28-4M144 44l-26-10" ${K} stroke-width="6"/></g>
 <path d="M76 92q22 12 44-4" fill="none" ${K}/><path d="M34 58v20M34 104v20" ${K} stroke-width="9"/>
-<g transform="translate(46 108)"><rect width="108" height="28" rx="7" fill="#120d26"/>${[0,1,2,5].map((k,i)=>`<g transform="translate(${4+i*25.300} 2) scale(.6)"><rect width="40" height="40" rx="9" fill="${SYM[k].c}"/><g fill="${SYM[k].i}">${SYM[k].d}</g></g>`).join('')}</g></svg>`;
+<g transform="translate(46 108)"><rect width="108" height="28" rx="7" fill="#120d26"/>${[0,1,2,5].map((k,i)=>`<g transform="translate(${4+i*25.300} 2) scale(.6)"><rect width="40" height="40" rx="9" fill="${SYM[k].c}"/><g class="m" style="--a:m-licht;--l:.25;--d:3.2s;--w:${i*.4}s" fill="${SYM[k].i}">${SYM[k].d}</g></g>`).join('')}</g></svg>`;
 const SAY={
  calm:['Hm. Geht so.','Da klackert was. Oder auch nicht.','Netter Versuch, weiter so.','Mein Schloss gähnt noch.','Ich verrate nichts. Fast nichts.','Lauwarm, würde ich sagen.','Solide geraten, Sherlock.'],
  smug:['Nichts. Gar nichts. Herrlich!','Das war nicht mal die richtige Tür.','Komplett daneben. Danke dafür.','Ich halte so lange ein Nickerchen.','Null Treffer. Einrahmen!'],
@@ -228,8 +228,8 @@ ${board(neu)}<div class="dock"><div class="slots" style="--n:${S.o.len}">${t.g.m
   show(`<div class="fill">${V}<h2 class="center">${head}</h2><p class="center">${sub}</p>
 ${S.o.bo>1?`<div class="score"><span>${N(0)}</span>${S.wins[0]} : ${S.wins[1]}<span>${N(1)}</span></div>${fin?'':`<p class="center hint">Runde ${S.round} von ${S.o.bo}</p>`}`:''}
 <div class="codes">${shared()?`<div><p>Der Code</p><span>${S.codes[0].map(k=>sym(k)).join('')}</span></div>`:[0,1].map(i=>`<div><p>Code von ${N(i)}</p><span>${S.codes[i].map(k=>sym(k)).join('')}</span></div>`).join('')}</div></div>
-<div class="dock">${fin?`<button class="btn" data-a="re">Nochmal</button><div class="row"><button class="btn2" data-a="opt">Einstellungen</button><button class="btn2" data-a="bye">Anderes Spiel</button></div>`:`<button class="btn" data-a="nx">Runde ${S.round+1}</button>`}</div>`,
-  {nx(){if(performance.now()>locked)round()},re(){if(performance.now()>locked)match(S.o,1-S.first)},opt:setup,bye:()=>ctx.exit()})}
+<div class="dock">${fin?`<button class="btn" data-a="re">Nochmal</button><button class="btn2" data-a="bye">Anderes Spiel</button>`:`<button class="btn" data-a="nx">Runde ${S.round+1}</button>`}</div>`,
+  {nx(){if(performance.now()>locked)round()},re(){if(performance.now()>locked)match(S.o,1-S.first)},bye:()=>ctx.exit()})}
 
  const go=()=>({code:lay,turn,hint:()=>hint(false),end})[S.ph]();
  if(S?.ph)go();else setup()}

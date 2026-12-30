@@ -62,11 +62,11 @@ const art=`<svg viewBox="0 0 200 200" aria-hidden="true" stroke="#071c1d" stroke
 <path d="M46 84Q40 18 100 16t54 68l-10-22H56z" fill="#5a2a12"/>
 <path d="M168 200q14-60-4-112l-16 2q6 54-8 110z" fill="#ffcf9e"/>
 <rect x="28" y="38" width="144" height="56" rx="11" fill="#071c1d"/><rect x="40" y="46" width="116" height="40" rx="3" fill="#ffe14d" stroke="none"/>
-<path d="M88 58q2-8 11-8 11 0 11 8 0 6-6 8-5 2-5 6M99 80v.1" fill="none" stroke-width="6"/>
+<g class="m" style="--t:rotate(12deg) scale(1.08);--o:99px 66px;--d:2.4s"><path d="M88 58q2-8 11-8 11 0 11 8 0 6-6 8-5 2-5 6M99 80v.1" fill="none" stroke-width="6"/></g>
 <path d="M148 92q-6-14 6-14h16q8 0 6 12" fill="#ffcf9e"/>
-<circle cx="78" cy="109" r="7" fill="#fff" stroke-width="4"/><circle cx="120" cy="109" r="7" fill="#fff" stroke-width="4"/><path d="M78 105v.1M120 105v.1" stroke-width="6"/>
+<circle cx="78" cy="109" r="7" fill="#fff" stroke-width="4"/><circle cx="120" cy="109" r="7" fill="#fff" stroke-width="4"/><g class="m" style="--a:m-kurz;--t:translate(3px,3px);--d:4.5s"><path d="M78 105v.1M120 105v.1" stroke-width="6"/></g>
 <path d="M84 130q16-10 30 0" fill="none"/>
-<path d="M14 44L4 36M12 66H1M186 44l10-8M188 66h11" fill="none" stroke="#fff"/></svg>`;
+<g class="m" style="--a:m-licht;--l:.2;--d:2s"><path d="M14 44L4 36M12 66H1M186 44l10-8M188 66h11" fill="none" stroke="#fff"/></g></svg>`;
 
 // Neigen: Winkel der Bildschirmfläche in Grad. +90 = zeigt zur Decke, 0 = senkrecht, -90 = zeigt zum Boden.
 // Quelle ist die Schwerkraft aus devicemotion, ersatzweise deviceorientation. Das Vorzeichen der Schwerkraft ist je nach
@@ -191,13 +191,9 @@ ${S.words.length?`<p class="hint center">Vertippt? Wort antippen und umschalten.
    if('go'in t){const n=hits();S.scores[p.i]+=n;if(n&&(!S.best||n>S.best.n))S.best={n,i:p.i};S.words=[];S.left=null;S.turn++;S.phase=S.turn>=N*S.rounds?'end':'ready';save();S.phase==='end'?end(true):ready()}}}
 
  function end(fresh){const m=Math.max(...S.scores),w=ctx.players.filter(p=>S.scores[p.i]===m);if(fresh)sound.good();ctx.ergebnis(m?[...S.scores]:null);
-  const names=w.map(p=>esc(p.name)),nm=names.length>1?names.slice(0,-1).join(', ')+' und '+names.at(-1):names[0];
-  show(`<div class="center"><p class="big" style="font-size:24px" ${m?'':'data-still'}>${!m?'Gemeinsam ahnungslos':w.length>1?'Unentschieden zwischen':'Die klügste Stirn hat'}</p>${m?`<h1 ${w.length>2?'style="font-size:34px"':''}>${nm}</h1>`:''}</div>
-<div class="panel">${rank()}</div>${S.best?`<p class="center">Stärkste Runde: ${esc(ctx.players[S.best.i].name)} mit ${pts(S.best.n)}.</p>`:''}
-<div class="foot"><button class="btn" data-again>Nochmal</button><button class="btn btn2" data-exit style="margin-top:12px">Anderes Spiel</button></div>`,
-  b=>{if('again'in b.dataset)ctx.again();else if('exit'in b.dataset)ctx.exit()})}
+  onClick=null;ctx.siegerehrung({werte:S.scores,text:i=>pts(S.scores[i]),titel:m?null:'Gemeinsam ahnungslos',extra:S.best?`<p class="center">Stärkste Runde: ${esc(ctx.players[S.best.i].name)} mit ${pts(S.best.n).replace(/e$/,'en')}.</p>`:''})}
 
- // Nach dem Neuladen mitten in der Runde: zurück zum Startbildschirm der Person, Restzeit bleibt
+// Nach dem Neuladen mitten in der Runde: zurück zum Startbildschirm der Person, Restzeit bleibt
  if(S.phase==='ready'&&S.left===0){S.left=null;S.phase='review'}
  ({setup,ready,review,end}[S.phase]||setup)();
 }
