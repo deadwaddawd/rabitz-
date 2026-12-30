@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Rückwärts-Test</title>
+<meta name="claude:search" content="Kleine Testseite für ein Partyspiel: etwas aufnehmen und rückwärts anhören. Dazu ein Test für das Neigen des Handys. Knallgelbe Fläche mit großem rotem Knopf.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#ffe14d;color:#1c0a12;color-scheme:light;font:500 18px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:480px;margin:auto;padding:22px 18px 48px}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.08;margin:0 0 10px}
+h1{font-size:46px}h2{font-size:29px}p{margin:0 0 12px}
+section{padding:26px 0 18px;border-top:4px solid #1c0a12;margin-top:22px}
+button,a.k{display:block;width:100%;min-height:60px;padding:16px;border:0;border-radius:14px;background:#d3142e;color:#fff;font:700 20px/1.3 Barlow,system-ui,sans-serif;text-align:center;text-decoration:none;margin:10px 0;cursor:pointer}
+button:disabled{opacity:.4}.zwei{background:#1c0a12!important}
+:focus-visible{outline:4px solid #1440b8;outline-offset:3px}
+#halt{width:210px;height:210px;border-radius:50%;margin:16px auto;font-size:25px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#halt.an{background:#0a7a4b;transform:scale(1.08)}
+.st{font-weight:700;min-height:1.5em}
+#feld{height:170px;border-radius:14px;background:#1440b8;color:#fff;display:grid;place-items:center;font:400 34px Anton,Impact,sans-serif}
+#feld.runter{background:#0a7a4b}#feld.hoch{background:#d3142e}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Rückwärts-Test</h1>
+<p id="intro"></p>
+
+<section id="s-mik" hidden><h2>Halten und sprechen</h2>
+<button id="erlaub">Mikrofon einschalten</button>
+<button id="halt" hidden>Halten und sprechen</button>
+<p class="st" id="m-st" role="status"></p>
+<button id="m-r" disabled>Rückwärts abspielen</button><button id="m-v" class="zwei" disabled>Normal abspielen</button></section>
+
+<section id="s-neig" hidden><h2>Neigen</h2>
+<p>Halte das Handy quer an die Stirn. Nick nach unten, dann kipp es nach oben.</p>
+<button id="n-an">Neigen einschalten</button><div id="feld">Noch aus</div></section>
+
+<section id="s-weg" hidden><h2>Zurück zu Claude</h2>
+<a class="k" href="https://claude.ai/artifact/7TSsWe2qyHJRUNEJKZviXK">Zurück zu Rabatz</a></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),web=/\.github\.io$|^localhost$/.test(location.hostname);
+$('intro').textContent=web?'Drei kurze Tests: Mikrofon, Neigen und der Weg zurück zu Claude.':'Dieser Test läuft nur auf der Webseite.';
+for(const i of['s-mik','s-neig','s-weg'])$(i).hidden=!web;
+let ac,src;
+const audio=()=>{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume?.();return ac};
+const drehen=b=>{const r=ac.createBuffer(b.numberOfChannels,b.length,b.sampleRate);for(let c=0;c<b.numberOfChannels;c++)r.getChannelData(c).set(b.getChannelData(c).slice().reverse());return r};
+const spiel=b=>{audio();try{src?.stop()}catch{}src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start()};
+const bereit=(p,b)=>{const r=drehen(b);$(p+'-r').disabled=$(p+'-v').disabled=false;$(p+'-r').onclick=()=>spiel(r);$(p+'-v').onclick=()=>spiel(b);$(p+'-st').textContent=b.duration.toFixed(1).replace('.',',')+' Sekunden aufgenommen.'};
+
+// Mikrofon: Erlaubnis zuerst, dann gedrückt halten
+let strom,rec,start,uhr;
+const holen=()=>navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});
+const aus=()=>{strom?.getTracks().forEach(t=>t.stop());strom=null};
+$('erlaub').onclick=async()=>{audio();try{strom=await holen();aus();$('erlaub').hidden=true;$('halt').hidden=false;$('m-st').textContent='Bereit.'}
+ catch(x){$('m-st').textContent='Mikrofon geht hier nicht ('+(x?.name||'Fehler')+').'}};
+let gedrueckt=false;
+$('halt').addEventListener('pointerdown',async e=>{e.preventDefault();if(gedrueckt)return;gedrueckt=true;audio();try{src?.stop()}catch{}
+ try{$('halt').setPointerCapture(e.pointerId)}catch{}$('m-st').textContent='Moment …';
+ try{strom=await holen()}catch(x){gedrueckt=false;$('m-st').textContent='Mikrofon geht hier nicht ('+(x?.name||'Fehler')+').';return}
+ if(!gedrueckt){aus();$('m-st').textContent='Zu kurz. Halte den Knopf gedrückt.';return}
+ const teile=[],r=rec=new MediaRecorder(strom);r.ondataavailable=e=>teile.push(e.data);
+ r.onstop=async()=>{aus();$('halt').classList.remove('an');$('halt').textContent='Halten und sprechen';
+  if(performance.now()-start<400){$('m-st').textContent='Zu kurz. Halte den Knopf gedrückt.';return}
+  try{bereit('m',await ac.decodeAudioData(await new Blob(teile,{type:r.mimeType}).arrayBuffer()))}catch(x){$('m-st').textContent='Aufnahme nicht lesbar ('+(x?.name||'Fehler')+', '+r.mimeType+').'}};
+ start=performance.now();r.start();$('halt').classList.add('an');$('halt').textContent='Sprich jetzt';$('m-st').textContent='Aufnahme läuft …';uhr=setTimeout(los,6000)});
+const los=()=>{clearTimeout(uhr);gedrueckt=false;if(rec?.state==='recording')rec.stop()};
+for(const t of['pointerup','pointercancel'])$('halt').addEventListener(t,los);
+$('halt').addEventListener('contextmenu',e=>e.preventDefault());
+
+// Neigen: z-Achse der Schwerkraft. Aufrecht an der Stirn ist sie nahe 0, bei iPhone und Android mit umgekehrtem Vorzeichen
+$('n-an').onclick=async()=>{const f=$('feld');try{const D=window.DeviceOrientationEvent;if(D?.requestPermission&&await D.requestPermission()!=='granted'){f.textContent='Nicht erlaubt';return}
+  let da=false;f.textContent='Warte …';
+  addEventListener('deviceorientation',e=>{if(e.beta==null)return;da=true;const g=Math.PI/180,z=Math.cos(e.beta*g)*Math.cos(e.gamma*g);
+   f.className=z<-.6?'runter':z>.6?'hoch':'';f.textContent=z<-.6?'Geschafft!':z>.6?'Weiter':'Bereit'});
+  $('n-an').hidden=true;setTimeout(()=>{if(!da)f.textContent='Kein Sensor'},1500)}catch(x){f.textContent='Geht hier nicht'}};
+}
+</script></body></html>
