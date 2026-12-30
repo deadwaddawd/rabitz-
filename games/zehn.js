@@ -75,7 +75,7 @@ if(!document.getElementById('css-zehn')){const s=document.createElement('style')
 .g-zehn .trio{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .g-zehn .wob{animation:g-zehn-wob .16s infinite alternate}@keyframes g-zehn-wob{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}`;document.head.append(s)}
 
-Rabatz.register({id:'zehn',title:'10 von 10, aber\u00a0…',tag:'Perfekt, bis auf diese eine Macke. Was bleibt übrig?',min:2,max:12,color:'#ffb000',ink:'#2b1600',accent:'#b0105a',on:'#ffffff',words:'traumperson macke bewerten date',art:ART,
+Rabatz.register({id:'zehn',daten:()=>[['Macken',Object.keys(P).map(k=>['zehn.'+k,P[k].n])],['Umgedreht',Object.keys(P).map(k=>['zehn.'+k+'.r',P[k].r])]],title:'10 von 10, aber\u00a0…',tag:'Perfekt, bis auf diese eine Macke. Was bleibt übrig?',min:2,max:12,color:'#ffb000',ink:'#2b1600',accent:'#b0105a',on:'#ffffff',words:'traumperson macke bewerten date',art:ART,
 rules:['Jemand ist eine glatte 10 von 10, hat aber eine Macke.','Wer dran ist, stellt heimlich ein, wie viele Punkte übrig bleiben.','Alle anderen schätzen diese Zahl.','Genau getroffen gibt 3 Punkte, eins daneben 2, zwei daneben 1.'],
 start(ctx){
 const el=ctx.root,N=ctx.players.length,nm=i=>esc(ctx.players[i].name),$=s=>el.querySelector(s);let S=ctx.saved,wait;

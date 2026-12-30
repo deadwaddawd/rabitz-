@@ -272,7 +272,7 @@ const SILB=`*SCH *ACH *ICH *EIN *AUS *BER *TER *GEN *LEN *BAU *STA *STR *SPR *PF
 const WO={'*':'irgendwo im Wort','>':'am Anfang vom Wort','<':'am Ende vom Wort'};
 
 // Je Wort eine eigene Reimfamilie
-const REIM=`Haus Hose Nase Tisch Hand Kopf Bein Hut Nacht Katze Tasche Kasse Butter Sonne Reise Tanz Socke Bett Kuchen Schnecke Bier Geld Licht Regen Wagen Leiter Bahn Schuh Tee Zeit Baum Ball Wind Herz Buch Brot Keller Pause Suppe Kissen Gabel Messer Stunde Spiel Stück Kette Stern Tor Meer Dieb Ring Bank Sack Rock Speck Trick Rücken Maschine Banane Zitrone Marmelade Nudel Pfanne Leben laufen singen lachen kochen vergessen trinken fliegen träumen rennen schwitzen kalt Eis Frau dumm Hund laut Platz Brille Rolle Hammer Feuer Mauer Wetter Kuss Fest Affe Ende Wiese Berg Salat Lust Frost danke`.split(' ');
+const REIM=`Haus Hose Nase Tisch Hand Kopf Bein Hut Nacht Katze Tasche Kasse Butter Sonne Reise Tanz Socke Bett Kuchen Schnecke Bier Geld Licht Regen Wagen Leiter Bahn Schuh Tee Zeit Baum Ball Wind Herz Buch Brot Keller Pause Suppe Kissen Gabel Messer Stunde Spiel Stück Kette Stern Tor Meer Dieb Ring Bank Sack Rock Speck Trick Rücken Maschine Banane Zitrone Marmelade Nudel Pfanne Leben laufen singen lachen kochen vergessen trinken fliegen träumen rennen schwitzen kalt Eis Frau dumm Hund laut Platz Brille Rolle Hammer Feuer Mauer Wetter Kuss Fest Affe Ende Wiese Salat Lust Frost danke`.split(' ');
 
 const ART={kat:'Kategorie',sil:'Silbe',reim:'Reim'};
 const DAUER={kurz:[10,35],mittel:[20,70],lang:[40,120]};
@@ -362,13 +362,13 @@ const striche=n=>{if(n>20)return `<b style="flex:none">${n}</b>`;if(!n)return '<
  for(let i=0;i<n;i++){const x=Math.floor(i/5)*38;d+=i%5<4?`M${x+5+i%5*7} 3v18`:`M${x+1} 18L${x+31} 6`}
  return `<svg viewBox="0 0 ${Math.ceil(n/5)*38} 24" role="img" aria-label="${n} ${n===1?'Strich':'Striche'}"><path d="${d}" stroke="#1c0a12" stroke-width="3" stroke-linecap="round"/></svg>`};
 
-Rabatz.register({id:'bombe',title:'Bombe',tag:'Antworten, weitergeben und bloß nicht hochgehen lassen.',min:2,max:16,
+Rabatz.register({id:'bombe',daten:()=>[['Kategorien',[['bombe.kat',KAT]]],['Silben',[['bombe.sil',SILB]]],['Reimwörter',[['bombe.reim',REIM]]]],title:'Bombe',tag:'Antworten, weitergeben und bloß nicht hochgehen lassen.',min:2,max:16,
 color:'#c6f135',ink:'#12180a',accent:'#12180a',on:'#ffffff',art,
 rules:['Das Handy ist die Bombe. Sag laut eine Antwort, die zur Aufgabe passt.','Tipp irgendwo auf den Bildschirm. Groß steht da, wer die Bombe jetzt bekommt.','Zu zweit liegt das Handy flach zwischen euch, die Bombe rollt hin und her.','Schon Gesagtes zählt nicht. Im Zweifel entscheidet die Runde.','Wer dran ist, wenn es knallt, verliert ein Leben. Wer übrig bleibt, gewinnt.'],
 start(ctx){
  const P=ctx.players,R=ctx.root,name=i=>esc(P[i].name),save=()=>ctx.save(S);
  const alt=store.get('bombe.cfg',null)||{};
- let S=ctx.saved||{phase:'setup',modi:Array.isArray(alt.modi)&&alt.modi.length?alt.modi.filter(m=>ART[m]):['kat','sil','reim'],dauer:DAUER[alt.dauer]?alt.dauer:'mittel',leben:[0,1,3].includes(alt.leben)?alt.leben:3};
+ let S=ctx.saved||{phase:'setup',modi:Array.isArray(alt.modi)&&alt.modi.length?alt.modi.filter(m=>ART[m]):['kat','sil','reim'],dauer:DAUER[alt.dauer]?alt.dauer:'mittel',leben:[0,1,3].includes(alt.leben)?alt.leben:ctx.players.length>5?1:3};
  if(!S.modi.length)S.modi=['kat'];
  S.wirbel??=alt.wirbel!==false;S.dran??=Math.floor(Math.random()*P.length);S.richt=S.richt===-1?-1:1;S.siege??=P.map(()=>0);
  const DUO=P.length===2;

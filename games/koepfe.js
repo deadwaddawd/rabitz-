@@ -606,7 +606,7 @@ ${top.length?`<div class="panel"><h3>Die überraschendsten Antworten</h3><ul cla
    const m=shuffle(S.log.filter(l=>!l.ok&&l.x[0]&&l.x[1])).slice(0,5);
    list=m.length?`<div class="panel"><h3>Hier wart ihr euch gar nicht einig</h3><ul class="k-list">${m.map(l=>`<li><span>${l.o.length===2?`${esc(l.o[0])} oder ${esc(l.o[1])}?`:esc(l.q)}</span><b>${nm(0)}: ${esc(l.x[0])}</b><b>${nm(1)}: ${esc(l.x[1])}</b></li>`).join('')}</ul></div>`:'';
   }
-  show(`<div class="center"><p><b>Eure Verbindung</b></p><p class="k-pct big">${pct} %</p><h2>${u[1]}</h2><p>${u[2]}</p></div><div class="row">${stat}</div>
+  show(`<div class="center" ${pct<40?'data-still':''}><p><b>Eure Verbindung</b></p><p class="k-pct big">${pct} %</p><h2>${u[1]}</h2><p>${u[2]}</p></div><div class="row">${stat}</div>
 <button class="btn" data-a="n">Nochmal</button><div class="row"><button class="btn2" data-a="s">Anderer Modus</button><button class="btn2" data-a="x">Anderes Spiel</button></div>${list}`,a=>{
    if(a==='n')neu();if(a==='s'){S.m=1-S.m;setup()}if(a==='x')ctx.exit()});
  }
@@ -614,7 +614,7 @@ ${top.length?`<div class="panel"><h3>Die überraschendsten Antworten</h3><ul cla
  ({setup,ask:stage,reveal:()=>S.open||S.r?reveal():together(),duell:ready,end:ende}[S.ph]||setup)();
 }
 
-Rabatz.register({id:'koepfe',title:'Zwei Köpfe',tag:'Wie gut kennt ihr euch wirklich? Findet es heraus.',min:2,max:2,
+Rabatz.register({id:'koepfe',daten:()=>[['Fragen',PACKS.map(p=>['koepfe.'+p.id,p.list])],['Gedankenworte',[['koepfe.wort',WORT]]],['Entweder oder',[['koepfe.oder',ODER]]]],title:'Zwei Köpfe',tag:'Wie gut kennt ihr euch wirklich? Findet es heraus.',min:2,max:2,
  color:'#f5c2e0',ink:'#3b0a2a',accent:'#3b0a2a',on:'#ffffff',art:ART,
  rules:['„Kennst du mich?“: Du beantwortest heimlich fünf Fragen über dich. Der andere Kopf tippt, was du genommen hast.','Danach löst ihr gemeinsam Frage für Frage auf.','„Gleicher Gedanke“: Das Handy liegt zwischen euch, beide wählen gleichzeitig ein Wort. Absprechen verboten.','Gleiche Wahl gibt einen Punkt fürs Team.','Am Ende erfahrt ihr, wie gut eure Verbindung ist.'],
  start});

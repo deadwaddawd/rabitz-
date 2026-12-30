@@ -245,7 +245,9 @@ Wie viel Millimeter Durchmesser hat ein Tischtennisball?|40|Millimeter|Bis zum J
 Bis zu wie viele Millionen Scoville hat reines Capsaicin, der Scharfstoff im Chili?|16|Millionen|Eine Jalapeño schafft nur ein paar Tausend.`};
 const NAMES=Object.keys(PACKS),Q={};
 for(const n of NAMES)Q[n]=PACKS[n].trim().split('\n').map(l=>{const[t,a,u,x]=l.split('|');return{t,a:+a,u,x}});
-const IDX=Object.fromEntries(NAMES.map(n=>[n,Q[n].map((_,i)=>i)]));
+// Jahreszahlen kommen höchstens einmal pro Partie. Alte Merkliste (Nummern) auf die Prüfsummen umstellen, solange die Nummern noch zur ganzen Liste passen
+for(const p of NAMES)Rabatz.umstellen('schaetzen.'+p,Q[p],x=>x.t);
+const IDX=Object.fromEntries(NAMES.map(n=>[n,Q[n].map((_,i)=>i).filter(i=>Q[n][i].u!=='Jahr')])),JAHR=Object.fromEntries(NAMES.map(n=>[n,Q[n].map((_,i)=>i).filter(i=>Q[n][i].u==='Jahr')]));
 const CSS=`
 .g-schaetzen .top{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px}
 .g-schaetzen .q{font-size:clamp(23px,6.6vw,31px);line-height:1.2;font-family:Barlow,"Helvetica Neue",Arial,sans-serif;font-weight:700;overflow-wrap:break-word}
@@ -293,7 +295,7 @@ const withU=(v,u)=>u==='Jahr'?'Jahr '+v:u==='Summe'?num(v):u==='Minute'?num(v)+'
 const pt=n=>n===1?'1 Punkt':n+' Punkte';
 const tol=q=>q.u==='Jahr'?2:q.a*.02;
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a[a.length-1];
-Rabatz.register({id:'schaetzen',title:'Schätzduell',tag:'Keiner weiß es. Aber wer liegt am wenigsten daneben?',min:2,max:8,color:'#0b6b4f',ink:'#ffffff',accent:'#ffd60a',on:'#1c0a12',
+Rabatz.register({id:'schaetzen',daten:()=>[['Fragen',NAMES.map(p=>['schaetzen.'+p,Q[p],x=>x.t])]],title:'Schätzduell',tag:'Keiner weiß es. Aber wer liegt am wenigsten daneben?',min:2,max:8,color:'#0b6b4f',ink:'#ffffff',accent:'#ffd60a',on:'#1c0a12',
 rules:['Alle bekommen dieselbe kuriose Frage und tippen verdeckt eine Zahl.','Wer am nächsten dran ist, holt einen Punkt. Ein Volltreffer bringt zwei. Dafür musst du bis auf 2 Prozent herankommen, bei Jahreszahlen bis auf 2 Jahre.','Jeder hat einmal pro Partie den Joker „Doppelt“. Setz ihn vor der Auflösung, sonst bringt er nichts.','Zweiter Modus: Einer schätzt laut, der andere sagt höher oder tiefer.'],
 art:`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M46 62h92q18 12 18 34v66q0 26-26 26H54q-26 0-26-26V96q0-22 18-34z" fill="#d9f3e8" stroke="#1c0a12" stroke-width="6"/><g stroke="#1c0a12" stroke-width="4"><circle cx="50" cy="166" r="15" fill="#ff4f79"/><circle cx="80" cy="169" r="15" fill="#ffd60a"/><circle cx="110" cy="168" r="15" fill="#2f7bff"/><circle cx="138" cy="164" r="14" fill="#ff8a1f"/><circle cx="64" cy="142" r="14" fill="#2f7bff"/><circle cx="93" cy="143" r="14" fill="#ff8a1f"/><circle cx="122" cy="142" r="14" fill="#ff4f79"/></g><rect x="38" y="38" width="108" height="26" rx="8" fill="#ffd60a" stroke="#1c0a12" stroke-width="6"/><circle cx="72" cy="94" r="16" fill="#fff" stroke="#1c0a12" stroke-width="5"/><circle cx="114" cy="94" r="16" fill="#fff" stroke="#1c0a12" stroke-width="5"/><circle cx="78" cy="88" r="7" fill="#1c0a12"/><circle cx="120" cy="88" r="7" fill="#1c0a12"/><path d="M56 73l26-6M103 72l24 3M86 119q8-7 18 0" fill="none" stroke="#1c0a12" stroke-width="6" stroke-linecap="round"/><g transform="rotate(10 164 40)"><path d="M144 8h40q8 0 8 8v44q0 8-8 8h-24l-14 14 1-14h-3q-8 0-8-8V16q0-8 8-8z" fill="#fff" stroke="#1c0a12" stroke-width="5"/><path d="M154 28q1-10 11-10t11 10q0 7-7 10-4 2-4 7" fill="none" stroke="#1c0a12" stroke-width="7" stroke-linecap="round"/><circle cx="165" cy="57" r="4.500" fill="#1c0a12"/></g></svg>`,
 start(ctx){
@@ -311,7 +313,7 @@ start(ctx){
  const hl=()=>S.mode==='hl';
  const show=h=>{cancelAnimationFrame(raf);root.innerHTML=h;scrollTo(0,0)};
  const next=()=>{const ps=S.packs.length>1&&S.q?S.packs.filter(p=>p!==S.q[0]):S.packs;let p,i,t=0;
-  do{p=ps[Math.floor(Math.random()*ps.length)];i=Rabatz.draw('schaetzen.'+p,IDX[p])}while(S.used.includes(p+i)&&++t<60);
+  do{const j=S.r===S.jahr&&ps.some(p=>JAHR[p].length),L=j?JAHR:IDX,l=ps.filter(p=>L[p].length);p=l[Rabatz.topf(l.map(p=>['schaetzen.'+p,L[p],i=>Q[p][i].t]))];i=Rabatz.draw('schaetzen.'+p,L[p],i=>Q[p][i].t)}while(S.used.includes(p+i)&&++t<60);
   S.q=[p,i];S.used.push(p+i);S.k=0;S.tips=[];S.res=null;S.ph='ask'};
  const head=()=>`<div class="top"><span>${S.r>=S.base?'Stechfrage':`Frage ${S.r+1} von ${S.base}`}</span><span>${esc(S.q[0])}</span></div>`;
  const ques=big=>`<p class="q${big?' big1':q().t.length>85?' long':''}" lang="de">${esc(q().t)}</p>`;
@@ -348,7 +350,7 @@ ${nn!==S.len?`<p class="hint">Es werden ${nn} Fragen, damit alle gleich oft dran
   end(){const m=Math.max(...S.score),w=P.filter(p=>S.score[p.i]===m),o=[...P].sort((a,b)=>S.score[b.i]-S.score[a.i]),W=S.wild,wq=W&&Q[W.q[0]][W.q[1]];
    show(`<div class="fill"><p class="center"><b>${w.length>1?'Gleichstand!':'Bestes Bauchgefühl'}</b></p><h1 class="center" style="font-size:clamp(34px,11vw,58px)">${list(w.map(p=>nm(p.i)))}</h1>
 <div class="panel rank">${o.map(p=>`<div><span>${nm(p.i)}</span><b>${S.score[p.i]}</b></div>`).join('')}</div>
-${W?`<p class="center hint"><b>Wildester Tipp:</b> ${nm(W.i)} mit ${esc(withU(W.v,wq.u))}. Richtig war ${esc(num(wq.a,wq.u))}. Die Frage: „${esc(wq.t)}“</p>`:''}</div>
+${W?`<p class="center hint"><b>Wildester Tipp:</b> „${esc(withU(W.v,wq.u))}“ von ${nm(W.i)}. Richtig war ${esc(num(wq.a,wq.u))}. Die Frage: „${esc(wq.t)}“</p>`:''}</div>
 ${w.length>1?`<button class="btn2" data-a="extra">${hl()?'Stechen, jeder schätzt einmal':'Stechfrage'}</button>`:''}<button class="btn" data-a="again">Nochmal</button><button class="btn2" data-a="exit">Anderes Spiel</button>`)}
  };
  // Das Maßband: erst Skala nur um die Tipps, dann Zoom auf die Skala mit Lösung, dann läuft die Lösung hoch
@@ -395,7 +397,7 @@ ${w.length>1?`<button class="btn2" data-a="extra">${hl()?'Stechen, jeder schätz
   T.forEach(t=>{if(t.d)S.jok[t.i]=1;const f=x.u==='Jahr'?1+off(t)/50:(Math.max(t.v,x.a)+1)/(Math.min(t.v,x.a)+1);if(f>1.5&&(!S.wild||f>S.wild.f))S.wild={i:t.i,v:t.v,q:S.q,f}});
   S.res={win:Object.keys(pts).map(Number),pts,full};S.seen=0;S.ph='reveal'};
  const act={
-  begin(){store.set('schaetzen.cfg',{mode:S.mode,len:S.len,packs:S.packs});S.n=S.base=hl()?Math.ceil(S.len/N)*N:S.len;next()},
+  begin(){store.set('schaetzen.cfg',{mode:S.mode,len:S.len,packs:S.packs});S.n=S.base=hl()?Math.ceil(S.len/N)*N:S.len;S.jahr=Math.floor(Math.random()*S.base);next()},
   swap(){next()},
   open(){pad(who(0),hl());return 1},
   dbl(){dbl=!dbl;const b=$('.joker');b.setAttribute('aria-pressed',dbl);b.textContent=dbl?'Doppelt oder nichts: Joker sitzt':'Joker „Doppelt“ setzen (1x pro Partie)';sound.tick();return 1},

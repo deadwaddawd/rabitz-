@@ -232,7 +232,7 @@ if(!S){const o=store.get('wetten.opt',{});S={phase:'setup',goal:N===3?3:[3,5,7].
 if(S.phase==='count')S.phase='ready';if(S.phase==='drum')S.phase='result';
 render()}
 
-R.register({id:'wetten',title:'Zeig’s mir',tag:'Überbietet euch, bis jemand den Beweis sehen will.',min:2,max:12,color:'#10b26c',ink:INK,accent:INK,on:'#ffffff',words:'wetten bieten aufzählen angeben',art:ART,
+R.register({id:'wetten',daten:()=>[['Themen',[['wetten.topics',TOPICS]]],['Körperaufgaben',[['wetten.body',BODY]]]],title:'Zeig’s mir',tag:'Überbietet euch, bis jemand den Beweis sehen will.',min:2,max:12,color:'#10b26c',ink:INK,accent:INK,on:'#ffffff',words:'wetten bieten aufzählen angeben',art:ART,
 rules:['Ein Thema erscheint. Zwei von euch überbieten sich: Wie viele fallen dir ein?','Glaubst du es nicht mehr? Drück auf „Zeig’s mir!“','Wer zuletzt geboten hat, muss liefern. Die andere Person zählt mit. Doppelte zählen nicht.','Geschafft gibt 1 Punkt, bei sehr hohem Gebot 2. Sonst geht der Punkt an die andere Person.'],
 start,_n:{topics:TOPICS,body:BODY}});
 })();

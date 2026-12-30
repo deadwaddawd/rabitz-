@@ -89,9 +89,9 @@ const ICON={
  undo:svg('<path d="M16 8L6 18l10 10M7 18h20a12 12 0 0 1 0 24H16"/>'),
  clear:svg('<path d="M8 13h32M19 13V7h10v6M12 13l3 29h18l3-29M20 21v13M28 21v13"/>')};
 
-Rabatz.register({id:'kritzeln',title:'Kritzeln',tag:'Schnell gemalt, laut geraten, selten erkannt.',min:2,max:8,
+Rabatz.register({id:'kritzeln',daten:()=>[['Begriffe',WORDS.map((l,i)=>['kritzeln.w'+i,l])],['Sonderregeln',[['kritzeln.rule',Object.keys(RULE)]]]],title:'Kritzeln',tag:'Schnell gemalt, laut geraten, selten erkannt.',min:2,max:8,
 color:'#8fd3ff',ink:'#06263d',accent:'#e0245e',on:'#ffffff',
-rules:['Wer malt, sucht sich heimlich einen von drei Begriffen aus. Schwere bringen mehr Punkte.','Handy hinlegen, mit dem Finger malen. Die anderen raten laut drauflos.','Reden, Buchstaben und Zahlen sind beim Malen verboten.','Schnell erraten gibt bis zu 2 Punkte extra.','Manchmal funkt eine Sonderregel dazwischen. Am Ende hängen alle Bilder in der Galerie.'],
+rules:['Wer malt, sucht sich heimlich einen von drei Begriffen aus. Schwere bringen euch beiden mehr Punkte, wenn es jemand errät.','Handy hinlegen, mit dem Finger malen. Die anderen raten laut drauflos.','Reden, Buchstaben und Zahlen sind beim Malen verboten.','Schnell erraten gibt bis zu 2 Punkte extra.','Manchmal funkt eine Sonderregel dazwischen. Am Ende hängen alle Bilder in der Galerie.'],
 art:`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M20 38l128-14 16 142-128 14z" fill="#fff" stroke="#06263d" stroke-width="5" stroke-linejoin="round"/><path d="M42 74c10-26 34-24 30-4s-28 22-18 4 40-20 38 0-18 24-8 8 24-10 22 4" fill="none" stroke="#1b5fd9" stroke-width="7" stroke-linecap="round"/><path d="M46 152c14-22 24 8 36-10s16 6 28-12" fill="none" stroke="#e0245e" stroke-width="9" stroke-linecap="round"/><g transform="rotate(38 140 96)" stroke="#06263d" stroke-width="5" stroke-linejoin="round"><path d="M116 32q0-16 24-16t24 16v14h-48z" fill="#e0245e"/><path d="M116 44h48v16h-48z" fill="#dfe8ee"/><path d="M116 60h48v72h-48z" fill="#ffc800"/><path d="M116 132h48l-24 42z" fill="#ffe0b8"/><path d="M132 160h16l-8 14z" fill="#06263d"/><g stroke="none" fill="#06263d"><circle cx="130" cy="82" r="5"/><circle cx="150" cy="82" r="5"/><path d="M126 96h28q-2 18-14 18t-14-18z"/></g><path d="M133 108q7-6 14 0-3 5-7 5t-7-5z" fill="#e0245e" stroke="none"/><path d="M116 92q-22 2-20 22M164 92q20-6 18-26" fill="none" stroke-linecap="round"/></g></svg>`,
 start(ctx){
  if(!document.getElementById('g-kritzeln-css')){const s=document.createElement('style');s.id='g-kritzeln-css';s.textContent=css;document.head.append(s)}
@@ -107,7 +107,7 @@ start(ctx){
  /* Einstellungen */
  function options(){const o=S.o,seg=(k,l,vals)=>`<div class="seg"><span>${l}</span>${vals.map(([v,t])=>`<button data-a="opt" data-v="${k}:${v}" aria-pressed="${o[k]===v}">${t}</button>`).join('')}</div>`;
   show(`<h2>Wie wollt ihr kritzeln?</h2>${seg('sec','Sekunden',[[45,'45'],[60,'60'],[90,'90']])}${seg('n','Bilder pro Kopf',[[1,'1'],[2,'2'],[3,'3'],[5,'5']])}${seg('wild','Sonderregeln',[[0,'Aus'],[1,'Mal so'],[2,'Immer']])}
-<div class="panel"><p>${two?'<b>Erraten:</b> Ihr bekommt beide die Punkte des Begriffs. Wer rät, kassiert dazu bis zu 2 Punkte fürs Tempo.<br><b>Nicht erraten:</b> Wer gemalt hat, verliert 1 Punkt. Absichtlich krakeln lohnt sich also nicht.':'<b>Erraten:</b> Wer es weiß, bekommt die Punkte des Begriffs und bis zu 2 fürs Tempo. Wer malt, bekommt auch 1 Punkt.<br><b>Nicht erraten:</b> Keiner bekommt was.'}</p></div><div style="flex:1"></div><button class="btn" data-a="begin">Stifte raus!</button>`)}
+<div class="panel"><p>${two?'<b>Erraten:</b> Ihr bekommt beide die Punkte des Begriffs. Wer rät, kassiert dazu bis zu 2 Punkte fürs Tempo.<br><b>Nicht erraten:</b> Wer gemalt hat, verliert 1 Punkt. Absichtlich krakeln lohnt sich also nicht.':'<b>Erraten:</b> Wer es weiß und wer malt, bekommen beide die Punkte des Begriffs. Fürs Raten gibt es bis zu 2 Punkte Tempo dazu.<br><b>Nicht erraten:</b> Keiner bekommt was.'}</p></div><div style="flex:1"></div><button class="btn" data-a="begin">Stifte raus!</button>`)}
  act.opt=v=>{const [k,x]=v.split(':');S.o[k]=+x;store.set('kritzeln.opt',S.o);save();options();$(`[data-v="${v}"]`)?.focus({preventScroll:true})};
  act.begin=()=>fresh(Math.floor(Math.random()*N));
  function fresh(first){S={o:S.o,first,turn:0,pt:P.map(()=>0),gal:[],phase:'pass'};deal();next()}
@@ -185,7 +185,7 @@ start(ctx){
 
  /* Auflösung */
  function done(who,frac){if(S.phase!=='draw')return;D?.finish(true);const a=artist(),g=P.map(()=>0),bonus=frac>=2/3?2:frac>=1/3?1:0;
-  if(who!==null){g[who]=S.p+bonus;g[a]=two?S.p:1}else if(two)g[a]=-1;
+  if(who!==null){g[who]=S.p+bonus;g[a]=S.p}else if(two)g[a]=-1;
   g.forEach((x,i)=>S.pt[i]+=x);S.last={who,g,bonus};
   S.gal.push({w:S.w,p:S.p,by:a,who,r:S.rule,a:S.pic.a,s:squeeze(visible(S.pic.s),16e3)});
   S.pic=S.w=S.rule=null;S.phase='result';save();result(true)}
@@ -198,7 +198,7 @@ start(ctx){
 
  /* Ende mit Galerie */
  function finale(snd){const m=Math.max(...S.pt),w=P.map((p,i)=>i).filter(i=>S.pt[i]===m);if(snd)sound.good();
-  show(`<div class="center"><h1>${w.length===1?`${nm(w[0])} gewinnt!`:'Unentschieden!'}</h1><p>${w.length===1?`Mit ${dat(m)} an der Spitze.`:`${w.map(nm).join(' und ')} mit je ${dat(m)}.`}</p></div>${score()}
+  show(`<div class="center" ${m>0?'':'data-still'}><h1>${w.length===1?`${nm(w[0])} gewinnt!`:'Unentschieden!'}</h1><p>${w.length===1?`Mit ${dat(m)} an der Spitze.`:`${w.map(nm).join(' und ')} mit je ${dat(m)}.`}</p></div>${score()}
 <button class="btn" data-a="again">Nochmal</button><button class="btn btn2" data-a="exit">Anderes Spiel</button>
 <h2>Eure Galerie</h2><p>Tippt ein Bild an, dann malt es sich nochmal von selbst.</p><div class="g-k-gal">${S.gal.map((q,i)=>`<button data-a="open" data-v="${i}"><canvas class="g-k-sheet"></canvas><b>${esc(q.w)}</b>von ${nm(q.by)}${q.r?`, ${RULE[q.r][0]}`:''}<br>${q.who===null?'nicht erraten':`erraten von ${nm(q.who)}`}</button>`).join('')}</div>`);
   const w2=Math.floor((el.clientWidth-32-12)/2)-6;el.querySelectorAll('.g-k-gal canvas').forEach((c,i)=>{const q=S.gal[i];paint(c,q.s,setup(c,w2,q.a))})}

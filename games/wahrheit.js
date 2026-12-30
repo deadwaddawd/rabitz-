@@ -490,6 +490,8 @@ Atme tief ein und sag beim Ausatmen ganz lange „Schaaade“.
 
 // Zu zweit gibt es keine Runde: Karten anpassen oder weglassen
 const zuZweit=l=>l.map(t=>t.replace(/Die (?:anderen raten|Runde rät)/g,'{name} rät')).filter(t=>!/Runde|Die anderen|jeder? Person|allen vor|alle an |alle summen/.test(t));
+// Beide Fassungen einer Karte gelten als dieselbe
+const NORM=t=>t.replace(/Die (?:anderen raten|Runde rät)|\{name\} rät/g,'#');
 const W_2=W.map(zuZweit),P_2=P.map(zuZweit),E_2=zuZweit(E);
 
 // ---------- Ich hab noch nie ... ----------
@@ -722,7 +724,8 @@ const css=`.g-wahrheit{gap:12px}
 .g-wahrheit .modes svg{height:78px;width:auto;max-width:100%}
 .g-wahrheit .modes .ic{display:flex;justify-content:center;gap:6px}.g-wahrheit .modes .ic svg{height:58px}.g-wahrheit .modes>button>svg{height:58px}
 .g-wahrheit .modes .big{font-size:25px}.g-wahrheit .modes small{font-size:15px;font-weight:500;line-height:1.3}
-.g-wahrheit .stufen .chip{flex:1;padding:8px 6px}`;
+.g-wahrheit .stufen .chip{flex:1;padding:8px 6px}
+@media(max-height:620px){.g-wahrheit .hands.few .hand{min-height:50px;grid-template-columns:minmax(0,1fr) 96px;padding:3px 10px}.g-wahrheit .hands.few .hand svg{max-height:40px}.g-wahrheit .hands.few .nm{flex-direction:row;gap:6px}.g-wahrheit .stmt{min-height:84px;padding:8px 14px;font-size:23px}}`;
 
 // Zwei Hände, n = noch gestreckte Finger (0 bis 10). Eingeklappte Finger tragen die Klasse zu
 const FX=[[14,20,24],[25,10,34],[36,6,38],[47,12,32]]; // kleiner Finger bis Zeigefinger: x, y, Höhe
@@ -750,12 +753,12 @@ function start(ctx){
  const other=i=>rnd(pl.filter(p=>p.i!==i)).name;
  const fill=t=>{const o=other(S.cur);return t.replace(/\{name\}/g,()=>o)};
  const show=h=>{stopT();root.innerHTML=h;scrollTo(0,0)};
- const pulls=(key,lists)=>{const l=rnd(S.o.lv);return draw('wahrheit.'+key+l,lists[l])};
+ const pulls=(key,lists)=>{const l=S.o.lv[R.topf(S.o.lv.map(x=>['wahrheit.'+key+x,lists[x],NORM]))];return draw('wahrheit.'+key+l,lists[l],NORM)},neu=(key,lists)=>S.o.lv.some(x=>R.offen('wahrheit.'+key+x,lists[x],NORM));
  // Zu zweit kommt fast jede zweite Karte aus dem Zweierstapel, bei Pflicht dazu die Handykarten
  function karte(art){const x=Math.random();S.hd=false;
-  if(duo&&x<.4)return pulls(art+'duo',art==='w'?W2:P2);
-  if(art==='p'&&S.o.hd&&x>.68){S.hd=true;return pulls('h',HP)}
-  return duo?pulls(art+'zwei',art==='w'?W_2:P_2):pulls(art,art==='w'?W:P)}
+  if(duo&&x<.4&&neu(art+'duo',art==='w'?W2:P2))return pulls(art+'duo',art==='w'?W2:P2);
+  if(art==='p'&&S.o.hd&&x>.68&&neu('h',HP)){S.hd=true;return pulls('h',HP)}
+  return duo?pulls(art,art==='w'?W_2:P_2):pulls(art,art==='w'?W:P)}
  // Karte umdrehen: el wird gezeigt, vorher liegt die Rückseite darauf. von = Rechteck, aus dem sie kommt
  function flip(el,inner,cls,von){if(calm()||!el?.animate)return;
   const c=document.createElement('div');c.className='cov '+cls;c.innerHTML=inner;el.append(c);
@@ -893,7 +896,7 @@ ${pl.map((p,i)=>{const m=mid(i),a=m-step/2,z=m+step/2,flip=((m%360)+360)%360>=18
  let cy=null;root.addEventListener('pointerdown',e=>{cy=e.target.closest('.coin')?e.clientY:null});
  root.addEventListener('pointermove',e=>{if(cy!=null&&cy-e.clientY>24){cy=null;muenze()}});root.addEventListener('pointerup',()=>{cy=null});
  root.addEventListener('click',e=>{if(ctx.dead)return;
-  const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;
+  const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;if(d.a==='ende'&&!R.sure(t))return;
   if(d.o){S.o[d.o]=/^\d+$/.test(d.v)?+d.v:d.v;save();const y=scrollY;setup();return scrollTo(0,y)}
   if(d.lv){const l=+d.lv,o=S.o;if(!o.lv.includes(l))o.lv=[...o.lv,l].sort();else if(o.lv.length>1)o.lv=o.lv.filter(x=>x!==l);save();t.setAttribute('aria-pressed',o.lv.includes(l));return}
   if(d.h)return finger(t,+d.h);
@@ -906,7 +909,7 @@ ${pl.map((p,i)=>{const m=mid(i),a=m-step/2,z=m+step/2,flip=((m%360)+360)%360>=18
    case'uhr':uhr();break;
    case'tausch':S.sw=true;pull();break;
    case'ok':S.pts[S.cur]++;sound.good();next();break;
-   case'kneif':S.txt=fill(duo?draw('wahrheit.ezwei',E_2):draw('wahrheit.e',E));S.ph='ersatz';save();sound.bad();ersatz();flip($('.task'),ICON.p,'t-p');break;
+   case'kneif':S.txt=fill(draw('wahrheit.e',duo?E_2:E,NORM));S.ph='ersatz';save();sound.bad();ersatz();flip($('.task'),ICON.p,'t-p');break;
    case'weiter':next();break;
    case'nweiter':nweiter();break;
    case'nskip':newNie();save();nie();nieFlip();break;
@@ -916,7 +919,7 @@ ${pl.map((p,i)=>{const m=mid(i),a=m-step/2,z=m+step/2,flip=((m%360)+360)%360>=18
    case'raus':ctx.exit();break}});
  save();render()}
 
-R.register({id:'wahrheit',title:'Wahrheit oder Pflicht',tag:'Beichten, blamieren oder „Ich hab noch nie“ spielen.',min:2,max:16,color:'#f7b5d3',ink:'#3a0622',accent:'#c2114e',on:'#ffffff',art,
+R.register({id:'wahrheit',daten:()=>[['Wahrheit',W.map((l,i)=>['wahrheit.w'+i,l,NORM])],['Pflicht',P.map((l,i)=>['wahrheit.p'+i,l,NORM])],['Nur zu zweit',[...W2.map((l,i)=>['wahrheit.wduo'+i,l,NORM]),...P2.map((l,i)=>['wahrheit.pduo'+i,l,NORM])]],['Handyaufgaben',HP.map((l,i)=>['wahrheit.h'+i,l,NORM])],['Ich hab noch nie',N.map((l,i)=>['wahrheit.n'+i,l,NORM])],['Ersatzaufgaben',[['wahrheit.e',E,NORM]]]],title:'Wahrheit oder Pflicht',tag:'Beichten, blamieren oder „Ich hab noch nie“ spielen.',min:2,max:16,color:'#f7b5d3',ink:'#3a0622',accent:'#c2114e',on:'#ffffff',art,
 rules:['Wahrheit oder Pflicht: Schubs die Flasche an. Wen sie trifft, der wählt eine Karte oder wirft die Münze. Zu zweit wechselt ihr euch ab.','Geschafft gibt einen Punkt. Einmal pro Zug darfst du tauschen. Kneifen geht immer.','Ich hab noch nie: Alle haben zehn Finger. Wer es doch getan hat, tippt sich an und verliert einen.','Was euch zu viel ist, lasst ihr einfach weg.'],
 start});
 })();

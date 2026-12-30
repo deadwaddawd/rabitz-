@@ -70,11 +70,11 @@ const art=`<svg viewBox="0 0 200 200" aria-hidden="true" stroke="#071c1d" stroke
 
 // Neigen: Winkel der Bildschirmfläche in Grad. +90 = zeigt zur Decke, 0 = senkrecht, -90 = zeigt zum Boden.
 // Quelle ist die Schwerkraft aus devicemotion, ersatzweise deviceorientation. Das Vorzeichen der Schwerkraft ist je nach
-// Gerät verschieden, deshalb wird es beim Tippen auf Start gelernt: Da schaut jemand auf den Bildschirm, er zeigt also nach oben.
-let roh=null,sign=/iPhone|iPad|Mac/.test(navigator.userAgent)?-1:1,mTime=-1e9;
+// Gerät verschieden. Auf Apple-Geräten ist es bekannt, sonst wird es beim Tippen auf Start gelernt: Da schaut jemand auf den Bildschirm, er zeigt also nach oben.
+const IOS=/iPhone|iPad|Mac/.test(navigator.userAgent);let roh=null,sign=IOS?-1:1,mTime=-1e9;
 const grad=z=>Math.asin(Math.max(-1,Math.min(1,z)))*180/Math.PI;
 const onMotion=ev=>{const g=ev.accelerationIncludingGravity,a=ev.acceleration;if(g?.z==null)return null;const f=a?.z!=null,x=g.x-(f?a.x:0),y=g.y-(f?a.y:0),z=g.z-(f?a.z:0),l=Math.hypot(x,y,z);if(l<4)return null;mTime=performance.now();return roh=z/l};
-const lernen=()=>{if(roh!==null&&performance.now()-mTime<1000&&Math.abs(roh)>.35)sign=Math.sign(roh)};
+const lernen=()=>{if(!IOS&&roh!==null&&performance.now()-mTime<1000&&Math.abs(roh)>.35)sign=Math.sign(roh)};
 addEventListener('devicemotion',onMotion);
 let tilt=null,perms=null;const COL=['#ffe14d','#ff9ec4','#9be7ff','#c6f135','#ffb366'];
 const permsReady=(async()=>{try{perms=await window.claude?.use?.('permissions')??null;if(await perms?.state?.('motion')==='unavailable')tilt=false}catch{}})();
@@ -125,7 +125,7 @@ function start(ctx){
    const ok=await askTilt();if(ctx.dead)return;if(ok){lernen();round()}else{S.note=true;save();ready()}});
   if(tilt===null)permsReady.then(()=>{if(tilt===false&&!ctx.dead&&S.phase==='ready'&&!play){S.note=true;ready()}})}
 
- function nextWord(){let w,p;for(let i=0;i<60;i++){p=byId[S.packs[Math.floor(Math.random()*S.packs.length)]];w=draw('stirnraten.'+p.id,p.words);if(!S.used.includes(w))break}
+ function nextWord(){let w,p;for(let i=0;i<60;i++){p=byId[S.packs[Rabatz.topf(S.packs.map(i=>['stirnraten.'+i,byId[i].words]))]];w=draw('stirnraten.'+p.id,p.words);if(!S.used.includes(w))break}
   S.used.push(w);if(S.used.length>300)S.used.shift();return{w,how:p.how}}
 
  function round(){
@@ -157,12 +157,15 @@ function start(ctx){
    setTimeout(()=>{if(!ctx.dead&&st==='flash')face()},bonus?650:420)}
   // Neigen zählt relativ zur Ruhelage an der Stirn, denn die ist selten genau senkrecht.
   // Auslösen ab 28 Grad Unterschied, wieder scharf erst nach kurzer Ruhe nahe der Mitte.
-  let mitte=null,ruhe=0,weg=0,seite=0;const probe0=[];
+  let mitte=null,ruhe=0,weg=0,seite=0,ab=0;const lauf=[];
   const winkel=w=>{const t=performance.now();
-   if(st==='count'){probe0.push([t,w]);while(probe0.length&&t-probe0[0][0]>700)probe0.shift();return}
-   if(mitte===null){const l=probe0.map(x=>x[1]).sort((a,b)=>a-b),m=l.length?l[l.length>>1]:0;mitte=Math.abs(m)<=35?m:0}
+   if(st==='pause')return;
+   // Die Mitte zählt erst, wenn das Handy nach dem Countdown ruhig an der Stirn liegt. Bis dahin wird nichts gewertet
+   if(mitte===null){if(st!=='run')return;ab||=t;lauf.push([t,w]);while(t-lauf[0][0]>450)lauf.shift();
+    const l=lauf.map(x=>x[1]),lo=Math.min(...l),hi=Math.max(...l),m=(lo+hi)/2,lang=t-ab;
+    if(t-lauf[0][0]>=380&&hi-lo<(lang>2500?16:8)&&Math.abs(m)<=(lang>2600?42:26)){mitte=m;armed=true}else if(lang>4000)mitte=0;return}
    const d=w-mitte;
-   if(Math.abs(d)<15){weg=0;ruhe||=t;if(t-ruhe>150)armed=true;if(armed)mitte=Math.max(-35,Math.min(35,mitte+d*.02));return}
+   if(Math.abs(d)<15){weg=0;ruhe||=t;if(t-ruhe>150)armed=true;if(armed)mitte=Math.max(-42,Math.min(42,mitte+d*.02));return}
    ruhe=0;if(!armed||st!=='run'||Math.abs(d)<28){weg=0;return}
    const r=Math.sign(d);if(r!==seite||!weg){seite=r;weg=t;return}
    if(t-weg>=60){armed=false;weg=0;answer(d<0)}};
@@ -189,7 +192,7 @@ ${S.words.length?`<p class="hint center">Vertippt? Wort antippen und umschalten.
 
  function end(fresh){const m=Math.max(...S.scores),w=ctx.players.filter(p=>S.scores[p.i]===m);if(fresh)sound.good();
   const names=w.map(p=>esc(p.name)),nm=names.length>1?names.slice(0,-1).join(', ')+' und '+names.at(-1):names[0];
-  show(`<div class="center"><p class="big" style="font-size:24px">${!m?'Gemeinsam ahnungslos':w.length>1?'Unentschieden zwischen':'Die klügste Stirn hat'}</p>${m?`<h1 ${w.length>2?'style="font-size:34px"':''}>${nm}</h1>`:''}</div>
+  show(`<div class="center"><p class="big" style="font-size:24px" ${m?'':'data-still'}>${!m?'Gemeinsam ahnungslos':w.length>1?'Unentschieden zwischen':'Die klügste Stirn hat'}</p>${m?`<h1 ${w.length>2?'style="font-size:34px"':''}>${nm}</h1>`:''}</div>
 <div class="panel">${rank()}</div>${S.best?`<p class="center">Stärkste Runde: ${esc(ctx.players[S.best.i].name)} mit ${pts(S.best.n)}.</p>`:''}
 <div class="foot"><button class="btn" data-again>Nochmal</button><button class="btn btn2" data-exit style="margin-top:12px">Anderes Spiel</button></div>`,
   b=>{if('again'in b.dataset)ctx.again();else if('exit'in b.dataset)ctx.exit()})}
@@ -198,6 +201,6 @@ ${S.words.length?`<p class="hint center">Vertippt? Wort antippen und umschalten.
  if(S.phase==='ready'&&S.left===0){S.left=null;S.phase='review'}
  ({setup,ready,review,end}[S.phase]||setup)();
 }
-Rabatz.register({id:'stirnraten',title:'Stirnraten',tag:'Alle wissen es. Nur du nicht.',min:2,max:16,color:'#00a5a8',ink:'#071c1d',accent:'#ffe14d',on:'#1c0a12',art,
+Rabatz.register({id:'stirnraten',daten:()=>[['Begriffe',PACKS.map(p=>['stirnraten.'+p.id,p.words])]],title:'Stirnraten',tag:'Alle wissen es. Nur du nicht.',min:2,max:16,color:'#00a5a8',ink:'#071c1d',accent:'#ffe14d',on:'#1c0a12',art,
 rules:['Halte dir das Handy quer an die Stirn. Alle sehen das Wort, nur du nicht.','Die anderen erklären, ohne das Wort oder Teile davon zu sagen. Bei Pantomime und Geräuschen steht dabei, was erlaubt ist.','Erraten? Nick nach unten. Zu schwer? Kipp das Handy nach oben. Wo Neigen gesperrt ist, tippst oder wischst du.','Jedes geschaffte Wort bringt einen Punkt, drei in Folge bringen Extrazeit. Wer am Ende die meisten hat, gewinnt.'],start});
 })();

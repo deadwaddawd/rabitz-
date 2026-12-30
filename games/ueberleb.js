@@ -160,7 +160,7 @@ const CSS=`.g-ueberleb .fig{display:block;height:130px;margin:auto;overflow:visi
 @keyframes g-ueberleb-dash{to{transform:translateX(-54px)}}`;
 const clean=(s,n)=>String(s??'').replace(/\s+/g,' ').trim().slice(0,n);
 
-Rabatz.register({id:'ueberleb',title:'Überleb das!',tag:'Absurde Gefahr, wilder Plan. Die KI erzählt, wer es schafft.',min:2,max:8,color:'#a3161f',ink:'#ffffff',accent:'#c6f135',on:'#12180a',words:'ki geschichte katastrophe zombie',art:ART,
+Rabatz.register({id:'ueberleb',daten:()=>[['Gefahren',[['ueberleb',D]]],['Ausgänge ohne KI',[['ueberleb-ja',YES],['ueberleb-nein',NO]]]],title:'Überleb das!',tag:'Absurde Gefahr, wilder Plan. Die KI erzählt, wer es schafft.',min:2,max:8,color:'#a3161f',ink:'#ffffff',accent:'#c6f135',on:'#12180a',words:'ki geschichte katastrophe zombie',art:ART,
 rules:['Alle lesen dieselbe absurde Gefahr.','Reihum tippt jeder geheim ein, wie er sich rettet.','Die KI erzählt, was aus jedem Plan wird. Langweilige Pläne gehen schief, verrückte haben Chancen.','Überlebt gibt 2 Punkte, der originellste Plan 1 Punkt extra.'],
 start(ctx){
 if(!document.getElementById('g-ueberleb-css')){const s=document.createElement('style');s.id='g-ueberleb-css';s.textContent=CSS;document.head.append(s)}
@@ -256,7 +256,7 @@ async function consult(){ctl?.abort();const c=ctl=new AbortController();S.err=''
  const talk=()=>{const e=$('#say');if(!e)return;e.textContent=lines[++n%lines.length];fx.pop(e);sound.tick();later(talk,2600)};later(talk,2600);
  const live=()=>!ctx.dead&&ctl===c;let h;
  try{const wait=new Promise((_,no)=>h=setTimeout(()=>no({code:'slow'}),90000));
-  const work=(async()=>{const sample=await ask('sample');if(!live())return;if(!sample)throw{code:'none'};return sample.json(prompt(),{cache:false,signal:c.signal})})();
+  const work=(async()=>{const sample=await ask('sample');if(!live())return;if(!sample)throw{code:'none'};return sample.json(prompt(),{cache:false,modelTier:'default',signal:c.signal})})();
   const j=await Promise.race([work,wait]);if(!live())return;S.res=read(j);ctl=null;startReveal()
  }catch(e){if(!live())return;ctl=null;c.abort();S.err=ERR[e?.code]||'Das hat nicht geklappt. Versucht es noch einmal oder stimmt selbst ab.';S.ph='judge';show();sound.bad()}
  finally{clearTimeout(h)}}

@@ -429,9 +429,11 @@ function start(ctx){
   if(!std.length&&!useOwn){S.ph='set';save();render();root.querySelector('.err').textContent='Wählt mindestens ein Thema.';return}
   let w,h,t,tw=null,a=-1;
   if(useOwn&&(!std.length||Math.random()<.5)){const o=own.splice(Math.floor(Math.random()*own.length),1)[0];saveOwn();w=o.w;h=o.h||'selbst ausgedacht';t='Eigene Wörter';a=pl.findIndex(p=>p.name===o.a)}
-  else{const p=std[Math.floor(Math.random()*std.length)];t=P[p][0];if(opt.twin){[w,tw]=shuffle(draw('imposter.zwei.'+p,Z[p]));h=''}else[w,h]=draw('imposter.'+p,L[p])}
+  else{const p=std[Rabatz.topf(std.map(k=>opt.twin?['imposter.zwei.'+k,Z[k]]:['imposter.'+k,L[k]]))];t=P[p][0];if(opt.twin){[w,tw]=shuffle(draw('imposter.zwei.'+p,Z[p]));h=''}else[w,h]=draw('imposter.'+p,L[p])}
   const imp=shuffle(pl.map((_,i)=>i).filter(i=>i!==a)).slice(0,opt.k);
-  [0,70,140,210].forEach(x=>later(sound.tick,x));go('deal',{rnd:S.rnd+1,w,h,t,tw,imp,hint:opt.hint,min:opt.min,di:0,back:null,first:Math.floor(Math.random()*n),picks:[],ri:0,left:null,ok:null,add:null});
+  // Der Imposter fängt seltener an, denn ohne ein gehörtes Wort ist er sofort verraten. Ganz ausgeschlossen wäre auch verräterisch
+  let first=Math.floor(Math.random()*n);if(!tw&&imp.includes(first)&&Math.random()<.75)first=shuffle(pl.map((_,i)=>i).filter(i=>!imp.includes(i)))[0]??first;
+  [0,70,140,210].forEach(x=>later(sound.tick,x));go('deal',{rnd:S.rnd+1,w,h,t,tw,imp,hint:opt.hint,min:opt.min,di:0,back:null,first,picks:[],ri:0,left:null,ok:null,add:null});
  }
  function card(i){
   const im=S.imp.includes(i),tw=!!S.tw,fake=im&&!tw;
@@ -553,6 +555,6 @@ ${S.shown?'<p class="center"><b>Richtig geraten?</b></p><div class="row"><button
   author=(author+1)%n;ownView();root.querySelector('#im-m').textContent=`Liegt im Stapel. Jetzt ist ${pl[author].name} dran, oder ihr geht zurück.`});
  render();
 }
-Rabatz.register({id:'imposter',title:'Imposter',tag:'Alle kennen das Wort. Einer tut nur so.',min:3,max:16,color:'#17171f',ink:'#ffffff',accent:'#ff3b30',on:'#1c0a12',art,
+Rabatz.register({id:'imposter',daten:()=>[['Wörter mit Hinweis',Object.keys(P).map(k=>['imposter.'+k,L[k]])],['Wortpaare',Object.keys(P).map(k=>['imposter.zwei.'+k,Z[k]])]],title:'Imposter',tag:'Alle kennen das Wort. Einer tut nur so.',min:3,max:16,color:'#17171f',ink:'#ffffff',accent:'#ff3b30',on:'#1c0a12',art,
 rules:['Alle sehen heimlich dasselbe Wort. Nur der Imposter nicht.','Reihum sagt jeder ein Wort dazu. Der Imposter blufft mit.','Dann stimmt ihr ab. Wer erwischt wird, darf das Wort noch raten.','Für Profis: Im Modus „Fast gleiches Wort“ weiß der Imposter selbst nicht, dass er es ist.'],start});
 })();

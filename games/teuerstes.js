@@ -89,11 +89,6 @@ const BELT=`<svg viewBox="0 0 340 126" aria-hidden="true"><rect width="340" heig
 <rect y="104" width="340" height="22" fill="#2b2620"/><g class="bs" stroke="#8a8274" stroke-width="4"><path d="M-22 126l8-18M8 126l8-18M38 126l8-18M68 126l8-18M98 126l8-18M128 126l8-18M158 126l8-18M188 126l8-18M218 126l8-18M248 126l8-18M278 126l8-18M308 126l8-18M338 126l8-18"/></g><rect y="102" width="340" height="5" fill="#565046"/></svg>`;
 const SAY={price:['Claude dreht jedes Preisschild einzeln um …','Der Verkäufer sagt: „Preis auf Anfrage.“ Claude fragt an.','Claude sucht den Haken im Kleingedruckten …','Kurz in den Tresorraum, bin gleich zurück …','Noch eine Null? Claude zählt lieber zweimal.','Bitte nichts anfassen, was Claude nicht zahlen kann.','Claude probiert die goldene Ausführung an …','Storno an Kasse drei! Claude hilft kurz aus.','Sammelt hier jemand Treuepunkte?','Claude verhandelt. Leider nach oben.','Das Preisschild hat Überlänge …','Eine Tüte dazu? Kostet extra.','Claude fragt nach Ratenzahlung über 400 Jahre …','Bitte hinten anstellen, der Scheich war zuerst da.'],
 inv:['Claude bläst Staub von alten Kurszetteln …','Hätte, hätte, Aktienkette …','Claude fragt eine Kristallkugel von damals …','Kurs rauf, Kurs runter, Claude wird leicht schwindelig.','100 € auf Zeitreise, bitte anschnallen …','Claude sucht den Bullen. Der Bär war es nicht.','Splits, Kurse, Kaffee: Claude rechnet nach …','Irgendwer hat damals bestimmt verkauft. Autsch.']};
-Rabatz.register({id:'teuerstes',title:'Das Teuerste gewinnt',tag:'Nenn das Teuerste, Claude prüft den Preis.',min:2,max:6,color:'#ffd60a',ink:'#1a1400',accent:'#dc1420',on:'#fff',art,
-rules:['Pro Runde gibt es eine Kategorie, zum Beispiel Automarke.','Reihum nennt jede Person etwas möglichst Teures.','Claude sucht den höchsten Preis im Netz. So lange tippt ihr, wer vorn liegt.','Die höchste Summe aus allen Runden gewinnt. Bei Gleichstand zählen die Sterne fürs richtige Tippen.'],
-start(ctx){
-const app=ctx.root,$=s=>app.querySelector(s),{mic,micStop,sound,fx,beep,buzz,store}=Rabatz;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // [Kategorie, was gesucht wird, Größenordnung 1–4]
 const PRICE=[
 ['Laptop-Marke','der teuerste Laptop der Marke',1],['Brillenmarke','die teuerste Brille der Marke',1],['Fast-Food-Kette','das teuerste Gericht der Kette',1],['Spielkonsole','das teuerste Modell dieser Konsole',1],['Modemarke','das teuerste Kleidungsstück der Marke',2],['Fernseher-Marke','der teuerste Fernseher der Marke',2],['Küchenmarke','das teuerste Gerät der Marke',2],['Traktor-Marke','der teuerste Traktor der Marke',3],['Klaviermarke','das teuerste Klavier der Marke',3],['Videospiel','die Entwicklungskosten des Spiels',4],['Stadion','die Baukosten des Stadions',4],['Bauwerk','die Baukosten in heutiger Zeit',4],['Musiker oder Band','der höchste Preis für einen Gegenstand aus deren Besitz',4],
@@ -108,6 +103,11 @@ const INV=[
 ['Autobauer',2010,1],['Luxusmarke',2000,1],['Essen und Trinken',2000,1],['Deutsche Aktie',2003,1],['Sportmarke',2005,1],['Rohstoff oder Edelmetall',2000,1],['Fluglinie oder Reisefirma',2010,1],
 ['Tech-Aktie',2000,2],['Spielefirma',2005,2],['Pharmafirma',2000,2],['Film- oder Medienfirma',2002,2],['Online-Shop oder Handel',2008,2],
 ['Chip-Hersteller',2015,3],['Internet-Firma',2005,3],['US-Aktie',2009,3],['Kryptowährung',2016,4],['Kryptowährung',2019,4],['Irgendeine Aktie',2013,3]];
+Rabatz.register({id:'teuerstes',daten:()=>[['Kategorien Preise',[['teuerstes',PRICE.map(c=>c[0])]]],['Kategorien Aktien',[['teuerstes',INV.map(c=>c[0]+c[1])]]]],title:'Das Teuerste gewinnt',tag:'Nenn das Teuerste, Claude prüft den Preis.',min:2,max:6,color:'#ffd60a',ink:'#1a1400',accent:'#dc1420',on:'#fff',art,
+rules:['Pro Runde gibt es eine Kategorie, zum Beispiel Automarke.','Reihum nennt jede Person etwas möglichst Teures.','Claude sucht den höchsten Preis im Netz. So lange tippt ihr, wer vorn liegt.','Die höchste Summe aus allen Runden gewinnt. Bei Gleichstand zählen die Sterne fürs richtige Tippen.'],
+start(ctx){
+const app=ctx.root,$=s=>app.querySelector(s),{mic,micStop,sound,fx,beep,buzz,store}=Rabatz;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const opt=store.get('teuerstes',{});
 // f:2 = Runden kennen r.tips (Tipp je Person), r.tipx (Tippen vorbei) und r.shown (aufgedeckt)
 const fresh=()=>({v:1,f:2,phase:'home',names:ctx.players.map(p=>p.name),mode:opt.mode==='inv'?'inv':'price',n:[3,5,7].includes(opt.n)?opt.n:5,rec:!!opt.rec,kind:['open','brand'].includes(opt.kind)?opt.kind:'mix',rounds:[],i:0,turn:0,draft:'',used:[]});
@@ -142,8 +142,7 @@ const key=c=>c.t+(c.y||'');
 function draw(k){const list=(S.mode==='price'?PRICE:INV).map(catOf);const now=S.rounds.map(r=>key(r.cat));
  let l=list.filter(c=>!now.includes(key(c)));
  if(S.mode==='price'){const o=S.kind==='mix'?Math.random()<.7:S.kind==='open';l=l.filter(c=>!!c.o===o)}if(k)l=l.filter(c=>c.k===k).length?l.filter(c=>c.k===k):l;
- const u=l.filter(c=>!S.used.includes(key(c)));if(u.length)l=u;
- const c=l[Math.floor(Math.random()*l.length)];S.used.push(key(c));S.used=S.used.slice(-70);return c}
+ return Rabatz.draw('teuerstes',l,key)}
 const blank=()=>({txt:'',st:'',val:null});
 function begin(){stopAll();rv=null;S.f=2;S.own=false;S.fix=null;store.set('teuerstes',{mode:S.mode,n:S.n,kind:S.kind,rec:S.rec});S.rounds=[];S.i=0;S.turn=0;S.draft='';anim={};
  for(let i=0;i<S.n;i++)S.rounds.push({cat:draw(1+Math.floor(i*4/S.n)),a:S.names.map(blank)});
@@ -176,7 +175,7 @@ async function search(ri,p,r,a,id,c){
   await use;if(!live())return;if(!sample)throw{code:'none'};
   const lim=await sample.limits().catch(()=>null);if(!live())return;
   const web=!!lim?.webSearch;
-  const j=await Promise.race([sample.json(prompt(r,p),{signal:c.signal,cache:false,...(web?{webSearch:true}:{})}),new Promise((_,no)=>{clock=setTimeout(()=>no({code:'slow'}),150000)})]);
+  const j=await Promise.race([sample.json(prompt(r,p),{signal:c.signal,cache:false,modelTier:'default',...(web?{webSearch:true}:{})}),new Promise((_,no)=>{clock=setTimeout(()=>no({code:'slow'}),150000)})]);
   if(!live())return;
   const num=x=>typeof x==='number'?x:typeof x==='string'&&x.trim()?+x:NaN;let v;
   if(j?.status==='invalid'||j?.status==='bankrupt')v=0;

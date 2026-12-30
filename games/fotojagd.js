@@ -189,6 +189,7 @@ const css=`.g-fotojagd .job{text-align:center;padding:22px 16px}.g-fotojagd .job
 .g-fotojagd .backs.an span{animation:fj-hop 1.1s calc(var(--i)*.14s) infinite}
 @keyframes fj-hop{0%,40%,100%{transform:none}18%{transform:translateY(-12px)}}
 .g-fotojagd .votes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.g-fotojagd .votes button{grid-column:span 2;background:#fff;color:#1c0a12;min-height:62px;padding:4px;font-size:15px}.g-fotojagd .votes button:nth-child(n+4){grid-column:span 3}.g-fotojagd .votes b{display:block;font:400 25px/1.1 Anton,Impact,sans-serif}
+.g-fotojagd .zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:center}.g-fotojagd .zwei button{padding:0}.g-fotojagd .zwei .pola{width:100%}.g-fotojagd .zwei .pola img{width:100%;max-height:44vh;object-fit:contain}.g-fotojagd .zwei .weg{width:100%}.g-fotojagd .votes:has(button:nth-child(2):last-child) button{grid-column:span 3}
 .g-fotojagd .rang{list-style:none;margin:0;padding:6px 16px}.g-fotojagd .rang li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:2px solid #d5e8ea;font-weight:700}.g-fotojagd .rang li:first-child{border:0}
 .g-fotojagd .rang i{font:400 24px Anton,Impact,sans-serif;width:26px}.g-fotojagd .rang span{flex:1;overflow-wrap:anywhere}.g-fotojagd .rang small{font-size:15px}.g-fotojagd .rang b{font:400 26px Anton,Impact,sans-serif;min-width:34px;text-align:right}
 .g-fotojagd .gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
@@ -196,7 +197,7 @@ const css=`.g-fotojagd .job{text-align:center;padding:22px 16px}.g-fotojagd .job
 @media(prefers-reduced-motion:reduce){.g-fotojagd *{animation:none!important}}`;
 
 const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const bonus=ms=>ms<=30000?3:ms<=60000?2:ms<=120000?1:0;
+const bonus=ms=>ms<=30000?3:ms<=60000?2:ms<=90000?1:0;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const pts=n=>n===1?'1 Punkt':n+' Punkte';
 
@@ -235,13 +236,15 @@ Antworte nur mit einem JSON-Objekt mit genau ${n} Einträgen: {"bilder":[{"bild"
 function start(ctx){
  if(!document.getElementById('css-fotojagd')){const s=document.createElement('style');s.id='css-fotojagd';s.textContent=css;document.head.append(s)}
  const el=ctx.root,P=ctx.players,N=P.length,$=q=>el.querySelector(q),pref=store.get('fotojagd',{});
- let S={v:1,ph:'set',n:pref.n===5?5:3,ki:pref.ki!==false,r:0,turn:0,job:'',shots:[],start:0,camAt:0,q:[],k:0,res:[],sc:Array(N).fill(0),hist:[]};
+ const LANG=N>4?[1,2,3]:[3,5],ZEIT=N>4?60:90; // viele Leute: kürzer suchen, weniger Runden, damit niemand lange wartet
+ let S={v:1,ph:'set',n:LANG.includes(pref.n)&&(N<5||pref.gross)?pref.n:N>4?2:3,ki:pref.ki!==false,r:0,turn:0,job:'',shots:[],start:0,camAt:0,q:[],k:0,res:[],sc:Array(N).fill(0),hist:[]};
  const imgs={};// nur im Speicher: "Runde-Person" -> {blob,url}
- let sample=null,canKi=null,maxImg=99,shot=null,ctl=null,err='',note='',fresh=true,late=[];
+ let sample=null,canKi=window.claude?null:false,maxImg=99,shot=null,ctl=null,laden=false,err='',note='',fresh=true,late=[];
+ const rest=()=>mmss(Math.max(0,ZEIT*1000-Date.now()+S.start+999));
  const key=p=>S.r+'-'+p,nm=p=>esc(P[p].name),who=()=>(S.r+S.turn)%N,save=()=>ctx.save(S);
  const wait=(ms,f)=>late.push(setTimeout(()=>{if(!ctx.dead)f()},ms));
  const use=(async()=>{try{sample=await window.claude?.use?.('sample')??null;const l=sample&&await sample.limits().catch(()=>null);canKi=!!l?.images;maxImg=l?.images?.maxCount||99}catch{canKi=false}
-  if(!canKi&&!ctx.dead&&S.ph==='set')render()})();
+  if(!ctx.dead&&S.ph==='set')render()})();
  const lost=()=>S.shots.some((s,p)=>s&&!s.none&&!imgs[key(p)]);
  const pola=(url,cap,cls='')=>`<figure class="pola ${cls}">${url?`<img src="${url}" alt="Foto zum Auftrag">`:'<div class="weg">Foto ist nach dem Neuladen weg</div>'}${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
  const camBtn=(t,c)=>`<label class="shot ${c}"><span>${t}</span><input type="file" accept="image/*" capture="environment" aria-label="${t}"></label>`;
@@ -250,19 +253,20 @@ function start(ctx){
  const sum=p=>{const r=S.res.find(x=>x.p===p);return r?r.pts+r.bo:0};
  const urteil=r=>`<div class="urteil"><p class="big pkt">${pts(r.pts+r.bo)}</p>${r.passt?'':'<p><b>Passt nicht zum Auftrag</b></p>'}${r.bo?`<p><b>davon ${r.bo} für Tempo (${mmss(S.shots[r.p].t)})</b></p>`:''}<p>${esc(r.kom)}</p></div>`;
  const V={
- set:()=>`<div class="fill">${mini}<h2 class="center">Wer wertet?</h2>
-<div class="seg"><button style="flex:1" data-do="ki" data-v="1" aria-pressed="${S.ki&&canKi!==false}" ${canKi===false?'disabled':''}>Claude urteilt</button><button style="flex:1" data-do="ki" data-v="" aria-pressed="${!S.ki||canKi===false}">Runde stimmt ab</button></div>
-<p class="hint center">${canKi===false?'Claude kann hier keine Fotos ansehen. Ihr stimmt selbst ab.':S.ki?'Eure Fotos gehen zur Bewertung an Claude. Bitte nur Dinge knipsen, keine Leute.':'Die Fotos bleiben auf diesem Handy. Bitte nur Dinge knipsen, keine Leute.'}</p>
-<div class="seg"><span>Runden</span>${[3,5].map(n=>`<button data-do="n" data-v="${n}" aria-pressed="${S.n===n}">${n}</button>`).join('')}</div></div>
+ set:()=>`<div class="fill">${mini}${canKi===false?`<h2 class="center">${N===2?'Ihr wählt das bessere Foto':'Ihr seid die Jury'}</h2>`:`<h2 class="center">Wer wertet?</h2>
+<div class="seg"><button style="flex:1" data-do="ki" data-v="1" aria-pressed="${S.ki}">Claude urteilt</button><button style="flex:1" data-do="ki" data-v="" aria-pressed="${!S.ki}">${N===2?'Ihr wählt selbst':'Runde stimmt ab'}</button></div>`}
+<p class="hint center">${canKi!==false&&S.ki?'Eure Fotos gehen zur Bewertung an Claude. Bitte nur Dinge knipsen, keine Leute.':'Die Fotos bleiben auf diesem Handy. Bitte nur Dinge knipsen, keine Leute.'}</p>
+<div class="seg"><span>Runden</span>${LANG.map(n=>`<button data-do="n" data-v="${n}" aria-pressed="${S.n===n}">${n}</button>`).join('')}</div><p class="hint center">Jede Suche dauert höchstens ${ZEIT} Sekunden.</p></div>
 <button class="btn" data-do="go">Jagd eröffnen</button>`,
- hunt:()=>shot?`<h2 class="center">Nimmst du das?</h2><div class="fill">${pola(shot.url,esc(S.job))}<p class="center"><b>Gefunden in ${mmss(shot.t)}</b></p></div><button class="btn" data-do="take">Das nehm ich</button>${camBtn('Neu knipsen, Uhr läuft weiter','btn2')}`:
-`<div class="panel job"><p>${nm(who())}, such:</p><h2>${esc(S.job)}</h2></div><div class="fill">${mini}<div class="uhr big">${mmss(Date.now()-S.start)}</div><p class="center" id="bo"></p></div><p class="err center" role="alert">${note}</p>${camBtn('Foto machen','btn')}<button class="link" data-do="none">Nichts gefunden</button>`,
+ hunt:()=>shot?`<h2 class="center">Nimmst du das?</h2><div class="fill">${pola(shot.url,esc(S.job))}<p class="center"><b>Gefunden in ${mmss(shot.t)}</b></p></div><button class="btn" data-do="take">Das nehm ich</button>${Date.now()-S.start<ZEIT*1000?camBtn('Neu knipsen','btn2'):''}`:
+`<div class="panel job"><p>${nm(who())}, such:</p><h2>${esc(S.job)}</h2></div><div class="fill">${mini}<div class="uhr big">${rest()}</div><p class="center" id="bo"></p></div><p class="err center" role="alert">${note}</p>${camBtn('Foto machen','btn')}<button class="link" data-do="none">Nichts gefunden</button>`,
  all:()=>{const l=S.q,back=`<div class="backs ${ctl?'an':''}">${l.map((p,i)=>`<span style="--i:${i}">${nm(p)}</span>`).join('')}</div>`;
   if(!l.length)return`<div class="fill center">${mini}<h1>Leere Kamera</h1><p>Niemand hat etwas gefunden. Null Punkte für alle.</p></div><button class="btn" data-do="rank">Weiter</button>`;
   if(ctl)return`<div class="fill center">${mini}<h2>Die Jury schaut hin</h2>${back}<p id="tease" role="status">${TEASE[0]} …</p></div><button class="link" data-do="vote">Abbrechen und selbst abstimmen</button>`;
   return`<div class="fill center"><h2>${l.length===1?'Ein Foto im Kasten':'Alle Fotos im Kasten'}</h2><p>${esc(S.job)}</p>${back}<p class="err" role="alert">${err}</p></div>${S.ki?`<button class="btn" data-do="ask">${err?'Claude neu fragen':'Ab zur Jury'}</button><p class="hint center">Die Fotos gehen zur Bewertung an Claude, ohne eure Namen.</p><button class="link" data-do="vote">Lieber selbst abstimmen</button>`:`<button class="btn" data-do="vote">Abstimmen</button>`}`},
  vote:()=>{const p=S.q[S.k],r=S.res.find(x=>x.p===p),last=S.k+1>=S.q.length;
-  return`${note?`<p class="hint center">${note}</p>`:''}<p class="center"><b>${esc(S.job)}</b></p><div class="fill">${pola(imgs[key(p)]?.url,'Gefunden von '+nm(p))}${r?urteil(r):`<p class="center">Alle außer ${nm(p)} sind sich einig:</p><div class="votes">${VOTES.map(([n,t])=>`<button data-do="give" data-v="${n}"><b>${n}</b>${t}</button>`).join('')}</div>`}</div>${r?`<button class="btn" data-do="${last?'rank':'nextv'}">${last?'Zur Rangliste':'Nächstes Foto'}</button>`:''}`},
+  return`${note?`<p class="hint center">${note}</p>`:''}<p class="center"><b>${esc(S.job)}</b></p><div class="fill">${pola(imgs[key(p)]?.url,'Gefunden von '+nm(p))}${r?urteil(r):`<p class="center">${N===2?'Entscheidet zusammen: Gilt das Foto?':`Alle außer ${nm(p)} sind sich einig:`}</p><div class="votes">${(N===2?[[0,'Zählt nicht'],[8,'Zählt']]:VOTES).map(([n,t])=>`<button data-do="give" data-v="${n}"><b>${n}</b>${t}</button>`).join('')}</div>`}</div>${r?`<button class="btn" data-do="${last?'rank':'nextv'}">${last?'Zur Rangliste':'Nächstes Foto'}</button>`:''}`},
+ zwei:()=>`${note?`<p class="hint center">${note}</p>`:''}<p class="center"><b>${esc(S.job)}</b></p><h2 class="center">Welches ist besser?</h2><p class="center">Entscheidet zusammen. Das bessere holt 10 Punkte, das andere 5.</p><div class="zwei">${S.q.map(p=>`<button data-do="besser" data-v="${p}">${pola(imgs[key(p)]?.url,nm(p))}</button>`).join('')}</div><div class="fill"></div><button class="btn btn2" data-do="besser" data-v="-1">Beide gleich gut</button>`,
  reveal:()=>{const r=S.res[S.k],last=S.k+1>=S.res.length;
   return`<p class="center"><b>${last?'Das beste Foto':`Foto ${S.k+1} von ${S.res.length}`}</b><br>${esc(S.job)}</p><div class="fill">${pola(imgs[key(r.p)]?.url,esc(r.titel)+`<br><small style="font-size:15px">von ${nm(r.p)}</small>`)}${urteil(r)}</div><button class="btn" data-do="${last?'rank':'nextr'}">${last?'Zur Rangliste':'Nächstes Foto'}</button>`},
  rank:()=>{const m=Math.max(...P.map((_,p)=>sum(p))),w=P.map((_,p)=>p).filter(p=>sum(p)===m);
@@ -273,10 +277,10 @@ function start(ctx){
 ${g.length?`<h2>Eure Galerie</h2><p class="hint">Tippe auf ein Foto, um es groß zu sehen. Beim Verlassen ist alles gelöscht.</p><div class="gal">${g.map(h=>`<button data-do="big">${pola(imgs[h.key].url,`${esc(h.titel)}<small>${esc(h.job)}</small><small>${nm(h.p)}, ${pts(h.n)}</small>`)}</button>`).join('')}</div>`:S.hist.length?'<p class="hint center">Die Galerie ging beim Neuladen verloren.</p>':''}`}
  };
  function render(top){if(ctx.dead)return;
-  if(S.ph==='pass'){save();return ctx.pass(P[who()].name,()=>{if(!S.start)S.start=Date.now();note='';S.ph='hunt';sound.pop();render(1)},S.start?'Deine Suche läuft noch. Schnell weiter!':`Runde ${S.r+1} von ${S.n}. Nach dem Tippen siehst du den Auftrag und die Uhr läuft. Nichts verraten!`)}
+  if(S.ph==='pass'){save();return ctx.pass(P[who()].name,()=>{if(!S.start)S.start=Date.now();note='';S.ph='hunt';sound.pop();render(1)},S.start?'Deine Suche läuft noch. Schnell weiter!':`${vor}Runde ${S.r+1} von ${S.n}. Nach dem Tippen siehst du den Auftrag und hast ${ZEIT} Sekunden. Nichts verraten!`)}
   el.innerHTML=V[S.ph]();save();if(top)scrollTo(0,0);tick()}
  function round(){S.ph='pass';S.turn=0;S.job=draw('fotojagd',JOBS);S.shots=Array(N).fill(null);S.res=[];S.q=[];S.k=0;S.start=S.camAt=0;shot=null;err=note='';render(1)}
- function advance(){S.start=S.camAt=0;shot=null;note='';S.turn++;if(S.turn<N)S.ph='pass';else{S.ph='all';S.q=shuffle(P.map((_,p)=>p).filter(p=>!S.shots[p].none))}render(1)}
+ function advance(t=''){vor=t;S.start=S.camAt=0;shot=null;note='';S.turn++;if(S.turn<N)S.ph='pass';else{S.ph='all';S.q=shuffle(P.map((_,p)=>p).filter(p=>!S.shots[p].none))}render(1)}
  // Punkte genau einmal gutschreiben
  function award(r){S.sc[r.p]+=r.pts+r.bo;S.hist.push({key:key(r.p),p:r.p,job:S.job,titel:r.titel,n:r.pts+r.bo})}
  function drama(){const r=S.res[S.k],u=$('.urteil'),b=$('.btn'),f=$('.pola');u.classList.add('zu');b.disabled=true;f.classList.add('dev','zu');sound.drum(1800);
@@ -290,7 +294,7 @@ ${g.length?`<h2>Eure Galerie</h2><p class="hint">Tippe auf ein Foto, um es groß
    await use;if(!live())return;if(!sample)throw{code:'none'};if(!canKi)throw{code:'images_unavailable'};
    const list=S.q.map(p=>imgs[key(p)]),one=list.length>maxImg;
    const images=one?[await sheet(list)]:list.map(x=>x.blob);if(!live())return;
-   const j=await sample.json(prompt(S.job,list.length,one),{images,cache:false,signal:c.signal});if(!live())return;
+   const j=await sample.json(prompt(S.job,list.length,one),{images,cache:false,modelTier:'default',signal:c.signal});if(!live())return;
    const a=Array.isArray(j)?j:j?.bilder;
    const res=S.q.map((p,n)=>{const x=Array.isArray(a)&&a.find(y=>+y?.bild===n+1),v=x?Number(x.punkte??NaN):NaN;if(!Number.isFinite(v))throw{code:'invalid_json'};
     const passt=x.passt!==false&&x.passt!=='false',q=Math.min(passt?10:3,Math.max(0,Math.round(v)));
@@ -300,15 +304,16 @@ ${g.length?`<h2>Eure Galerie</h2><p class="hint">Tippe auf ein Foto, um es groß
    if(GONE.includes(e?.code)){S.ki=false;canKi=e.code==='none'?null:canKi;note='Claude schaut hier nicht mit. Ihr seid die Jury.';return toVote()}
    err=ERR[e?.code]||'Die Verbindung zu Claude hat gehakt. Fragt neu oder stimmt selbst ab.';sound.bad();render()
   }finally{clearInterval(h)}}
- function toVote(){ctl?.abort();ctl=null;S.ph='vote';S.k=0;render(1)}
+ function toVote(){ctl?.abort();ctl=null;S.ph=N===2&&S.q.length===2?'zwei':'vote';S.k=0;render(1)}
  const next=()=>{if(S.r+1<S.n){S.r++;round()}else{S.ph='end';render(1)}};
  const A={
   ki:v=>{S.ki=!!v;render()},n:v=>{S.n=+v;render()},
-  go:()=>{store.set('fotojagd',{n:S.n,ki:S.ki});if(canKi===false)S.ki=false;round()},
+  go:()=>{store.set('fotojagd',{n:S.n,ki:S.ki,gross:N>4});if(canKi===false)S.ki=false;round()},
   take:()=>{if(!shot)return;const p=who();imgs[key(p)]={blob:shot.blob,url:shot.url};S.shots[p]={t:shot.t};sound.good();advance()},
   none:(v,b)=>{if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Wirklich aufgeben? Nochmal tippen';return}S.shots[who()]={none:1};sound.bad();advance()},
   ask:()=>{ask()},vote:()=>{note='';toVote()},
   give:v=>{const p=S.q[S.k];if(S.res.some(x=>x.p===p))return;v=+v;const r={p,passt:v>0,pts:v,bo:v?bonus(S.shots[p].t):0,titel:VOTES.find(x=>x[0]===v)[1],kom:pick(QUIP[v])};S.res.push(r);award(r);note='';render();hit(r)},
+  besser:(v,b)=>{if(S.res.length)return;v=+v;S.res=S.q.map(p=>({p,passt:true,pts:v<0?8:p===v?10:5,bo:bonus(S.shots[p].t),titel:v<0?'Gleich gut':p===v?'Das bessere Foto':'Knapp geschlagen',kom:''}));S.res.forEach(award);sound.good();fx.confetti(40);buzz(60);fx.stamp(b.querySelector('.pola'));b.closest('.zwei')?.querySelectorAll('button').forEach(x=>{if(x!==b)x.style.opacity=.35});save();wait(900,()=>A.rank())},
   nextv:()=>{S.k++;render(1)},nextr:()=>{S.k++;render(1);drama()},
   rank:()=>{S.ph='rank';render(1);el.querySelectorAll('.rang b').forEach(b=>fx.count(b,+b.dataset.n))},
   next,redo:round,skip:next,again:()=>ctx.again(),exit:()=>ctx.exit(),big:(v,b)=>b.classList.toggle('gross')};
@@ -316,25 +321,28 @@ ${g.length?`<h2>Eure Galerie</h2><p class="hint">Tippe auf ein Foto, um es groß
   if(e.target.matches('.shot input')){S.camAt=Date.now();save();sound.tap()}});
  el.addEventListener('cancel',()=>{S.camAt=0;save()},true);
  el.addEventListener('change',async e=>{if(!e.target.matches('.shot input'))return;const f=e.target.files?.[0];if(!f)return;
-  const t=Date.now()-S.start,k=S.r+'/'+S.turn,sp=e.target.parentNode.querySelector('span'),old=sp.textContent;sp.textContent='Foto wird entwickelt …';e.target.disabled=true;
+  const t=Date.now()-S.start,k=S.r+'/'+S.turn,sp=e.target.parentNode.querySelector('span'),old=sp.textContent;sp.textContent='Foto wird entwickelt …';e.target.disabled=true;laden=true;
   const ok=()=>!ctx.dead&&S.ph==='hunt'&&k===S.r+'/'+S.turn;
-  try{const x=await shrink(f);if(!ok())return;shot={...x,t};note='';sound.pop();render(1);fx.stamp($('.pola'))}
+  try{const x=await shrink(f).finally(()=>{laden=false});if(!ok())return;shot={...x,t};note='';sound.pop();render(1);fx.stamp($('.pola'))}
   catch{if(!ok())return;if(!shot)note='Das Foto ließ sich nicht öffnen. Knips es nochmal.';S.camAt=0;sp.textContent=old;render()}});
- let lastS=-1;
+ let lastS=-1,vor='';
  // echte Uhr: rechnet immer ab Startzeit, egal ob die Kamera-App davor war
- function tick(){const u=$('.uhr');if(!u)return;const ms=Date.now()-S.start,s=Math.floor(ms/1000),b=bonus(ms),t=mmss(ms);if(u.textContent!==t)u.textContent=t;
-  const h=b?`<b>+${b}</b> für Tempo bis ${['','2:00','1:00','0:30'][b]}`:'Kein Tempobonus mehr, aber Stil zählt';const o=$('#bo');if(o.dataset.h!==h){o.dataset.h=h;o.innerHTML=h}
-  if(s!==lastS&&!document.hidden){lastS=s;const e=[30,60,120].find(x=>x>s);if(e&&e-s<=5)sound.tick()}}
+ function tick(){const u=$('.uhr');if(!u)return;const ms=Date.now()-S.start,s=Math.floor(ms/1000),b=bonus(ms),t=rest();
+  // Zeit um. Ist gerade die Kamera offen, gibt es 30 Sekunden Nachschlag
+  if(!document.hidden&&!laden&&ms>ZEIT*1000+(S.camAt?30000:0)){S.shots[who()]={none:1};sound.boom();buzz([200,80,200]);return advance('Zeit um, kein Foto. ')}if(u.textContent!==t)u.textContent=t;
+  const h=b?`<b>+${b}</b> für Tempo, noch ${[0,90,60,30][b]-s} s`:'Kein Tempobonus mehr, aber Stil zählt';const o=$('#bo');if(o.dataset.h!==h){o.dataset.h=h;o.innerHTML=h}
+  if(s!==lastS&&!document.hidden){lastS=s;const e=[30,60,90].find(x=>x>s);if(e&&e-s<=5)sound.tick()}}
  const iv=setInterval(tick,200);
  ctx.onEnd(()=>{clearInterval(iv);late.forEach(clearTimeout);ctl?.abort()});
 
  const d=ctx.saved;
  if(d?.v===1&&d.sc?.length===N){S=Object.assign(S,d);
   if(S.ph==='hunt'){S.ph='pass';if(S.camAt){S.start+=Date.now()-S.camAt;S.camAt=0}}
-  if(['pass','all','vote'].includes(S.ph)&&lost()){// angefangene Abstimmung zurücknehmen
+  if(['pass','all','vote','zwei'].includes(S.ph)&&lost()){// angefangene Abstimmung zurücknehmen
    S.res.forEach(r=>{S.sc[r.p]-=r.pts+r.bo});S.hist=S.hist.filter(h=>!h.key.startsWith(S.r+'-'));S.res=[];S.ph='lost'}}
  render()}
 
-Rabatz.register({id:'fotojagd',title:'Fotojagd',tag:'Auftrag lesen, losrennen, knipsen, Punkte kassieren.',min:2,max:8,color:'#00c2d1',ink:'#04262a',accent:'#e0104a',on:'#ffffff',words:'kamera foto suchen ki',art,
- rules:['Reihum bekommt ihr alle denselben Suchauftrag. Nichts verraten!','Lauf los und fotografier das beste Ding dafür. Bitte keine Leute.','Wer schnell knipst, bekommt bis zu 3 Punkte extra.','Claude oder die Runde vergibt 0 bis 10 Punkte pro Foto.','Bei Claude gehen die Fotos zur Bewertung an Claude.'],start});
+Rabatz.register({id:'fotojagd',daten:()=>[['Suchaufträge',[['fotojagd',JOBS]]]],title:'Fotojagd',tag:'Auftrag lesen, losrennen, knipsen, Punkte kassieren.',min:2,max:8,color:'#00c2d1',ink:'#04262a',accent:'#e0104a',on:'#ffffff',words:'kamera foto suchen ki',art,
+ rules:['Reihum bekommt ihr alle denselben Suchauftrag. Nichts verraten!','Lauf los und fotografier das beste Ding dafür, bevor die Zeit um ist. Bitte keine Leute.','Wer schnell knipst, bekommt bis zu 3 Punkte extra.','Die anderen vergeben 0 bis 10 Punkte pro Foto. Zu zweit wählt ihr zusammen das bessere.'],
+ rulesKi:['Reihum bekommt ihr alle denselben Suchauftrag. Nichts verraten!','Lauf los und fotografier das beste Ding dafür, bevor die Zeit um ist. Bitte keine Leute.','Wer schnell knipst, bekommt bis zu 3 Punkte extra.','Claude oder ihr selbst vergebt 0 bis 10 Punkte pro Foto. Zu zweit wählt ihr ohne Claude zusammen das bessere.','Bei Claude gehen die Fotos zur Bewertung an Claude.'],start});
 })();

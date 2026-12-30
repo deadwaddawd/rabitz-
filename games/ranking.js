@@ -70,7 +70,7 @@ Jahreszeiten-Momente#das schönste Gefühl#Erster Schnee|Freibad im Juli|Laubhau
 Ausreden, warum etwas kaputt ist#die Beste zum Durchkommen#Das war schon so|Die Katze war es|Es ist von allein gefallen|Billig verarbeitet|Ich habe es nur angeguckt|Das ist jetzt Kunst|Der Wind|Es war sein Schicksal|Das gehört so|War sowieso hässlich|Ein Geist|Materialfehler|Ich wollte es reparieren|Welches Ding denn?|Scherben bringen Glück|Jemand Unsichtbares hat geschubst`.split('\n').map(l=>{const[t,b,i]=l.split('#');return{t,b,i:i.split('|')}});
 const {esc,sound,beep,buzz,store,shuffle,draw,fx}=Rabatz;
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const MODES={a:['Duell','Alle ranken heimlich dasselbe. Dann wird verglichen.'],b:['Rate mein Ranking','Eine Person rankt, die anderen sagen es voraus.'],c:['Zusammen','Ein Ranking für alle. Diskutieren erlaubt.']};
+const MODES={a:['Vergleichen','Alle ranken heimlich dasselbe. Dann wird verglichen.'],b:['Rate mein Ranking','Eine Person rankt, die anderen sagen es voraus.'],c:['Zusammen','Ein Ranking für alle. Diskutieren erlaubt.']};
 if(!document.getElementById('g-ranking-css')){const s=document.createElement('style');s.id='g-ranking-css';s.textContent=`
 .g-ranking{gap:12px!important;padding-bottom:20px!important}
 .g-ranking .rk-theme{background:#ffe14d;border:3px solid #3a0616;border-radius:18px;padding:14px 16px;text-align:center}
@@ -146,9 +146,9 @@ const react=(k,p,n)=>{const end=n-1;
 const match=(a,b)=>{const n=a.length,d=a.reduce((s,x,i)=>s+Math.abs(x-b[i]),0);return Math.round(100*(1-d/Math.floor(n*n/2)))};
 const verdict=p=>p===100?'Ein Gehirn, zwei Körper.':p>=80?'Fast schon unheimlich.':p>=60?'Ihr versteht euch.':p>=40?'Da gibt es Redebedarf.':p>=20?'Zwei verschiedene Planeten.':'Totaler Gegensatz.';
 
-Rabatz.register({id:'ranking',title:'Blind-Ranking',tag:'Sofort einsortieren, ohne zu wissen, was noch kommt.',words:'tiktok rangliste sortieren top',min:2,max:8,color:'#ff8fab',ink:'#3a0616',accent:'#3a0616',on:'#ffffff',
+Rabatz.register({id:'ranking',daten:()=>[['Themen',[['ranking',T]]]],title:'Blind-Ranking',tag:'Sofort einsortieren, ohne zu wissen, was noch kommt.',words:'tiktok rangliste sortieren top',min:2,max:8,color:'#ff8fab',ink:'#3a0616',accent:'#3a0616',on:'#ffffff',
 art:`<svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="#3a0616" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 194v-34h58v34z" fill="#fff"/><path d="M130 194v-24h58v24z" fill="#fff"/><path d="M70 194v-56h60v56z" fill="#ffe14d"/><path d="M82 138v-30q0-14 18-14t18 14v30z" fill="#1440b8"/><path d="M84 110Q52 112 40 84M116 110q26 0 32-26" fill="none" stroke-width="12"/><circle cx="100" cy="66" r="34" fill="#ffd0a8"/><path d="M66 55q34-9 68 0v18q-34-9-68 0z" fill="#d3142e"/><path d="M133 57l22-10-5 14 9 9-26 2z" fill="#d3142e"/><path d="M68 48q4-24 32-24t32 24q-14-10-24-8-20-2-40 8z" fill="#3a0616"/><ellipse cx="100" cy="86" rx="7" ry="6" fill="#3a0616"/><rect x="8" y="24" width="48" height="60" rx="8" fill="#fff" transform="rotate(-12 32 54)"/></g><g font-family="Anton,Impact,sans-serif" fill="#3a0616" text-anchor="middle"><text x="33" y="70" font-size="42" transform="rotate(-12 32 54)">?</text><text x="100" y="182" font-size="38">1</text><text x="41" y="188" font-size="24">2</text><text x="159" y="191" font-size="19">3</text></g><g fill="#fff"><circle cx="172" cy="30" r="6"/><circle cx="182" cy="98" r="5"/><circle cx="76" cy="14" r="5"/></g></svg>`,
-rules:['Zu einem Thema kommen Dinge einzeln auf den Tisch.','Tippt sofort auf einen Platz. Was liegt, bleibt liegen.','Keiner weiß, was noch kommt. Also gut pokern.','Duell: vergleichen. Rate mein Ranking: vorhersagen. Zusammen: diskutieren.'],
+rules:['Zu einem Thema kommen Dinge einzeln auf den Tisch.','Tippt sofort auf einen Platz. Was liegt, bleibt liegen.','Keiner weiß, was noch kommt. Also gut pokern.','Vergleichen: Wer denkt wie du? Rate mein Ranking: vorhersagen. Zusammen: diskutieren.'],
 start(ctx){
  const root=ctx.root,P=ctx.players,N=P.length;
  const cfg=store.get('ranking.cfg',{});
@@ -228,7 +228,7 @@ start(ctx){
   paint(`${N>2?`<p class="hint center">Tippt zwei Namen an und vergleicht sie.</p><div class="chips" style="justify-content:center">${P.map(p=>`<button class="chip" data-a="sel" data-v="${p.i}" style="--c:${p.color}" aria-pressed="${S.sel.includes(p.i)}">${esc(p.name)}</button>`).join('')}</div>`:''}
 <div class="rk-shot"><header><div class="big">${esc(th().t)}</div><p>Platz 1: ${esc(th().b)}</p></header>
 <div class="rk-vs"><b style="--c:${P[a].color}">${esc(P[a].name)}</b><span class="rk-pct">${pc} %</span><b style="--c:${P[b].color}">${esc(P[b].name)}</b></div>
-<ol class="rk-tab">${S.items.map((_,p)=>{const x=at(a,p),y=at(b,p);return`<li class="${x===y?'rk-same':''}"><span>${esc(x)}</span><i>${p+1}</i><span>${esc(y)}</span></li>`}).join('')}</ol>
+<ol class="rk-tab" ${pc<40?'data-still':''}>${S.items.map((_,p)=>{const x=at(a,p),y=at(b,p);return`<li class="${x===y?'rk-same':''}"><span>${esc(x)}</span><i>${p+1}</i><span>${esc(y)}</span></li>`}).join('')}</ol>
 <div class="rk-note"><span class="big">${verdict(pc)}</span>${m?`Größter Streitpunkt: <b>${esc(item(wk))}</b><br>${esc(P[a].name)} sagt Platz ${R[a][wk]+1}, ${esc(P[b].name)} Platz ${R[b][wk]+1}.`:'Kein einziger Streitpunkt. Habt ihr geschummelt?'}</div></div>${extra}${END}`);
   if(first){const e=root.querySelector('.rk-pct');fx.count(e,pc,x=>Math.round(x)+' %',900);fx.stamp(root.querySelector('.rk-shot'))}}
  const END=`<button class="btn" data-a="again">Nochmal</button><div class="row"><button class="btn2" data-a="set">Modus ändern</button><button class="btn2" data-a="exit">Anderes Spiel</button></div>`;

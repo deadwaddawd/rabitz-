@@ -535,7 +535,7 @@ function start(ctx){
  const ZERO={used:false,last:'',turn:0,n:0,q:null,ballots:[],tally:{},line:'',awards:null,tie:null,crown:null,crowns:Array(N).fill(0),hits:0,streak:0,best:0,lost:0,votes:null};
  const fresh=()=>JSON.parse(JSON.stringify(ZERO));
  const S=ctx.saved?{...fresh(),...ctx.saved}:{ph:'setup',mode:o.mode==='geheim'?'geheim':'offen',packs:(o.packs||(duo?['typisch','harmlos','peinlich']:['typisch','peinlich','chaos'])).filter(p=>PACKS[p]),rounds:[10,20,0].includes(o.rounds)?o.rounds:10,self:!!o.self,own:[],...fresh()};
- const DECK=duo?'wer-eher.2.':'wer-eher.',list=p=>duo?PACKS[p][1].filter(t=>!GRUPPE.test(t)):PACKS[p][1];
+ const DECK='wer-eher.',list=p=>duo?PACKS[p][1].filter(t=>!GRUPPE.test(t)):PACKS[p][1];
  let more=false,multi=false,dv=[null,null],busy=false;
  let sel=[],shown=0;
  const save=()=>ctx.save(S);
@@ -548,7 +548,7 @@ function start(ctx){
   const left=S.rounds?S.rounds-S.n:99;let k=S.own.findIndex(x=>x.now);
   if(k<0&&S.own.length&&(S.own.length>=left||Math.random()<.35))k=0;
   if(k>=0)S.q={p:'eigene',t:S.own.splice(k,1)[0].t};
-  else{let l=S.packs.filter(p=>p!==S.last);if(!l.length)l=S.packs;const p=S.last=pick(l);S.q={p,t:R.draw(DECK+p,list(p))}}
+  else{let l=S.packs.filter(p=>p!==S.last);if(!l.length)l=S.packs;const p=S.last=l[R.topf(l.map(x=>[DECK+x,list(x)]))];S.q={p,t:R.draw(DECK+p,list(p))}}
   S.used=false;S.ballots=[];S.turn=0;S.tie=S.crown=S.votes=null;S.ph=duo?'duo':'q';render()}
  const add=(i,v)=>{const t=S.tally[S.q.p]??=Array(N).fill(0);t[i]+=v};
  const count=()=>{const c=Array(N).fill(0);S.ballots.forEach(b=>c[b]++);return c};
@@ -671,7 +671,7 @@ ${t.map(a=>`<div class="panel award" style="--c:${P[a.i].color}">${face(P[a.i].c
   reveal(){const c=count(),m=Math.max(...c),w=P.filter(p=>c[p.i]===m).map(p=>p.i);c.forEach((v,i)=>v&&add(i,v));counted();S.line=verdict(c);
    if(w.length>1)S.tie=w;else crown(w);S.ph='rev';render();R.sound.drum(1700);setTimeout(()=>{if(!ctx.dead&&S.ph==='rev'){R.sound.good();R.buzz(60)}},1850)},
   next:goOn,end:finish,resume(){S.used?next():(S.ph=duo?'duo':'q',render())},replay(){Object.assign(S,fresh());next()},setup(){Object.assign(S,fresh(),{ph:'setup'});render()},exit(){ctx.exit()}};
- el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;const d=b.dataset;
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;const d=b.dataset;if((d.a==='end'||d.a==='schluss'&&S.n)&&!R.sure(b))return;
   if(b.closest('.half')){if(!e.detail)tipp(b);return}
   if(d.re)return reagiere(d.re);
   if(d.a){if(b.type==='submit'&&b.form)e.preventDefault();if(performance.now()-shown<300)return;return A[d.a]?.(b)}
@@ -687,6 +687,6 @@ ${t.map(a=>`<div class="panel award" style="--c:${P[a.i].color}">${face(P[a.i].c
  if(S.ph==='end'&&!S.awards)awards();
  render()}
 
-R.register({id:'wer-eher',title:'Wer würde eher',tag:'Eine Frage, viele Finger. Und alle zeigen auf dich.',min:2,max:16,words:'zweit duo paar einig finger zeigen',color:'#2f6bff',ink:'#ffffff',accent:'#ffe14d',on:'#1c0a12',art,
+R.register({id:'wer-eher',daten:()=>[['Fragen',Object.keys(PACKS).map(k=>['wer-eher.'+k,PACKS[k][1]])]],title:'Wer würde eher',tag:'Eine Frage, viele Finger. Und alle zeigen auf dich.',min:2,max:16,words:'zweit duo paar einig finger zeigen',color:'#2f6bff',ink:'#ffffff',accent:'#ffe14d',on:'#1c0a12',art,
 rules:['Lest die Frage laut vor: Wer würde eher?','Zu zweit: Handy flach zwischen euch. Jeder tippt auf seiner Hälfte „Ich“ oder „Du“. Seid ihr euch einig, wächst eure Serie.','Ab drei: Auf drei zeigen alle auf eine Person. Wer die meisten Finger hat, bekommt die Krone.','Lieber geheim? Dann geht das Handy zum Abstimmen rum.','Gleichstand? Dann wird gestochen.'],start});
 })();

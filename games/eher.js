@@ -462,7 +462,7 @@ const html=h=>{tk++;lock=false;dy=null;root.innerHTML=h;scrollTo(0,0)};
 const $=s=>root.querySelector(s);
 const duo=()=>S.mode==='rat';
 const chooser=()=>(S.r+S.off)%N,guesser=()=>(chooser()+1)%N;
-const newQ=()=>{let p=S.pack;if(p===MIX){do p=any(KEYS);while(p===S.lp)}S.lp=p;const q=draw('eher.'+p,PACKS[p][1]).split('|');S.q=Math.random()<.5?q:[q[1],q[0]];S.side=S.guess=S.up=null;S.sel=[];S.ab=[];S.abr=null;S.task=null};
+const newQ=()=>{let p=S.pack;if(p===MIX){const k=KEYS.filter(x=>x!==S.lp);p=k[Rabatz.topf(k.map(x=>['eher.'+x,PACKS[x][1]]))]}S.lp=p;const q=draw('eher.'+p,PACKS[p][1]).split('|');S.q=Math.random()<.5?q:[q[1],q[0]];S.side=S.guess=S.up=null;S.sel=[];S.ab=[];S.abr=null;S.task=null};
 
 function menu(){
  const g=(l,k,o)=>`<div class="seg" role="group" aria-label="${l}"><span>${l}</span>${o.map(([v,t])=>`<button data-set="${k}" data-v="${v}" aria-pressed="${String(cfg[k])===String(v)}">${t}</button>`).join('')}</div>`;
@@ -607,6 +607,6 @@ const up=e=>{if(dy===null)return;const d=e.clientY-dy;dy=null;if(!moved||lock)re
 root.addEventListener('pointerup',up);root.addEventListener('pointercancel',up);
 if(S&&S.q)show();else menu()}
 
-Rabatz.register({id:'eher',title:'Was wär dir lieber?',tag:'Zwei Übel, eine Wahl. Und dann kommt das Aber.',min:2,max:16,color:'#d42a3a',ink:'#ffffff',accent:'#1d3557',on:'#ffffff',words:'würdest du eher entweder oder',art:ART,
+Rabatz.register({id:'eher',daten:()=>[['Fragen',KEYS.map(k=>['eher.'+k,PACKS[k][1]])],['Wendungen mit Aber',[['eher.aber',ABER]]],['Aufgaben',[['eher.task',TASKS]]]],title:'Was wär dir lieber?',tag:'Zwei Übel, eine Wahl. Und dann kommt das Aber.',min:2,max:16,color:'#d42a3a',ink:'#ffffff',accent:'#1d3557',on:'#ffffff',words:'würdest du eher entweder oder',art:ART,
 rules:['Oben oder unten? Beides ist blöd oder beides ist toll, aber ihr müsst euch entscheiden.','Zu zweit wählt einer heimlich, der andere sagt es voraus. Jeder Treffer ist ein Punkt.','In der Gruppe zeigen alle auf drei nach oben oder unten. Die Minderheit kriegt Punkte oder eine Aufgabe.','Manchmal kommt ein Aber dazu. Bleibst du dann noch dabei?'],start});
 })();

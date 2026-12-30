@@ -577,7 +577,7 @@ function tapDoor(i){if(busy)return;const me=S.cur,c=S.c[me],x=c[i],d=root.queryS
    later(seq.length*170+150,()=>{busy=false;bingo(true)})})}}
 function overlay(cls,html){root.querySelectorAll('.ov').forEach(o=>o.remove());const o=document.createElement('div');o.className='ov '+cls;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.innerHTML=html;root.append(o);return o}
 function closeOv(){root.querySelectorAll('.ov').forEach(o=>o.remove());cd=null;try{lock?.release()?.catch?.(()=>{})}catch{}lock=null;if(S?.b)bingo()}
-function bingo(fresh){if(root.querySelector('.fw'))return;const b=S.b,n=S.p[b.p]?.name;if(!n){S.b=null;return}
+function bingo(fresh){if(root.querySelector('.fw'))return;if(!S.b)return;const b=S.b,n=S.p[b.p]?.name;if(!n){S.b=null;return}
  const o=overlay('b',`<div class="fill center">${face('star')}<h1>${b.full?'Haus voll!':b.n>1?'Doppelt!':'Bingo!'}</h1><p class="big" style="font-size:28px">${esc(n)} ${b.full?'hat alle neun Türchen offen':b.n>1?`holt ${b.n} Reihen auf einmal`:'hat drei in einer Reihe'}</p><div class="panel"><b>Für alle anderen:</b><p style="font-size:21px;line-height:1.3;margin-top:6px">${hy(b.t)}</p></div></div><button class="btn" data-a="bok" style="margin-top:16px">Erledigt, weiter feiern</button>`);
  if(fresh){fx.stamp(o.querySelector('h1'));fx.confetti(b.full?160:100);sound.win();buzz([80,60,80,60,200])}}
 function sheet(i){const x=S.c[S.cur][i];overlay('sheet',`<div class="panel">${ICONS[x.i]}<p style="font-size:21px;font-weight:700;line-height:1.25">${hy(text(x))}</p><button class="btn" data-a="x">Bleibt offen</button><button class="btn2" data-close="${i}">Türchen wieder schließen</button></div>`)}
@@ -633,7 +633,7 @@ const iv=setInterval(tick,200);ctx.onEnd(()=>{clearInterval(iv);cd=null;try{lock
 if(valid(ctx.saved)){S=ctx.saved;return show()}
 const old=store.get(KEY,null);if(valid(old)&&old.scr!=='end'&&Date.now()-old.t<KEEP)resume(old);else setup()}
 
-Rabatz.register({id:'bingo',title:'Party-Bingo',tag:'Läuft nebenbei: Was passiert heute noch alles?',min:2,max:16,words:'silvester abend nebenbei türchen',
+Rabatz.register({id:'bingo',daten:()=>[['Ereignisse',PK.map(k=>[null,PACKS[k].l])],['Belohnungen',[['bingo.voll',FULL],['bingo.auf',TASKS]]]],title:'Party-Bingo',tag:'Läuft nebenbei: Was passiert heute noch alles?',min:2,max:16,words:'silvester abend nebenbei türchen',
 color:'#111d4a',ink:'#ffffff',accent:'#ffd60a',on:'#1c0a12',
 rules:['Jede Person hat ein Haus mit neun Türchen. Darauf steht, was heute passieren könnte.','Passiert es wirklich, tippst du dein Türchen auf. Steht es in „Anführungszeichen“, muss es jemand sagen. Absichtlich nachhelfen gilt nicht.','Jedes Türchen bringt 1 Punkt. Drei in einer Reihe sind Bingo: 5 Punkte extra und eine Aufgabe für die anderen.','Alle neun offen heißt Haus voll: 10 Punkte extra.','Spielt zwischendurch ruhig etwas anderes. Euer Bingo wartet auf euch.'],
 art:`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M140 22h22v44h-22z" fill="#fff"/><path d="M16 78L62 26h76l46 52z" fill="#d3142e" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M56 32q4-12 16-10h56q12-2 16 10-8 8-18 1-10 9-20 0-10 8-20 0-12 8-30-1z" fill="#fff"/><path d="M26 78h148v112H26z" fill="#d3142e" stroke="#fff" stroke-width="5"/>

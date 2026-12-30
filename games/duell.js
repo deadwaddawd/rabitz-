@@ -219,7 +219,7 @@ function start(ctx){
 
  if(S.ph==='play'&&S.g){board();ansage()}else if(S.ph==='end')ende();else setup()}
 
-Rabatz.register({id:'duell',title:'Duell',tag:'Zwei Leute, ein Handy, kein Erbarmen.',min:2,max:2,color:'#ff5a1f',ink:'#1f0a00',accent:'#1f0a00',on:'#ffffff',
+Rabatz.register({id:'duell',daten:()=>[['Minispiele',[['duell.spiele',IDS]]]],title:'Duell',tag:'Zwei Leute, ein Handy, kein Erbarmen.',min:2,max:2,color:'#ff5a1f',ink:'#1f0a00',accent:'#1f0a00',on:'#ffffff',
 rules:['Legt das Handy flach zwischen euch. Jeder spielt auf seiner Hälfte.','Es kommen kurze Minispiele: schnell sein, genau hinschauen, nicht reinfallen.','Tippt beide auf „Bereit“, dann geht es gleichzeitig los.','Wer zu früh oder falsch tippt, verschenkt oft den Punkt.','Wer zuerst genug Punkte hat, gewinnt. Revanche geht sofort.'],
 art:`<svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(-12 100 100)"><rect x="56" y="22" width="88" height="156" rx="15" fill="#1f0a00"/><path d="M63 98V37q0-8 8-8h58q8 0 8 8v45z" fill="#1440b8"/><path d="M63 104v59q0 8 8 8h58q8 0 8-8V88z" fill="#ffe14d"/></g>
 <path d="M112 52L72 108h24l-10 42 46-60h-26z" fill="#fff" stroke="#1f0a00" stroke-width="5" stroke-linejoin="round"/>
