@@ -38,11 +38,11 @@ const hideMics=()=>document.documentElement.classList.add('nomic');if(noMic)hide
 (async()=>{try{const p=await window.claude?.use?.('permissions');if(await p?.state?.('speech')==='unavailable'){noMic=true;hideMics()}}catch{}})();
 const mic=(btn,input,hint)=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  const fall=()=>{noMic=true;hideMics();if(hint.isConnected){hint.textContent='Tippe auf das kleine Mikrofon unten auf deiner Handy-Tastatur und sprich.';input.focus()}};
- if(rec){rec.stop();return}if(noMic||!SR)return fall();
+ if(rec){rec.stop();return}if(noMic||!SR)return fall();document.activeElement?.blur?.();
  const q=rec=new SR();q.lang='de-DE';q.interimResults=true;btn.classList.add('rec');hint.textContent='Sprich jetzt …';
- q.onresult=e=>{if(!input.isConnected)return;input.value=[...e.results].map(x=>x[0].transcript).join('').replace(/[.\s]+$/,'').slice(0,input.maxLength>0?input.maxLength:80);input.dispatchEvent(new Event('input',{bubbles:true}))};
- q.onerror=e=>{q.bad=1;if(!input.isConnected)return;if(/not-allowed|service|audio-capture|language/.test(e.error))fall();else if(e.error!=='aborted')hint.textContent='Nichts verstanden. Tippe nochmal auf das Mikrofon.'};
- q.onend=()=>{if(rec===q)rec=null;btn.classList.remove('rec');if(!q.bad&&hint.isConnected)hint.textContent=''};
+ q.onresult=e=>{if(!input.isConnected)return;q.ok=1;input.value=[...e.results].map(x=>x[0].transcript).join('').replace(/[.\s]+$/,'').slice(0,input.maxLength>0?input.maxLength:80);input.dispatchEvent(new Event('input',{bubbles:true}))};
+ q.onerror=e=>{if(q.ok)return;q.bad=1;if(!input.isConnected)return;if(/not-allowed|service|audio-capture|language/.test(e.error))fall();else if(e.error!=='aborted')hint.textContent='Nichts verstanden. Tippe nochmal auf das Mikrofon.'};
+ q.onend=()=>{if(rec===q)rec=null;btn.classList.remove('rec');if(!q.bad&&hint.isConnected)hint.textContent='';if(q.ok&&input.isConnected){input.blur();const f=input.closest('.add');if(f&&input.value.trim()){f.dataset.voice=1;f.requestSubmit();delete f.dataset.voice}}};
  try{q.start()}catch{rec=null;btn.classList.remove('rec');fall()}};
 const micStop=()=>{rec?.abort();rec=null};
 const MIC='<svg class="mic" viewBox="0 0 24 24" width="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.500v3"/></svg>';
@@ -61,7 +61,7 @@ function wirePlayers(root,redraw){
   const m=e.target.closest('.add [data-mic]');if(m)mic(m,$('#newpl'),$('#plh'))});
  root.addEventListener('submit',e=>{if(!e.target.matches('.add'))return;e.preventDefault();const v=$('#newpl').value.trim(),h=$('#plh');if(!v)return;
   if(players.length>=16)return h.textContent='Mehr als 16 passen nicht rein.';if(players.some(p=>p.toLowerCase()===v.toLowerCase()))return h.textContent='Diesen Namen gibt es schon.';
-  micStop();players.push(v);store.set('players',players);redraw();$('#newpl').focus()})}
+  micStop();players.push(v);store.set('players',players);const voice=e.target.dataset.voice;redraw();if(!voice)$('#newpl').focus()})}
 const range=g=>g.min===g.max?`Genau ${g.min} Spieler`:g.max>=16?(g.min>1?`Ab ${g.min} Spielern`:'Beliebig viele'):`${g.min} bis ${g.max} Spieler`;
 function home(){cur=null;theme();store.del('session');if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}top().innerHTML='';
  const el=clear();el.className='home';let q='',cat='',all=false;

@@ -68,7 +68,14 @@ const art=`<svg viewBox="0 0 200 200" aria-hidden="true" stroke="#071c1d" stroke
 <path d="M84 130q16-10 30 0" fill="none"/>
 <path d="M14 44L4 36M12 66H1M186 44l10-8M188 66h11" fill="none" stroke="#fff"/></svg>`;
 
-// Neigen: Richtung der Bildschirmfläche aus deviceorientation. 1 = zeigt zur Decke, -1 = zeigt zum Boden
+// Neigen: Winkel der Bildschirmfläche in Grad. +90 = zeigt zur Decke, 0 = senkrecht, -90 = zeigt zum Boden.
+// Quelle ist die Schwerkraft aus devicemotion, ersatzweise deviceorientation. Das Vorzeichen der Schwerkraft ist je nach
+// Gerät verschieden, deshalb wird es beim Tippen auf Start gelernt: Da schaut jemand auf den Bildschirm, er zeigt also nach oben.
+let roh=null,sign=/iPhone|iPad|Mac/.test(navigator.userAgent)?-1:1,mTime=-1e9;
+const grad=z=>Math.asin(Math.max(-1,Math.min(1,z)))*180/Math.PI;
+const onMotion=ev=>{const g=ev.accelerationIncludingGravity,a=ev.acceleration;if(g?.z==null)return null;const f=a?.z!=null,x=g.x-(f?a.x:0),y=g.y-(f?a.y:0),z=g.z-(f?a.z:0),l=Math.hypot(x,y,z);if(l<4)return null;mTime=performance.now();return roh=z/l};
+const lernen=()=>{if(roh!==null&&performance.now()-mTime<1000&&Math.abs(roh)>.35)sign=Math.sign(roh)};
+addEventListener('devicemotion',onMotion);
 let tilt=null,perms=null;const COL=['#ffe14d','#ff9ec4','#9be7ff','#c6f135','#ffb366'];
 const permsReady=(async()=>{try{perms=await window.claude?.use?.('permissions')??null;if(await perms?.state?.('motion')==='unavailable')tilt=false}catch{}})();
 const probe=()=>new Promise(res=>{let t;const f=e=>{if(e.beta==null)return;done(true)},done=v=>{clearTimeout(t);removeEventListener('deviceorientation',f);res(v)};addEventListener('deviceorientation',f);t=setTimeout(()=>done(false),1200)});
@@ -112,10 +119,10 @@ function start(ctx){
 
  function ready(){const p=who(),mid=S.left!=null,r=Math.floor(S.turn/N)+1;
   show(`<div class="center"><p class="big" style="font-size:24px">${mid?'Weiter geht’s, es rät':S.turn?'Als Nächstes rät':'Den Anfang macht'}</p><h1>${esc(p.name)}</h1>${S.rounds>1?`<p class="hint">Runde ${r} von ${S.rounds}</p>`:''}</div>
-<div class="panel">${mid?`Noch ${S.left} Sekunden, bisher ${pts(hits())}. `:''}Nimm das Handy quer und halte es dir mit dem Bildschirm nach außen an die Stirn. ${tilt===false?'<br><b>Geschafft:</b> irgendwo auf den Bildschirm tippen.<br><b>Weiter:</b> über den Bildschirm wischen.':'<br><b>Geschafft:</b> nach unten nicken, bis das Handy zum Boden zeigt.<br><b>Weiter:</b> nach oben kippen, bis es zur Decke zeigt.'}<br>Drei Treffer in Folge bringen 5 Extra-Sekunden.</div>${S.note?'<p class="hint">Neigen ist hier gesperrt, zum Beispiel in der Claude-App. In Safari klappt es, wenn du den Zugriff auf Bewegung erlaubst.</p>':''}
+<div class="panel">${mid?`Noch ${S.left} Sekunden, bisher ${pts(hits())}. `:''}Nimm das Handy quer und halte es dir mit dem Bildschirm nach außen an die Stirn. ${tilt===false?'<br><b>Geschafft:</b> irgendwo auf den Bildschirm tippen.<br><b>Weiter:</b> über den Bildschirm wischen.':'<br><b>Geschafft:</b> deutlich nach unten nicken, dann wieder geradeaus.<br><b>Weiter:</b> deutlich nach oben schauen, dann wieder geradeaus.'}<br>Drei Treffer in Folge bringen 5 Extra-Sekunden.</div>${S.note?'<p class="hint">Neigen ist hier gesperrt, zum Beispiel in der Claude-App. In Safari klappt es, wenn du den Zugriff auf Bewegung erlaubst.</p>':''}
 <button class="btn" data-go>Start, ab an die Stirn</button>${S.turn?`<div class="panel"><h3 style="margin-bottom:8px">Zwischenstand</h3>${rank()}</div>`:''}`,
-  async b=>{if(!('go'in b.dataset))return;if(tilt!==null)return round();b.disabled=true;b.textContent='Prüfe das Neigen …';
-   const ok=await askTilt();if(ctx.dead)return;if(ok)round();else{S.note=true;save();ready()}});
+  async b=>{if(!('go'in b.dataset))return;if(tilt!==null){lernen();return round()}b.disabled=true;b.textContent='Prüfe das Neigen …';
+   const ok=await askTilt();if(ctx.dead)return;if(ok){lernen();round()}else{S.note=true;save();ready()}});
   if(tilt===null)permsReady.then(()=>{if(tilt===false&&!ctx.dead&&S.phase==='ready'&&!play){S.note=true;ready()}})}
 
  function nextWord(){let w,p;for(let i=0;i<60;i++){p=byId[S.packs[Math.floor(Math.random()*S.packs.length)]];w=draw('stirnraten.'+p.id,p.words);if(!S.used.includes(w))break}
@@ -148,15 +155,25 @@ function start(ctx){
    save();st='flash';turn.classList.add(ok?'ok':'no');pb.style.visibility='hidden';info.textContent=pts(hits());put(bonus?'+5 Sekunden!':ok?'Geschafft!':'Weiter!');
    if(ok){sound.good();if(bonus)setTimeout(()=>beep(1320,220),240);buzz(60)}else{sound.bad();buzz([40,40,40])}
    setTimeout(()=>{if(!ctx.dead&&st==='flash')face()},bonus?650:420)}
-  // Neigen: erst wieder scharf, wenn das Handy zurück an der Stirn ist
-  const lean=e=>{if(e.beta==null)return;const z=Math.cos(e.beta*Math.PI/180)*Math.cos(e.gamma*Math.PI/180);
-   if(Math.abs(z)<.4){if(st!=='count')armed=true}else if(armed&&st==='run'&&Math.abs(z)>.68){armed=false;answer(z<0)}};
-  if(tilt)addEventListener('deviceorientation',lean);
+  // Neigen zählt relativ zur Ruhelage an der Stirn, denn die ist selten genau senkrecht.
+  // Auslösen ab 28 Grad Unterschied, wieder scharf erst nach kurzer Ruhe nahe der Mitte.
+  let mitte=null,ruhe=0,weg=0,seite=0;const probe0=[];
+  const winkel=w=>{const t=performance.now();
+   if(st==='count'){probe0.push([t,w]);while(probe0.length&&t-probe0[0][0]>700)probe0.shift();return}
+   if(mitte===null){const l=probe0.map(x=>x[1]).sort((a,b)=>a-b),m=l.length?l[l.length>>1]:0;mitte=Math.abs(m)<=35?m:0}
+   const d=w-mitte;
+   if(Math.abs(d)<15){weg=0;ruhe||=t;if(t-ruhe>150)armed=true;if(armed)mitte=Math.max(-35,Math.min(35,mitte+d*.02));return}
+   ruhe=0;if(!armed||st!=='run'||Math.abs(d)<28){weg=0;return}
+   const r=Math.sign(d);if(r!==seite||!weg){seite=r;weg=t;return}
+   if(t-weg>=60){armed=false;weg=0;answer(d<0)}};
+  const lean=ev=>{if(ev.type==='devicemotion'){if(performance.now()-mTime<300&&roh!==null)winkel(grad(roh*sign))}
+   else if(ev.beta!=null&&performance.now()-mTime>500)winkel(grad(Math.cos(ev.beta*Math.PI/180)*Math.cos(ev.gamma*Math.PI/180)))};
+  if(tilt){addEventListener('devicemotion',lean);addEventListener('deviceorientation',lean)}
   else{stage.addEventListener('pointerdown',e=>{down=st==='run'&&e.isPrimary&&!e.target.closest('button')?{x:e.clientX,y:e.clientY,t:e.timeStamp}:null});
    stage.addEventListener('pointerup',e=>{if(!down||!e.isPrimary)return;const d=Math.hypot(e.clientX-down.x,e.clientY-down.y),ms=e.timeStamp-down.t;down=null;if(d>45)answer(false);else if(ms<700)answer(true)});
    stage.addEventListener('pointercancel',()=>{down=null})}
   const run=sec=>ctx.timer(sec,s=>{if(st==='over')return;S.left=s;clock.textContent=s;save();turn.classList.toggle('hot',s<=5);if(s<=5&&s>0){sound.tick();buzz(30)}},finish);
-  play={layout,pause,off:()=>removeEventListener('deviceorientation',lean)};layout();document.fonts?.ready.then(()=>{if(!ctx.dead&&play)layout()});
+  play={layout,pause,off:()=>{removeEventListener('devicemotion',lean);removeEventListener('deviceorientation',lean)}};layout();document.fonts?.ready.then(()=>{if(!ctx.dead&&play)layout()});
   info.textContent='Ab an die Stirn';
   ctx.timer(3,s=>{if(s>0){put(String(s));beep(520,140,'square',.12)}},()=>{beep(1040,320,'square',.14);buzz(120);
    T=run(S.left??S.dur);
