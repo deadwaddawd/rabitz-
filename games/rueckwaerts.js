@@ -121,7 +121,7 @@ rules:['Eine Person spricht heimlich einen Satz ein. Alle anderen hören weg.','
 start(ctx){
  const R=ctx.root,P=ctx.players,n=P.length,duo=n===2,turns=duo?4:n,nm=i=>esc(P[i].name),q=s=>R.querySelector(s);
  let S=ctx.saved&&Array.isArray(ctx.saved.pts)?ctx.saved:{t:0,pts:P.map(()=>0)};
- let ac,src,strom,rec,uhr,raf,orig,kopie,satz='',frei=false,halt=false;
+ let ac,src,strom,rec,uhr,raf,orig,kopie,kiste=[],satz='',frei=false,halt=false;
  const A=()=>S.t%n,B=()=>(S.t+1)%n,C=()=>duo?B():(S.t+2)%n;
  const audio=()=>{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume?.().catch(()=>{});return ac};
  const art2=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch{}};
@@ -168,10 +168,11 @@ start(ctx){
  function loesung(){show(`<h2 class="center">Der Satz war</h2><div class="rw-satz"><p class="big">${esc(satz)}</p></div>${band()}<div class="row"><button class="btn btn2" data-o>Original</button><button class="btn btn2" data-k>Nachgemacht</button></div><div style="flex:1"></div><h3 class="center">Hat ${nm(C())} es erraten?</h3><div class="row"><button class="btn" data-j>Ja</button><button class="btn btn2" data-x>Nein</button></div>`);
   fx.stamp(q('.rw-satz'));on('[data-o]',()=>spiel(orig.v));on('[data-k]',()=>spiel(kopie.r));
   (async()=>{const o=orig,k=kopie;await spiel(o.v);if(!ctx.dead&&q('[data-j]')&&kopie===k&&!src)spiel(k.r)})();
-  const w=ja=>{still();if(ja){S.pts[B()]++;if(!duo)S.pts[C()]++;sound.good()}else sound.bad();S.t++;orig=kopie=null;ctx.save(S);S.t>=turns?ende():stand()};on('[data-j]',()=>w(true));on('[data-x]',()=>w(false))}
+  const w=ja=>{still();kiste.push({s:satz,o:orig.v,k:kopie.r,b:B()});if(kiste.length>6)kiste.shift();if(ja){S.pts[B()]++;if(!duo)S.pts[C()]++;sound.good()}else sound.bad();S.t++;orig=kopie=null;ctx.save(S);S.t>=turns?ende():stand()};on('[data-j]',()=>w(true));on('[data-x]',()=>w(false))}
  const liste=()=>`<ul class="rw-pl">${P.map((p,i)=>i).sort((a,b)=>S.pts[b]-S.pts[a]).map(i=>`<li style="--c:${P[i].color}"><span>${nm(i)}</span><span>${S.pts[i]} ${S.pts[i]===1?'Punkt':'Punkte'}</span></li>`).join('')}</ul>`;
  function stand(){show(`<h2 class="center">Zwischenstand</h2>${liste()}<div style="flex:1"></div><button class="btn" data-w>Runde ${S.t+1} von ${turns}</button>`);on('[data-w]',next)}
- function ende(){still();const m=Math.max(...S.pts);ctx.ergebnis(m?[...S.pts]:null);ctx.siegerehrung({werte:S.pts,text:i=>S.pts[i]===1?'1 Punkt':S.pts[i]+' Punkte',titel:m?null:'Niemand hat etwas verstanden',unter:m?'Versteht rückwärts am besten':'Lustig war es trotzdem.'})}
+ function ende(){still();const m=Math.max(...S.pts);ctx.ergebnis(m?[...S.pts]:null);ctx.siegerehrung({werte:S.pts,text:i=>S.pts[i]===1?'1 Punkt':S.pts[i]+' Punkte',titel:m?null:'Niemand hat etwas verstanden',unter:m?'Versteht rückwärts am besten':'Lustig war es trotzdem.',extra:kiste.length?`<button class="btn2" data-best>Alle Versuche nochmal hören</button><p class="rw-st" role="status"></p>`:''});
+  on('[data-best]',async()=>{const st=q('.rw-st'),b=q('[data-best]');b.disabled=true;for(const x of kiste){if(ctx.dead||!st.isConnected)return;st.textContent=`„${x.s}“ von ${P[x.b].name}`;await spiel(x.k);await new Promise(r=>setTimeout(r,450))}if(!st.isConnected)return;st.textContent='';b.disabled=false})}
  next();
 }});
 })();

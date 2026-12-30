@@ -324,8 +324,9 @@ function start(ctx){
   try{const x=await shrink(f).finally(()=>{laden=false});if(!ok())return;shot={...x,t};note='';sound.pop();render(1);fx.stamp($('.pola'))}
   catch{if(!ok())return;if(!shot)note='Das Foto ließ sich nicht öffnen. Knips es nochmal.';S.camAt=0;sp.textContent=old;render()}});
  let lastS=-1,vor='';
+ let steht=0;ctx.beiPause(an=>{if(an)steht=Date.now();else{if(S.ph==='hunt'&&S.start)S.start+=Date.now()-steht;steht=0;save()}});
  // echte Uhr: rechnet immer ab Startzeit, egal ob die Kamera-App davor war
- function tick(){const u=$('.uhr');if(!u)return;const ms=Date.now()-S.start,s=Math.floor(ms/1000),b=bonus(ms),t=rest();
+ function tick(){const u=$('.uhr');if(!u||steht)return;const ms=Date.now()-S.start,s=Math.floor(ms/1000),b=bonus(ms),t=rest();
   // Zeit um. Ist gerade die Kamera offen, gibt es 30 Sekunden Nachschlag
   if(!document.hidden&&!laden&&ms>ZEIT*1000+(S.camAt?30000:0)){S.shots[who()]={none:1};sound.boom();buzz([200,80,200]);return advance('Zeit um, kein Foto. ')}if(u.textContent!==t)u.textContent=t;
   const h=b?`<b>+${b}</b> für Tempo, noch ${[0,90,60,30][b]-s} s`:'Kein Tempobonus mehr, aber Stil zählt';const o=$('#bo');if(o.dataset.h!==h){o.dataset.h=h;o.innerHTML=h}
