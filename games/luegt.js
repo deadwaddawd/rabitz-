@@ -390,7 +390,7 @@ start(ctx){
  const last=()=>total()&&S.r+1>=total();
  const pass=(i,cb,text)=>{ctx.pass(P[i].name,cb,text);const b=R.querySelector('[data-pass]');b.disabled=true;setTimeout(()=>b.disabled=false,450)};// schützt vor Doppeltipp
 
- function begin(){store.set('luegt.opt',{mode:S.mode,rounds:S.rounds,sec:S.sec});S={mode:S.mode,rounds:S.rounds,sec:S.sec,r:-1,pts:P.map(()=>0),off:rnd(N)};next()}
+ function begin(){ctx.neu();store.set('luegt.opt',{mode:S.mode,rounds:S.rounds,sec:S.sec});S={mode:S.mode,rounds:S.rounds,sec:S.sec,r:-1,pts:P.map(()=>0),off:rnd(N)};next()}
  function next(){stop();S.r++;S.gain=null;S.pick=null;S.left=null;
   if(S.mode==='w'){S.i=(S.off+S.r)%N;S.lie=null;S.ideas=ideas();S.right=[];return go('wpick')}
   const ts=Object.keys(DECK).filter(x=>x!==S.q?.t),t=ts[Rabatz.topf(ts.map(x=>['luegt.'+x,DECK[x]]))];
@@ -448,7 +448,7 @@ start(ctx){
   if(ph==='wres'){const show=()=>{set(`<h1 class="center">Nummer ${S.lie}</h1><p class="center">war gelogen. Tippt an, wer richtig lag.</p>${people(S.right,S.i)}<p class="hint center">Richtig: 1 Punkt. ${nm(S.i)} bekommt 1 Punkt für jeden, der reingefallen ist.</p>${btn('wpts','Punkte verteilen')}`);if(anim){fx.stamp(R.querySelector('h1'));sound.good();buzz(200)}};
    if(!anim)return show();set(`<div class="fill center wob">${fig(60)}<h2>Gelogen war …</h2></div>`);const n=R.querySelector('.nose');requestAnimationFrame(()=>n.setAttribute('width',116));sound.drum(1700);return later(1.8,show)}
   if(ph==='wscore')return set(`<h2 class="center">Zwischenstand</h2><p class="center">${S.right.length===0?`${nm(S.i)} hat alle reingelegt!`:S.right.length===N-1?`${nm(S.i)} hat niemanden getäuscht.`:`${N-1-S.right.length} von ${N-1} reingefallen.`}</p>${rank()}${nextBtns()}`);
-  if(ph==='end'){S.gain=null;const mx=Math.max(...S.pts),w=P.filter((_,i)=>S.pts[i]===mx);
+  if(ph==='end'){S.gain=null;ctx.ergebnis([...S.pts]);const mx=Math.max(...S.pts),w=P.filter((_,i)=>S.pts[i]===mx);
    const t=!mx?'Unentschieden!':w.length===1?`${esc(w[0].name)} gewinnt!`:w.length>3?'Gleichstand!':w.map(p=>esc(p.name)).join(' und ')+' gewinnen!';
    return set(`${fig(106)}<h1 class="center" style="font-size:clamp(34px,11vw,54px)">${t}</h1>${rank()}<div class="row sticky">${btn('re','Nochmal','btn')}</div>${btn('exit','Anderes Spiel','btn2')}`)}
  }

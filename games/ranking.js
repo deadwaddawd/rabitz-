@@ -67,7 +67,42 @@ Dinge, die Erwachsene plötzlich mögen#absolut verständlich#Neuer Putzschwamm|
 Dinge, die beim Kochen passieren#der Klassiker#Nudelwasser kocht über|Finger geschnitten|Rauchmelder geht los|Zu viel Reis für zwölf Leute|Zwiebeltränen|Salz statt Zucker|Eierschale im Teig|Pfannkuchen klebt an der Decke|Zutat fehlt mittendrin|Halb roh, halb verkohlt|Alles wegprobiert|Heißes Blech ohne Handschuh|Mixer ohne Deckel|Rezept geht über Nacht|Am Ende doch Lieferdienst|Knoblauch verzehnfacht
 Fast Food#darauf habe ich jetzt Lust#Döner|Burger|Pommes|Currywurst|Falafel|Pizza auf die Hand|Burrito|Hotdog|Chicken Nuggets|Asianudeln aus der Box|Fischbrötchen|Sushi vom Laufband|Quesadilla|Leberkässemmel|Gyros|Crêpe mit Schokolade
 Jahreszeiten-Momente#das schönste Gefühl#Erster Schnee|Freibad im Juli|Laubhaufen|Erstes Eis im Frühling|Grillen im Garten|Kürbissuppe|Tee bei Regen|Kirschblüten|Schlittenfahren|Lange helle Abende|Sommerregen barfuß|Drachen steigen lassen|Silvesterfeuerwerk|Picknick|Kaminfeuer|Letzter Schultag
-Ausreden, warum etwas kaputt ist#die Beste zum Durchkommen#Das war schon so|Die Katze war es|Es ist von allein gefallen|Billig verarbeitet|Ich habe es nur angeguckt|Das ist jetzt Kunst|Der Wind|Es war sein Schicksal|Das gehört so|War sowieso hässlich|Ein Geist|Materialfehler|Ich wollte es reparieren|Welches Ding denn?|Scherben bringen Glück|Jemand Unsichtbares hat geschubst`.split('\n').map(l=>{const[t,b,i]=l.split('#');return{t,b,i:i.split('|')}});
+Ausreden, warum etwas kaputt ist#die Beste zum Durchkommen#Das war schon so|Die Katze war es|Es ist von allein gefallen|Billig verarbeitet|Ich habe es nur angeguckt|Das ist jetzt Kunst|Der Wind|Es war sein Schicksal|Das gehört so|War sowieso hässlich|Ein Geist|Materialfehler|Ich wollte es reparieren|Welches Ding denn?|Scherben bringen Glück|Jemand Unsichtbares hat geschubst
+Käse#der muss aufs Brot#Gouda|Camembert|Mozzarella|Feta|Parmesan|Emmentaler|Blauschimmel|Harzer Roller|Frischkäse|Raclettekäse|Ziegenkäse|Scheiblette|Halloumi|Hüttenkäse
+Suppen#die Kelle gehört mir#Tomatensuppe|Kartoffelsuppe|Hühnersuppe|Linsensuppe|Kürbissuppe|Gulaschsuppe|Zwiebelsuppe|Erbsensuppe|Buchstabensuppe|Käse-Lauch-Suppe|Ramen|Tütensuppe|Kalte Gurkensuppe|Hochzeitssuppe
+Kuchen und Torten#das erste Stück für mich#Käsekuchen|Schwarzwälder Kirsch|Marmorkuchen|Apfelkuchen|Bienenstich|Donauwelle|Karottenkuchen|Zupfkuchen|Erdbeerkuchen|Schokokuchen mit flüssigem Kern|Streuselkuchen|Zitronenkuchen|Baumkuchen|Prinzregententorte
+Kartoffelgerichte#die beste Kartoffel#Pommes|Kartoffelpüree|Bratkartoffeln|Kartoffelpuffer|Kroketten|Ofenkartoffel|Kartoffelsalat|Knödel|Gratin|Rösti|Salzkartoffeln|Wedges|Gnocchi|Kartoffelsuppe
+Grillgut#zuerst auf den Teller#Bratwurst|Nackensteak|Maiskolben|Grillkäse|Gemüsespieß|Garnelen|Hähnchenflügel|Stockbrot|Burger|Gefüllte Champignons|Lachs|Folienkartoffel|Ananas vom Rost|Kräuterbaguette
+Brotbeläge#kommt täglich aufs Brot#Schokocreme|Erdnussbutter|Leberwurst|Käse|Honig|Marmelade|Salami|Hummus|Mettwurst|Avocado|Ei mit Schnittlauch|Butter und Salz|Frischkäse mit Gurke|Schokostreusel
+Gewürze#ohne das kochst du nicht#Salz|Pfeffer|Paprikapulver|Zimt|Knoblauch|Curry|Chili|Oregano|Muskat|Kümmel|Basilikum|Rosmarin|Vanille|Kreuzkümmel
+Schuhe#trage ich am liebsten#Turnschuhe|Gummistiefel|Sandalen|Wanderschuhe|Hausschuhe|Flipflops|Lackschuhe|Barfuß|Winterstiefel|Clogs|Cowboystiefel|Fußballschuhe|Rollschuhe|Socken in Sandalen
+Filmarten#Popcorn steht bereit#Komödie|Horror|Action|Liebesfilm|Zeichentrick|Krimi|Science-Fiction|Doku über Tiere|Western|Musical|Katastrophenfilm|Fantasy|Stummfilm|Weihnachtsfilm
+Bösewichte#mit dem will keiner Streit#Der Zauberer mit Glatze|Die Stiefmutter|Der Pirat ohne Bein|Der verrückte Professor|Die Eiskönigin|Der Clown im Gully|Der Roboter ohne Gefühle|Die Mafiaoma|Der Vampirgraf|Der gierige Bürgermeister|Die sprechende Schlange|Der maskierte Wrestler|Der Hai|Die Lehrerin mit dem Lineal
+Ausreden bei vergessenen Geburtstagen#kommt damit davon#Mein Kalender ist kaputt|Ich wollte der Letzte sein|Das Geschenk ist in der Post|Du siehst doch gar nicht älter aus|Ich feiere lieber halbe Geburtstage|Ich dachte, du magst das nicht|Bei mir ist noch gestern|Die Überraschung kommt erst|Ich lag im Bett|Handy im Klo versenkt|Zählt Schaltjahr?|Ich hab an dich gedacht, nur leise|Der Hund hat die Karte gefressen|Welcher Geburtstag?
+Dinge unter dem Bett#gruseligster Fund#Eine einzelne Socke|Staubmäuse|Ein altes Pausenbrot|Ein Monster|Der Kater|Vergessene Hausaufgaben|Ein Spiegel|Fremde Schuhe|Eine Spinne|Drei Teller|Eine sprechende Puppe|Ein Wecker, der tickt|Ein Schlüssel ohne Schloss|Noch ein Bett
+Geräusche zum Einschlafen#sofort weg#Regen am Fenster|Meeresrauschen|Ventilator|Katzenschnurren|Kaminfeuer|Totale Stille|Fernseher nebenan|Zugfahren|Hörspiel aus der Kindheit|Waschmaschine|Grillen im Sommer|Leise Stimmen|Wind in Bäumen|Eigenes Schnarchen
+Dinge, die nach dem Umzug fehlen#fehlt am schlimmsten#Dosenöffner|Klopapier|Ladekabel|Besteck|Die richtige Kiste|Internet|Vorhänge|Schraubenzieher|Lampen|Kaffeemaschine|Duschvorhang|Kissen|Hammer|Geduld
+Erste Dates#da sage ich ja#Eis essen|Kino|Bowling|Museum|Picknick|Kochen zu zweit|Kletterhalle|Flohmarkt|Zoo|Karaoke|Minigolf|Spaziergang mit Hund|Escape-Room|Steuererklärung machen
+Dinge beim Friseur#am unangenehmsten#Das Gespräch|Wasser im Ohr|Der erste Blick in den Spiegel|Haare im Kragen|Falsch genickt|Zu heißes Föhnen|Die Frage, wer das geschnitten hat|Pony zu kurz|Kopfmassage endet zu früh|Trinkgeld ausrechnen|Der Umhang ist zu eng|Alle hören zu|Lügen, dass es gefällt|Brille ab, nichts sehen
+Kleinigkeiten, die glücklich machen#kleines großes Glück#Bett frisch bezogen|Geld in alter Jacke|Letzter freier Parkplatz|Grüne Welle|Post vom Lieblingsmensch|Kalte Seite vom Kissen|Folie vom neuen Handy ziehen|Bus kommt genau jetzt|Reife Avocado|Hund wedelt dich an|Erster Kaffee|Kassierer öffnet neue Kasse|Jeans passt noch|Sonntag ohne Pläne
+Räume im Haus#mein Lieblingsraum#Küche|Bad|Wohnzimmer|Schlafzimmer|Balkon|Keller|Dachboden|Flur|Garage|Garten|Arbeitszimmer|Speisekammer|Kinderzimmer|Waschküche
+Farben#die schönste#Rot|Blau|Grün|Gelb|Schwarz|Weiß|Rosa|Orange|Lila|Türkis|Braun|Grau|Gold|Neongrün
+Wintersachen#darauf freue ich mich#Schlitten fahren|Schneeballschlacht|Heiße Schokolade|Schlittschuhlaufen|Dicke Socken|Skifahren|Iglu bauen|Fondue|Wärmflasche|Schneemann bauen|Kerzen|Winterschlaf|Eisblumen am Fenster|Wollmütze
+Sommersachen#Sommer pur#Freibad|Wassereis|Grillabend|Sonnenbrand|Festival|Hängematte|Lagerfeuer am See|Flipflops|Wassermelone|Eiswürfel im Nacken|Lange Nächte|Mückenstiche|Eisdiele|Rasensprenger
+Dinge aus der Schultasche#das Wichtigste#Pausenbrot|Mäppchen|Zirkel|Taschenrechner|Zerknüllte Zettel|Alte Banane|Handy|Turnbeutel|Hausaufgabenheft|Kaugummi|Textmarker|Trinkflasche|Spickzettel|Buch, das nie gebraucht wird
+Brett- und Kartenspiel-Momente#der beste Moment#Endlich eine Sechs|Pasch gewürfelt|Gegner fliegt raus|Letzte Karte ablegen|Der Bluff klappt|Alle gegen einen|Verlierer muss aufräumen|Comeback in letzter Runde|Regel falsch gespielt und gewonnen|Karten mischen wie ein Profi|Spielgeld zählen|Snackpause|Unentschieden|Revanche
+Verkleidungen#so gehe ich zur Party#Pirat|Hexe|Banane|Astronaut|Clown|Superheld|Geist mit Bettlaken|Dino|Cowboy|Vampir|Einhorn|Hippie|Mumie|Normal, aber mit Hut
+Gruselige Orte bei Nacht#keine zehn Pferde#Friedhof|Alte Schule|Keller|Wald|Leeres Krankenhaus|Parkhaus|Dachboden|Spielplatz|Burgruine|Zirkus|Puppenmuseum|Tankstelle im Nirgendwo|See im Nebel|Eigener Flur zum Klo
+Dinge, die zu teuer sind#pure Frechheit#Popcorn im Kino|Druckerpatronen|Flughafenwasser|Parken in der Innenstadt|Neue Brille|Konzerttickets|Rasierklingen|Kugel Eis|Handyreparatur|Umzugskartons|Garderobe im Club|Festivalbier|Hochzeitstorte|Klo auf der Raststätte
+Sprichwörter, nach denen man lebt#mein Lebensmotto#Wer zuletzt lacht, lacht am besten|Morgenstund hat Gold im Mund|In der Ruhe liegt die Kraft|Viele Köche verderben den Brei|Ohne Fleiß kein Preis|Der frühe Vogel kann mich mal|Aller Anfang ist schwer|Reden ist Silber, Schweigen ist Gold|Übung macht den Meister|Lügen haben kurze Beine|Liebe geht durch den Magen|Was ich nicht weiß, macht mich nicht heiß|Wer rastet, der rostet|Ende gut, alles gut
+Werkzeuge#das nützlichste#Hammer|Zange|Säge|Schraubenzieher|Klebeband|Akkuschrauber|Wasserwaage|Zollstock|Taschenmesser|Heißkleber|Brecheisen|Schaufel|Anleitung im Internet|Papa anrufen
+Dinos und Urzeittiere#mein Reittier#T-Rex|Triceratops|Flugsaurier|Langhals|Raptor|Mammut|Säbelzahntiger|Stegosaurus|Riesenfaultier|Urzeithai|Riesenlibelle|Wollnashorn|Ankylosaurus|Dodo
+Wassertiere#das coolste#Delfin|Hai|Krake|Qualle|Seepferdchen|Wal|Schildkröte|Kugelfisch|Krabbe|Robbe|Clownfisch|Rochen|Seestern|Anglerfisch
+Orte zum Weinen#hier ist es okay#Dusche|Auto|Kino|Kopfkissen|Schulter vom besten Freund|Büroklo|Hochzeit|Bahnhof|Unter der Decke|Beim Zwiebelschneiden|Stadion nach dem Abstieg|Supermarkt, Gang vier|Friseurstuhl|Vor dem leeren Kühlschrank
+Arten, einen Abend zu beenden#der perfekte Schluss#Heimlich verschwinden|Eine Stunde an der Tür reden|Döner auf dem Heimweg|Nachtspaziergang|Auf dem Sofa einschlafen|Noch schnell aufräumen|Letztes Lied, alle tanzen|Gemeinsam Sterne gucken|Taxi verpassen|Zähne putzen und Schluss|Noch eine Folge|Gruppenfoto|Reste essen vorm Kühlschrank|Frühstück um fünf
+Zukunftserfindungen#brauche ich gestern#Beamen|Fliegendes Auto|Roboterbutler|Hoverboard|Essen aus dem Drucker|Haustierübersetzer|Selbstfaltende Wäsche|Traumrekorder|Urlaub auf dem Mond|Unsichtbarkeitsmantel|Regen auf Bestellung|Pille gegen Müdigkeit|Schuhe, die nie drücken|Pausetaste fürs Leben
+Komplimente#geht runter wie Öl#Du riechst gut|Bei dir fühle ich mich wohl|Du bist witzig|Du siehst jünger aus|Dein Essen ist das beste|Auf dich ist Verlass|Schöne Schuhe|Du hast Geschmack|Du bist klug|Mein Hund mag dich|Du kannst gut zuhören|Tolle Frisur|Ohne dich wäre es langweilig|Du parkst richtig gut ein
+Gründe zum Feiern#Korken knallen#Geburtstag|Freitag|Neuer Job|Gehalt ist da|Prüfung bestanden|Erster Sonnentag|Paket angekommen|Umzug geschafft|Steuer kommt zurück|Hund wird ein Jahr alt|Handy wiedergefunden|Nachbarn ziehen aus|Kein Loch beim Zahnarzt|Einfach so`.split('\n').map(l=>{const[t,b,i]=l.split('#');return{t,b,i:i.split('|')}});
 const {esc,sound,beep,buzz,store,shuffle,draw,fx}=Rabatz;
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const MODES={a:['Vergleichen','Alle ranken heimlich dasselbe. Dann wird verglichen.'],b:['Rate mein Ranking','Eine Person rankt, die anderen sagen es voraus.'],c:['Zusammen','Ein Ranking für alle. Diskutieren erlaubt.']};
@@ -159,13 +194,13 @@ start(ctx){
  const later=(f,ms)=>{const t=tok;setTimeout(()=>{if(!ctx.dead&&t===tok)f()},ms)};
  const paint=(html,ten)=>{tok++;busy=false;skip=null;root.classList.toggle('rk-ten',!!ten);root.innerHTML=html;scrollTo(0,0)};
  const deal=()=>{const a=shuffle(th().i.map((_,i)=>i));S.items=a.slice(0,S.n)};
- const setup=()=>{S={ph:'set',mode:MODES[cfg.mode]?cfg.mode:'a',n:cfg.n===10?10:5,t:newTheme()};save();vSetup()};
+ const setup=()=>{ctx.neu();S={ph:'set',mode:MODES[cfg.mode]?cfg.mode:'a',n:cfg.n===10?10:5,t:newTheme()};save();vSetup()};
  // Neue Partie. Bei „Rate mein Ranking“ beginnt hier auch jede neue Runde.
  const begin=()=>{deal();S.ranks={};S.sel=null;S.shown=0;S.g=null;
   if(S.mode==='c'){S.ph='rank';S.ranks.c=[]}
   else{S.ph='pass';if(S.mode==='a'||!S.ord)S.ord=shuffle(P.map(p=>p.i));if(S.mode==='a'||S.o==null)S.o=0;if(S.mode==='b'&&!S.pts)S.pts=P.map(()=>0)}
   say=null;save();view()};
- const again=()=>{const{mode,n}=S;S={mode,n,t:newTheme()};begin()};
+ const again=()=>{ctx.neu();const{mode,n}=S;S={mode,n,t:newTheme()};begin()};
  const who=()=>P[S.ord[S.o]];
  const key=()=>S.mode==='c'?'c':who().i;
  const themeHTML=x=>`<div class="rk-theme"><div class="big">${esc(th().t)}</div><p>Platz 1: ${esc(th().b)}</p>${x||''}</div>`;
@@ -209,7 +244,7 @@ start(ctx){
   r.push(p);say=react(k,p,S.n);save();fly(p,()=>vRank(k))}
 
  // Vergleich im Duell
- function vCmp(){
+ function vCmp(){ctx.ergebnis(null);
   if(!S.shown){paint(`<div class="fill center"><h2>Wie ähnlich tickt ihr?</h2><div class="rk-huge" aria-hidden="true">??</div><p class="hint">${esc(th().t)}</p></div>`);
    const el=root.querySelector('.rk-huge'),t=tok;sound.drum(1500);
    const h=calm()?0:setInterval(()=>{if(ctx.dead||t!==tok)return clearInterval(h);el.textContent=Math.floor(Math.random()*90+10)},80);
@@ -233,7 +268,7 @@ start(ctx){
   if(first){const e=root.querySelector('.rk-pct');fx.count(e,pc,x=>Math.round(x)+' %',900);fx.stamp(root.querySelector('.rk-shot'))}}
  const END=`<button class="btn" data-a="again">Nochmal</button><div class="row"><button class="btn2" data-a="set">Modus ändern</button><button class="btn2" data-a="exit">Anderes Spiel</button></div>`;
 
- function vTeam(){const r=S.ranks.c;paint(`<div class="rk-shot"><header><div class="big">${esc(th().t)}</div><p>Platz 1: ${esc(th().b)}</p></header><ol class="rk-solo">${S.items.map((_,p)=>`<li class="${p?'':'rk-one'}"><i>${p+1}</i><span>${esc(item(r.indexOf(p)))}</span></li>`).join('')}</ol><div class="rk-note"><b>Blind gerankt von</b><br>${P.map(p=>esc(p.name)).join(', ')}</div></div>${END}`)}
+ function vTeam(){ctx.ergebnis(null);const r=S.ranks.c;paint(`<div class="rk-shot"><header><div class="big">${esc(th().t)}</div><p>Platz 1: ${esc(th().b)}</p></header><ol class="rk-solo">${S.items.map((_,p)=>`<li class="${p?'':'rk-one'}"><i>${p+1}</i><span>${esc(item(r.indexOf(p)))}</span></li>`).join('')}</ol><div class="rk-note"><b>Blind gerankt von</b><br>${P.map(p=>esc(p.name)).join(', ')}</div></div>${END}`)}
 
  // Rate mein Ranking
  const guessers=()=>{const g=P.map(p=>p.i).filter(i=>i!==who().i),s=S.g.k%g.length;return[...g.slice(s),...g.slice(0,s)]};
@@ -256,7 +291,7 @@ ${slots(r.slice(0,open?k+1:k),{dots,lock:open||turn==null,neu:open?k:null})}`,S.
  function reveal(){busy=true;const G=S.g,p=S.ranks[who().i][G.k],last=G.k===S.n-1;if(!last)sound.drum(900);
   later(()=>fly(p,()=>{if(!last)guessers().forEach(i=>S.pts[i]+=gain(i));G.rev=1;const best=last?0:Math.max(...guessers().map(gain));save();vGuess();land(p);
    if(!last){if(best===2)sound.good();else if(!best){sound.bad();fx.shake(root.querySelector('.rk-slots'))}}}),last?500:950)}
- function vScore(){const fin=S.o>=N-1||S.stop,l=[...P].sort((a,b)=>S.pts[b.i]-S.pts[a.i]),top=S.pts[l[0].i],w=l.filter(p=>S.pts[p.i]===top);
+ function vScore(){const fin=S.o>=N-1||S.stop,l=[...P].sort((a,b)=>S.pts[b.i]-S.pts[a.i]),top=S.pts[l[0].i],w=l.filter(p=>S.pts[p.i]===top);if(fin)ctx.ergebnis(P.map(p=>S.pts[p.i]));
   paint(`<h2 class="center">${fin?(w.length>1?'Gleichstand!':`${esc(w[0].name)} gewinnt`):'Zwischenstand'}</h2>${fin?`<p class="center">${w.length>1?w.map(p=>esc(p.name)).join(' und ')+' lesen gleich gut Gedanken.':'Kennt euch erschreckend gut.'}</p>`:''}
 <div class="rk-shot"><header><div class="big">Wer kennt wen?</div><p>Volltreffer 2, knapp daneben 1</p></header><ol class="rk-solo">${l.map(p=>{const pl=l.findIndex(q=>S.pts[q.i]===S.pts[p.i]);return`<li class="${pl||!top?'':'rk-one'}"><i>${pl+1}</i><span>${esc(p.name)}</span><b class="big rk-p" data-n="${S.pts[p.i]}">${S.pts[p.i]}</b></li>`}).join('')}</ol></div>
 ${fin?END:`<div class="fill" style="flex:1"></div><p class="center">Als Nächstes rankt <b>${esc(P[S.ord[S.o+1]].name)}</b>, mit neuem Thema.</p><button class="btn" data-a="round">Weiter</button><button class="link" data-a="stop" style="min-height:44px">Hier aufhören</button>`}`);

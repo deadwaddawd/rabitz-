@@ -881,7 +881,7 @@ ${pl.map((p,i)=>{const m=mid(i),a=m-step/2,z=m+step/2,flip=((m%360)+360)%360>=18
   if(an){sound.pop();if(l<2)R.fx.shake(t)}else R.beep(300,90,'triangle',.12);$('[data-a=nweiter]').textContent=nieBtn()}
 
  // ----- Ergebnis -----
- function end(){const wop=S.o.mode==='wop',v=wop?S.pts:S.f,max=Math.max(...v),win=pl.filter(p=>v[p.i]===max),names=win.map(p=>esc(p.name));
+ function end(){const wop=S.o.mode==='wop',v=wop?S.pts:S.f,max=Math.max(...v),win=pl.filter(p=>v[p.i]===max),names=win.map(p=>esc(p.name));ctx.ergebnis(max?[...v]:null);
   const all=win.length===n,list=names.length>1?names.slice(0,-1).join(', ')+' und '+names.at(-1):names[0];
   const head=all?'Unentschieden!':win.length>1?'Ihr gewinnt!':`${list} gewinnt!`;
   const sub=wop?(max?'Mutig, ehrlich oder beides. Respekt.':'Alle haben gekniffen. Auch eine Leistung.'):all?'Gleich viele Finger. Ihr seid euch erschreckend ähnlich.':'Die meisten Finger übrig. Brav gewesen oder gut gelogen?';
@@ -914,7 +914,7 @@ ${pl.map((p,i)=>{const m=mid(i),a=m-step/2,z=m+step/2,flip=((m%360)+360)%360>=18
    case'nweiter':nweiter();break;
    case'nskip':newNie();save();nie();nieFlip();break;
    case'ende':if(S.did){S.did.forEach(i=>S.f[i]--);S.did=[]}S.ph='end';save();render();break;
-   case'nochmal':los();break;
+   case'nochmal':ctx.neu();los();break;
    case'neu':ctx.again();break;
    case'raus':ctx.exit();break}});
  save();render()}

@@ -347,7 +347,7 @@ ${nn!==S.len?`<p class="hint">Es werden ${nn} Fragen, damit alle gleich oft dran
    show(`${head()}${ques()}<div class="line" style="height:${H}px" aria-hidden="true"><div class="tape"></div><svg></svg><div class="sol" hidden></div>${T.map((t,x)=>`<div class="tag" data-t="${x}" style="--c:${P[t.i].color}" hidden><span>${nm(t.i)}</span><b>${num(t.v,q().u)}${t.d?' x2':''}</b></div>`).join('')}</div>
 <div class="panel res" role="status"><h3 class="center">${T.length>1?'Und ihr sagt …':'Mal sehen …'}</h3></div><button class="btn" data-a="next" style="visibility:hidden">${S.r+1>=S.n?'Zum Ergebnis':'Nächste Frage'}</button><div data-s></div>`);
    tape(H,anim&&!matchMedia('(prefers-reduced-motion:reduce)').matches)},
-  end(){const m=Math.max(...S.score),w=P.filter(p=>S.score[p.i]===m),o=[...P].sort((a,b)=>S.score[b.i]-S.score[a.i]),W=S.wild,wq=W&&Q[W.q[0]][W.q[1]];
+  end(){const m=Math.max(...S.score),w=P.filter(p=>S.score[p.i]===m),o=[...P].sort((a,b)=>S.score[b.i]-S.score[a.i]),W=S.wild,wq=W&&Q[W.q[0]][W.q[1]];ctx.ergebnis(P.map(p=>S.score[p.i]));
    show(`<div class="fill"><p class="center"><b>${w.length>1?'Gleichstand!':'Bestes Bauchgefühl'}</b></p><h1 class="center" style="font-size:clamp(34px,11vw,58px)">${list(w.map(p=>nm(p.i)))}</h1>
 <div class="panel rank">${o.map(p=>`<div><span>${nm(p.i)}</span><b>${S.score[p.i]}</b></div>`).join('')}</div>
 ${W?`<p class="center hint"><b>Wildester Tipp:</b> „${esc(withU(W.v,wq.u))}“ von ${nm(W.i)}. Richtig war ${esc(num(wq.a,wq.u))}. Die Frage: „${esc(wq.t)}“</p>`:''}</div>

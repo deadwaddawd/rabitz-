@@ -478,6 +478,7 @@ ${res?`<p><b>Der Zug läuft noch: ${S.left} Sekunden übrig.</b></p>`:''}</div><
    show(`<div class="fill"><h2>Punktestand</h2>${bars()}<p>${S.extra&&!odd?`Gleichstand! Beide Teams bekommen noch einen Zug mit ${len()} Sekunden.`:a===b?'Exakt gleichauf. Das riecht nach Drama.':`In Führung: <b>${esc(S.names[a>b?0:1])}</b>, Abstand ${pts(Math.abs(a-b))}.`}${odd&&S.goal&&!S.extra&&S.score[1-t]>=S.goal?` Das Ziel ist geknackt, aber ${esc(S.names[t])} darf noch kontern.`:''}</p></div>
 <button class="btn" data-a="next">Weiter mit ${nm(expl())}</button>`)},
   end(){if(!shown){shown=true;show(`<div class="fill center"><h1>${S.co?'Reicht es für eine Medaille?':'Und gewonnen hat …'}</h1></div>`);sound.drum(1300);setTimeout(()=>{if(!ctx.dead&&S.ph==='end')render()},1400);return}
+   ctx.ergebnis(S.co?null:P.map((p,i)=>S.score[S.teams[0].includes(i)?0:1]));
    if(S.co){const g=got(),R=S.rec||{old:0};
     show(`<div class="fill"><div class="center win">${g?medal(MED[g-1][1],100):''}<h1 style="font-size:clamp(34px,11vw,54px)">${g?`${MED[g-1][0]}!`:'Knapp daneben'}</h1><p><b data-sum>${pts(S.score[0])}</b></p><p>${R.neu?(R.old?`Neuer Rekord! Vorher waren es ${R.old}.`:'Das ist euer erster Rekord.'):R.old?`Euer Rekord bleibt bei ${pts(R.old).replace(/e$/,'en')}.`:'Nächstes Mal klappt das besser.'}</p></div>${coBar()}</div>
 <button class="btn" data-a="again">Nochmal</button><button class="btn2" data-a="exit">Anderes Spiel</button>`);Rabatz.fx.stamp($('.win svg'));return Rabatz.fx.count($('[data-sum]'),S.score[0],x=>pts(Math.round(x)))}

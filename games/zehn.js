@@ -138,7 +138,7 @@ function shown(fresh){const last=S.turn+1>=total();
 
 function end(){el.onclick=null;const sc=Array(N).fill(0),rs=ctx.players.map(()=>[]),pair={};
  for(const l of S.log){rs[l.r].push(l.s);for(const[i,v]of l.g){sc[i]+=pts(v-l.s);(pair[i+'>'+l.r]??=[]).push(Math.abs(v-l.s))}}
- const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,all=ctx.players.map((_,i)=>i),mx=Math.max(...sc),win=all.filter(i=>sc[i]===mx),m=rs.map(avg);
+ const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,all=ctx.players.map((_,i)=>i),mx=Math.max(...sc),win=all.filter(i=>sc[i]===mx),m=rs.map(avg);ctx.ergebnis(mx?sc:null);
  const pr=Object.entries(pair).map(([k,d])=>({k:k.split('>').map(Number),d:avg(d)})).sort((a,b)=>a.d-b.d),bp=pr.filter(x=>x.d===pr[0].d);
  const know=x=>`${nm(x.k[0])} kennt ${nm(x.k[1])}`,off=d=>d?`im Schnitt ${dec(d)} daneben`:'jedes Mal auf den Punkt';
  const lo=Math.min(...m),hi=Math.max(...m),who=v=>join(all.filter(i=>m[i]===v).map(nm));
@@ -150,7 +150,7 @@ function end(){el.onclick=null;const sc=Array(N).fill(0),rs=ctx.players.map(()=>
 <div class="panel facts"><div><small>Wer kennt wen am besten?</small>${known}</div>${lo===hi?`<div><small>Streng oder gnädig?</small><strong>Alle genau gleich</strong><br>im Schnitt ${dec(lo)} Punkte</div>`:`<div class="trio"><div><small>Am strengsten</small><strong>${who(lo)}</strong><br>${verb(lo)} im Schnitt ${dec(lo)}</div><div><small>Am gnädigsten</small><strong>${who(hi)}</strong><br>${verb(hi)} im Schnitt ${dec(hi)}</div></div>`}
 ${fd>=2?`<div><small>Größte Überraschung</small><strong>${nm(fight.r)} gab ${fight.s}</strong> für „${P[fc.p].who}: ${esc(fc.t.replace(/\.$/,''))}“</div>`:''}</div>
 <div class="bot" style="display:grid;gap:10px"><button class="btn" data-again>Nochmal</button></div><button class="btn btn2" data-new>Andere Karten</button><button class="link" data-exit>Anderes Spiel</button>`;scrollTo(0,0);
- $('[data-again]').onclick=()=>begin(S.k,S.pack);$('[data-new]').onclick=()=>ctx.again();$('[data-exit]').onclick=()=>ctx.exit()}
+ $('[data-again]').onclick=()=>{ctx.neu();begin(S.k,S.pack)};$('[data-new]').onclick=()=>ctx.again();$('[data-exit]').onclick=()=>ctx.exit()}
 
 if(!S)setup();else if(S.phase==='rate')ctx.pass(ctx.players[rater()].name,rate,'Du bewertest heimlich. Die anderen schauen weg.');else if(S.phase==='guess')ctx.pass(ctx.players[guesser()].name,guess,'Jetzt schätzt du.');else if(S.phase==='show')show();else if(S.phase==='done')shown(false);else end();
 }});

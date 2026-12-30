@@ -585,7 +585,7 @@ ${!duo&&S.mode==='geheim'?`<div class="seg"><span>Sich selbst wählen</span><but
   const zeile=S.streak>1?`<p>${S.streak} in Folge!</p>`:S.lost>1?`<p>Serie gerissen bei ${S.lost}.</p>`:'';
   const half=(me,cls)=>`<section class="half ${cls}" data-h="${me}"><div class="res">${bild}<div><h2>${eins?(a===me?'Einig: du!':`Einig: ${esc(P[a].name)}!`):'Uneinig!'}</h2><p>${esc(v)}</p>${zeile}</div></div><button class="weiter" data-w>${over()?'Zum Urteil':'Weiter'}</button></section>`;
   show(`<div class="duo">${half(1,'o')}${mitte()}${half(0,'u')}</div>`)},
- dend(){const pz=Math.round(S.hits/Math.max(1,S.n)*100),d=DU.find(x=>pz>=x[0]),t=[0,1].map(i=>Object.values(S.tally).reduce((x,y)=>x+y[i],0)),w=t[0]===t[1]?-1:t[0]>t[1]?0:1;
+ dend(){ctx.ergebnis(null);const pz=Math.round(S.hits/Math.max(1,S.n)*100),d=DU.find(x=>pz>=x[0]),t=[0,1].map(i=>Object.values(S.tally).reduce((x,y)=>x+y[i],0)),w=t[0]===t[1]?-1:t[0]>t[1]?0:1;
   show(`<div class="fill center"><p class="big" style="font-size:26px">So einig seid ihr euch</p><div class="big proz" data-pz>0 %</div><div data-spaet style="visibility:hidden"><h2>${esc(d[1])}</h2><p style="margin:8px 0 16px">${esc(d[2])}</p>
 <div class="panel zeig" style="text-align:left">${face(P[w<0?0:w].color,w<0?'froh':'baff',w>=0)}<p>${w<0?'<b>Gleich viele Stimmen.</b> Ihr seid beide verdächtig.':`<b>${esc(P[w].name)} war es meistens:</b> ${t[w]} von ${t[0]+t[1]} Stimmen.`}<br>${S.hits} von ${S.n} einig, längste Serie ${S.best}.</p></div></div></div><div class="foot" data-fuss></div>`);
   R.sound.drum(1100);R.fx.count(el.querySelector('[data-pz]'),pz,x=>Math.round(x)+' %',1200);
@@ -597,7 +597,7 @@ ${!duo&&S.mode==='geheim'?`<div class="seg"><span>Sich selbst wählen</span><but
   show(`${meta()}${qH('s')}<div class="late"><div class="kopf">${S.crown?face(P[w[0].i].color,'baff',1):''}<div>${S.crown?`<span class="titel" style="font-size:19px">${esc(S.crown.t)}</span>`:''}<h3 style="margin-top:4px">${w.length>3?`Gleichstand zu ${w.length===N?'allen':w.length===4?'viert':w.length===5?'fünft':w.length===6?'sechst':'vielen'}`:esc(w.map(p=>p.name).join(' und '))}</h3><p>${esc(S.line)}</p></div></div></div><div class="panel bars">${P.filter(p=>c[p.i]).map(p=>`<div><p><span>${esc(p.name)}</span><span class="late">${c[p.i]} ${c[p.i]===1?'Stimme':'Stimmen'}</span></p><div><i style="--c:${p.color};--w:${c[p.i]/N*100}%"></i></div></div>`).join('')}</div>
 ${z.length?`<p class="hint late">Ohne Stimme: ${esc(z.map(p=>p.name).join(', '))}</p>`:''}
 <div class="foot">${S.tie?`<button class="btn" data-a="stechen">Stechen mit Fingern</button><button class="btn2" data-a="share">Alle krönen</button>`:`<button class="btn" data-a="next">${over()?'Zur Auswertung':'Nächste Frage'}</button>`}</div>`)},
- end(){const t=S.awards,m=Math.max(...t.map(a=>a.n)),w=t.filter(a=>a.n===m&&m);
+ end(){ctx.ergebnis(null);const t=S.awards,m=Math.max(...t.map(a=>a.n)),w=t.filter(a=>a.n===m&&m);
   show(`<div class="center"><h2>Die Auszeichnungen</h2><p>${w.length&&w.length<4?`Am häufigsten genannt: <b>${esc(w.map(a=>P[a.i].name).join(' und '))}</b>`:w.length?'Ganz vorn herrscht dichtes Gedränge.':'Keine einzige Stimme. Ihr seid sehr höflich.'}</p></div>
 ${t.map(a=>`<div class="panel award" style="--c:${P[a.i].color}">${face(P[a.i].color,a.n===m&&m?'froh':'norm',a.n===m&&m)}<div><p><b>${esc(P[a.i].name)}</b></p><h3>${esc(a.t)}</h3><p>${esc(a.s)}</p><p class="hint"><b>${S.mode==='offen'?`${a.n} ${a.n===1?'Krone':'Kronen'}`:`${a.n} ${a.n===1?'Stimme':'Stimmen'}, ${S.crowns[a.i]} ${S.crowns[a.i]===1?'Krone':'Kronen'}`}${a.p?`, am stärksten bei ${esc(a.p==='eigene'?'Eigene Fragen':label(a.p))}`:''}</b></p></div></div>`).join('')}
 <div class="foot"><button class="btn" data-a="replay">Nochmal</button><div class="row">${over()?'<button class="btn2" data-a="setup">Andere Fragen</button>':'<button class="btn2" data-a="resume">Weiterspielen</button>'}<button class="btn2" data-a="exit">Anderes Spiel</button></div></div>`)}
@@ -670,7 +670,7 @@ ${t.map(a=>`<div class="panel award" style="--c:${P[a.i].color}">${face(P[a.i].c
   ballot(){if(!sel.length)return;S.ballots[S.turn]=sel[0];S.turn++;if(S.turn>=N)S.ph='all';render()},
   reveal(){const c=count(),m=Math.max(...c),w=P.filter(p=>c[p.i]===m).map(p=>p.i);c.forEach((v,i)=>v&&add(i,v));counted();S.line=verdict(c);
    if(w.length>1)S.tie=w;else crown(w);S.ph='rev';render();R.sound.drum(1700);setTimeout(()=>{if(!ctx.dead&&S.ph==='rev'){R.sound.good();R.buzz(60)}},1850)},
-  next:goOn,end:finish,resume(){S.used?next():(S.ph=duo?'duo':'q',render())},replay(){Object.assign(S,fresh());next()},setup(){Object.assign(S,fresh(),{ph:'setup'});render()},exit(){ctx.exit()}};
+  next:goOn,end:finish,resume(){S.used?next():(S.ph=duo?'duo':'q',render())},replay(){ctx.neu();Object.assign(S,fresh());next()},setup(){ctx.neu();Object.assign(S,fresh(),{ph:'setup'});render()},exit(){ctx.exit()}};
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;const d=b.dataset;if((d.a==='end'||d.a==='schluss'&&S.n)&&!R.sure(b))return;
   if(b.closest('.half')){if(!e.detail)tipp(b);return}
   if(d.re)return reagiere(d.re);

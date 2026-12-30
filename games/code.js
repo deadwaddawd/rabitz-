@@ -149,7 +149,7 @@ function start(ctx){
     go(){store.set('code.o',o);match(o,Math.random()<.5?0:1)}});scrollTo(0,y)};
   draw()}
 
- function match(o,first){S={o,wins:[0,0],round:0,first,tools:[{x:1,j:1},{x:1,j:1}]};round()}
+ function match(o,first){ctx.neu();S={o,wins:[0,0],round:0,first,tools:[{x:1,j:1},{x:1,j:1}]};round()}
  function round(){
   S.round++;S.turn=S.starter=(S.first+S.round-1)%2;S.tries=[[],[]];S.rev=[{},{}];S.jam=[false,false];S.all=[];S.res=null;S.say=pick(SAY.idle);S.mood='calm';
   if(shared()){S.codes=[rnd()];S.draft=blank();S.ph='turn'}else{S.codes=[null,null];S.ph='code'}
@@ -220,7 +220,7 @@ ${board(neu)}<div class="dock"><div class="slots" style="--n:${S.o.len}">${t.g.m
 
  const over=()=>S.round>=S.o.bo||Math.abs(S.wins[0]-S.wins[1])>S.o.bo-S.round;
  function end(){
-  const v=S.res,fin=over(),w=S.wins[0]===S.wins[1]?2:S.wins[0]>S.wins[1]?0:1,both=v===2&&solved(0);locked=performance.now()+350;
+  const v=S.res,fin=over(),w=S.wins[0]===S.wins[1]?2:S.wins[0]>S.wins[1]?0:1,both=v===2&&solved(0);locked=performance.now()+350;if(fin)ctx.ergebnis([...S.wins]);
   const n=v<2?S.tries[v].length:0;
   const head=fin&&S.o.bo>1?(w===2?'Unentschieden!':`${N(w)} gewinnt!`):v===2?'Gleichstand!':`${N(v)} knackt ihn!`;
   const sub=v===2?(both?`Beide Tresore stehen nach ${S.tries[0].length} ${S.tries[0].length===1?'Versuch':'Versuchen'} offen.`:shared()?'Der Tresor hat euch beide überlebt.':'Beide Tresore haben dichtgehalten.'):`${S.o.bo>1&&fin?`Letzte Runde: ${N(v)} mit `:'Offen nach '}${n} ${n===1?'Versuch':'Versuchen'}. ${pick(['Das Gold ist weg.','Respekt vor diesen Fingern.','Da quietscht nicht mal die Tür.','Der Schlosser ist beeindruckt.'])}`;

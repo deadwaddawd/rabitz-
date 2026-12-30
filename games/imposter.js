@@ -527,7 +527,7 @@ ${S.shown?'<p class="center"><b>Richtig geraten?</b></p><div class="row"><button
 <div class="im-stick"><button class="btn" data-a="deal">Nächste Runde</button></div><div class="im-links"><button class="link" data-a="set">Einstellungen</button><button class="link" data-a="end">Spiel beenden</button></div>`);
  }
  function end(){
-  const m=Math.max(...S.pts),w=pl.map((_,i)=>i).filter(i=>S.pts[i]===m);
+  const m=Math.max(...S.pts),w=pl.map((_,i)=>i).filter(i=>S.pts[i]===m);if(m)ctx.ergebnis([...S.pts]);
   html(`<p class="center">Nach ${S.rnd} ${S.rnd===1?'Runde':'Runden'}</p><h1 class="center" style="${w.length>1?'font-size:36px':''}">${m?list(w):'Niemand'}</h1><p class="center big" style="font-size:26px">${!m?'hat Punkte geholt':w.length>1?'teilen sich den Sieg':'gewinnt'}</p><div class="panel">${rank()}</div><div class="im-stick"><button class="btn" data-a="again">Nochmal</button></div><button class="btn btn2" data-a="exit">Anderes Spiel</button>`);
  }
  function render(){stop();micStop();({set:settings,own:ownView,deal:dealView,peek(){html(`<h2>Wer will nachsehen?</h2><div class="im-sus">${pl.map((p,i)=>`<button data-pk="${i}" style="--c:${p.color}">${esc(p.name)}</button>`).join('')}</div><button class="btn btn2" data-a="talk">Zurück</button>`)},talk,disc:()=>disc(false),vote,reveal,guess,score,end}[S.ph]||settings)()}

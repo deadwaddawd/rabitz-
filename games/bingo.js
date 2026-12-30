@@ -526,9 +526,9 @@ function dealOne(list,cards,old,taken=[]){const cnt=list.map(()=>0);cards.forEac
   mine.push(best);out.push(best);cards.forEach((c,i)=>{if(c.some(x=>x.e===best))ov[i]++})}
  return out}
 function card(list,cards,old){const ic=shuffle(ICONS.map((_,i)=>i));return shuffle(dealOne(list,cards,old)).map((e,i)=>({e,o:0,i:ic[i]}))}
-function deal(pack,people){const list=PACKS[pack].l,lk='bingo.alt.'+pack,old=new Set(store.get(lk,[])),c=[];people.forEach(()=>c.push(card(list,c,old)));
+function deal(pack,people){ctx.neu();const list=PACKS[pack].l,lk='bingo.alt.'+pack,old=new Set(store.get(lk,[])),c=[];people.forEach(()=>c.push(card(list,c,old)));
  store.set(lk,[...new Set(c.flat().map(x=>x.e))]);
- S={pack,p:people,c,sw:people.map(()=>0),cur:0,scr:'card',b:null,t:0};swap=false;save();
+ S={id:Date.now(),pack,p:people,c,sw:people.map(()=>0),cur:0,scr:'card',b:null,t:0};swap=false;save();
  show();sound.pop();if(!calm())root.querySelectorAll('.d').forEach((d,i)=>d.animate([{transform:'scale(0)'},{transform:'scale(1.08)',offset:.7},{transform:'none'}],{duration:320,delay:i*45,fill:'backwards'}))}
 
 function show(){cd=null;root.classList.toggle('playing',S.scr==='card');if(S.scr==='all')all();else if(S.scr==='end')end();else {S.scr='card';view()}if(S.b)bingo();scrollTo(0,0)}
@@ -588,7 +588,7 @@ function all(){const m=new Map();S.c.forEach((c,k)=>c.forEach(x=>{if(!x.o)m.set(
 <details class="panel"><summary>Was kann noch passieren?</summary>${ev.map(([e,ks])=>`<button class="ev" data-j="${ks[0]}" data-e="${e}"><span>${hy(PACKS[S.pack].l[e])}</span><em>${ks.map(k=>`<s style="--c:${S.p[k].color}">${esc(S.p[k].name)}</s>`).join('')}</em></button>`).join('')||'<p>Nichts mehr. Alles ist passiert!</p>'}</details>
 <div class="fill"></div><button class="btn" data-p="${S.cur}" style="position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2">Zurück zur Karte</button><div class="row"><button class="btn2" data-a="pause">Anderes Spiel</button><button class="btn2" data-a="end">Abend auswerten</button></div><p class="hint center">Euer Bingo bleibt gespeichert, auch wenn ihr etwas anderes spielt.</p>`}
 function jump(k,e){if(busy)return;go(k);const i=S.c[k].findIndex(x=>x.e===e),d=root.querySelectorAll('.d')[i];if(!d)return;d.classList.add('hit');fx.shake(d);msg('Hier ist es. Tippen zum Öffnen.')}
-function end(){const r=S.p.map((p,i)=>({...p,n:pts(S.c[i]),b:lines(S.c[i]).length,o:opens(S.c[i])})).sort((a,b)=>b.n-a.n||b.b-a.b),w=r.filter(x=>x.n===r[0].n),leer=!r[0].n;
+function end(){const r=S.p.map((p,i)=>({...p,n:pts(S.c[i]),b:lines(S.c[i]).length,o:opens(S.c[i])}));ctx.ergebnis(r.some(x=>x.n)?r.map(x=>x.n*100+x.b):null,S.p.map(p=>p.name),S.id&&'b'+S.id);r.sort((a,b)=>b.n-a.n||b.b-a.b);const w=r.filter(x=>x.n===r[0].n),leer=!r[0].n;
  root.innerHTML=`<div class="center" style="display:grid;gap:8px;justify-items:center"><div style="width:84px">${face(leer?'schlaf':'star')}</div><h1 style="font-size:clamp(34px,11vw,56px)">${leer?'Ganz ruhiger Abend':w.length===r.length?'Alle gleich vorn':w.map(x=>esc(x.name)).join(' und ')+(w.length>1?' gewinnen':' gewinnt')}</h1><p>${leer?'Kein einziges Türchen ist auf.':'Den Abend am besten geahnt.'}</p></div>
 <div style="display:grid;gap:8px">${r.map(x=>`<div class="rk" style="--c:${x.color}"><b class="big">${r.filter(y=>y.n>x.n).length+1}</b><span>${esc(x.name)}<br><small>${x.o} Türchen, ${x.b===1?'1 Bingo':x.b+' Bingos'}</small></span><b class="big" style="font-size:26px" data-n="${x.n}">${x.n}</b></div>`).join('')}</div>
 <div class="fill"></div><button class="btn" data-a="again" style="position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2">Nochmal</button><div class="row"><button class="btn2" data-a="exit">Anderes Spiel</button><button class="btn2" data-a="back">Doch weiterspielen</button></div>`;

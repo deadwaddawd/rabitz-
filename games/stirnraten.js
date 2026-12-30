@@ -190,7 +190,7 @@ ${S.words.length?`<p class="hint center">Vertippt? Wort antippen und umschalten.
   scrollTo(0,0);d();onClick=b=>{const t=b.dataset;if(t.w){const w=S.words[+t.w];w.ok=!w.ok;save();return d()}
    if('go'in t){const n=hits();S.scores[p.i]+=n;if(n&&(!S.best||n>S.best.n))S.best={n,i:p.i};S.words=[];S.left=null;S.turn++;S.phase=S.turn>=N*S.rounds?'end':'ready';save();S.phase==='end'?end(true):ready()}}}
 
- function end(fresh){const m=Math.max(...S.scores),w=ctx.players.filter(p=>S.scores[p.i]===m);if(fresh)sound.good();
+ function end(fresh){const m=Math.max(...S.scores),w=ctx.players.filter(p=>S.scores[p.i]===m);if(fresh)sound.good();ctx.ergebnis(m?[...S.scores]:null);
   const names=w.map(p=>esc(p.name)),nm=names.length>1?names.slice(0,-1).join(', ')+' und '+names.at(-1):names[0];
   show(`<div class="center"><p class="big" style="font-size:24px" ${m?'':'data-still'}>${!m?'Gemeinsam ahnungslos':w.length>1?'Unentschieden zwischen':'Die klügste Stirn hat'}</p>${m?`<h1 ${w.length>2?'style="font-size:34px"':''}>${nm}</h1>`:''}</div>
 <div class="panel">${rank()}</div>${S.best?`<p class="center">Stärkste Runde: ${esc(ctx.players[S.best.i].name)} mit ${pts(S.best.n)}.</p>`:''}

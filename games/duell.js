@@ -177,7 +177,7 @@ function start(ctx){
    if(ready.v[1-h]){const f=ready.go;ready=null;later(250,f)}return}
   if(tap){const c=target.closest('[data-k]');tap(h,c?c.dataset.k:null,ts)}}
 
- function match(){S.ph='play';S.p=[0,0];S.n=0;S.g=null;naechstes()}
+ function match(){ctx.neu();S.ph='play';S.p=[0,0];S.n=0;S.g=null;naechstes()}
  function naechstes(){S.g=draw('duell.spiele',IDS);S.n++;save();ansage()}
  function ansage(){stop();if(!M[S.g])S.g=pick(IDS);const m=M[S.g];board();
   put(h=>`<p class="sub">${Math.max(...S.p)===S.ziel-1?(S.p[0]===S.p[1]?'Alles oder nichts':`Matchball für ${N[S.p[0]>S.p[1]?0:1]}`):`Runde ${S.n}`}</p>${m.t.length>18?`<h3>${m.t}</h3>`:`<h2>${m.t}</h2>`}<p class="rg">${m.r}</p><button type="button" class="rdy" data-rdy>Bereit</button>`);
@@ -204,7 +204,7 @@ function start(ctx){
   put(h=>`${word(h===w?win:lose,h===w?80:54)}<p class="rg">${why}</p>`);st(w).classList.add('win');st(1-w).classList.add('lose');
   sound.good();buzz(60);later(fin?1900:2500,fin?()=>ende(true):ansage)}
 
- function ende(neu){stop();board();const w=S.p[0]>S.p[1]?0:1,d=S.p[w]-S.p[1-w];view.classList.add('ende');view.querySelector('.psb').hidden=true;
+ function ende(neu){stop();board();ctx.ergebnis([...S.p]);const w=S.p[0]>S.p[1]?0:1,d=S.p[w]-S.p[1-w];view.classList.add('ende');view.querySelector('.psb').hidden=true;
   const spott=d>=S.ziel?'Zu null. Das bleibt unter euch. Vielleicht.':d===1?'So knapp, dass es wehtut.':d>=3?'Das war ein Spaziergang.':'Verdient ist verdient.';
   const knopf='<button type="button" class="rdy" data-rdy>Revanche</button><button type="button" class="raus" data-raus>Anderes Spiel</button>';
   const serie=S.wins[0]+S.wins[1]>1?`<p class="sub">Partien: ${N[0]} ${S.wins[0]}, ${N[1]} ${S.wins[1]}</p>`:'';

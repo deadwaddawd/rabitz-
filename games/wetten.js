@@ -148,7 +148,7 @@ const topic=()=>{const body=S.body&&S.round%4===3;
  else{const t=R.draw('wetten.topics',TOPICS);S.item={text:t[0],start:t[1],max:25,sec:30}}
  S.bid=0;S.lead=-1;S.hist=[];S.line=0};
 const round=()=>{S.pair=pair();S.pair.forEach(i=>S.played[i]++);topic();S.phase='bid';S.n=0;S.left=null;save();render()};
-const begin=()=>{Object.assign(S,{score:names().map(()=>0),played:P.map(()=>0),round:0,pair:null});
+const begin=()=>{ctx.neu();Object.assign(S,{score:names().map(()=>0),played:P.map(()=>0),round:0,pair:null});
  if(S.team){const o=R.shuffle(P.map((_,i)=>i));S.teams=[o.filter((_,i)=>i%2===0),o.filter((_,i)=>i%2)]}round()};
 
 const V={
@@ -194,7 +194,7 @@ result(fresh){cls('');const w=S.lead,ok=S.ok,win=ok?w:1-w,p=award(),sc=total(),i
 <ul class="w-rank">${l.map(x=>`<li style="--c:${x.color}"><i></i><span>${esc(x.name)}</span>${x.k===acc(win)?`<b class="w-plus1">+${p}</b>`:''}<span class="big" style="flex:none">${x.s}</span></li>`).join('')}</ul></div>
 <button class="btn" data-a="next">${over?'Zur Siegerehrung':'Nächste Wette'}</button><button class="link" data-a="flip">${ok?'Einspruch, das galt nicht':'Einspruch, das war geschafft'}</button>`;
  if(fresh){fx.stamp(el.querySelector('.w-verdict'));if(ok){sound.good();fx.confetti(45);buzz([60,40,60])}else{sound.bad();buzz(300);fx.shake(el.querySelector('.fill'))}}},
-end(){cls('');const l=names().map((x,k)=>({...x,k,s:S.score[k]})).sort((a,b)=>b.s-a.s),t=l[0];
+end(){cls('');ctx.ergebnis(P.map((_,i)=>S.score[S.team?S.teams.findIndex(t=>t.includes(i)):i]));const l=names().map((x,k)=>({...x,k,s:S.score[k]})).sort((a,b)=>b.s-a.s),t=l[0];
  el.innerHTML=`<div class="fill"><div class="w-fig">${fig(5,t.color)}</div><h1 class="center">${esc(t.name)} ${S.team?'siegt':'gewinnt'}!</h1><p class="center">${S.team?esc(S.teams[t.k].map(i=>P[i].name).join(', '))+'. ':''}Ab jetzt offiziell zum Angeben berechtigt.</p>
 <ul class="w-rank">${l.map(x=>`<li style="--c:${x.color}"><i></i><span>${esc(x.name)}</span><span class="big" style="flex:none">${pts(x.s)}</span></li>`).join('')}</ul></div>
 <button class="btn" data-a="begin">${N===2?'Revanche':'Nochmal'}</button><button class="btn2" data-a="exit">Anderes Spiel</button>`}};

@@ -98,7 +98,12 @@ Du hast den Endgegner aus einem Videospiel befreit. Er steht im Flur und hat noc
 Alle Laubbläser der Nachbarschaft haben sich zu einem Roboter zusammengebaut.
 Ein Waschbär hat den Atomkoffer gefunden. Er mag die blinkenden Knöpfe.
 Du klebst an der Unterseite eines Flugsauriers. Er fliegt nach Hause. Zu den Kindern.
-Dein Wecker klingelt nicht mehr. Er brüllt, hat Zähne und steht auf deinem Bauch.`.split('\n');
+Dein Wecker klingelt nicht mehr. Er brüllt, hat Zähne und steht auf deinem Bauch.
+Ein Schwarm Heringe hat deinen Schal gekapert und zieht dich Richtung Nordpol.
+Der Chor der Kettensägen probt in deinem Baumhaus. Du bist die Bühne.
+Deine Gummistiefel haben beschlossen, durch die Sahara zu wandern. Du steckst noch drin.
+Ein Riese hat dein Haus als Hut aufgesetzt. Gleich will er höflich grüßen.
+Der Zirkus hat dich als menschliche Kanonenkugel gebucht. Das Netz ist im Urlaub.`.split('\n');
 const LOAD=['Das Schicksal spitzt den Bleistift …','Die Gefahr wärmt sich auf …','Eure Pläne werden ausgelacht …','Ein Praktikant prüft die Fluchtwege …','Die Versicherung hat aufgelegt …','Jemand sucht das Handbuch zum Überleben …','Euer Glück steht noch im Stau …','Die Stuntleute weigern sich …','Letzte Wette: Wer schafft es?','Der Rettungswagen parkt schon mal …','Die Jury holt sich noch einen Snack …'];
 // Schlusssätze, wenn die Runde selbst abstimmt
 const YES=['Die Gefahr ist so verwirrt, dass sie sich entschuldigt und geht.','Danach gibt es eine kurze Verbeugung und ein Käsebrötchen.','Niemand weiß, warum das geklappt hat. Am wenigsten die Fachleute.','Ein Kratzer, zwei Autogramme, drei Tage Heldenstatus.','Die Hose ist hin, der Rest ist in bester Form.','Eine Reporterin fragt nach dem Trick. Die Antwort lautet: „Welcher Trick?“','Das kommt später ins Lehrbuch. Unter „Bitte nicht nachmachen“.','Selbst die Gefahr klatscht kurz.'],
@@ -196,7 +201,7 @@ score(){if(!S.scored){S.scored=true;P.forEach((_,p)=>{if(S.res[p].ok){S.pts[p]+=
  const n=S.res.filter(r=>r.ok).length,last=S.r+1>=S.max;
  screen(`<h2 class="center">${n===N?'Alle haben überlebt!':n?`${n} von ${N} haben überlebt`:'Niemand hat überlebt'}</h2>${S.best.length?`<p class="center"><b>Originellster Plan:</b> ${S.best.map(p=>esc(P[p].name)).join(' und ')}</p>`:''}${table(p=>{const g=(S.res[p].ok?2:0)+(S.best.includes(p)?1:0);return (S.res[p].ok?'überlebt':'erledigt')+`, +${g}`})}<button class="btn low" data-a="next">${last?'Zur Siegerehrung':'Nächste Gefahr'}</button>`);
  n?sound.good():sound.bad()},
-end(){const m=Math.max(...S.pts),w=P.filter((_,p)=>S.pts[p]===m);
+end(){const m=Math.max(...S.pts),w=P.filter((_,p)=>S.pts[p]===m);ctx.ergebnis(m?[...S.pts]:null);
  screen(`${fig('happy',w[0].color)}<h1 class="center" style="font-size:clamp(34px,10vw,54px)">${w.length===1?`${esc(w[0].name)} ist unkaputtbar!`:w.length===N&&!m?'Alle ausgelöscht!':'Gleichstand!'}</h1>${w.length>1&&m?`<p class="center">${w.map(x=>esc(x.name)).join(' und ')} teilen sich den Bunker.</p>`:''}${table(p=>`${S.alive[p]} von ${S.max} Mal überlebt`)}<button class="btn" data-a="again">Nochmal</button><button class="btn2" data-a="exit">Anderes Spiel</button>`)}};
 const table=sub=>`<div class="panel" style="padding:8px 18px">${P.map((_,p)=>p).sort((a,b)=>S.pts[b]-S.pts[a]).map(p=>`<div class="rk"><i style="background:${P[p].color}"></i><span>${esc(P[p].name)}<small>${sub(p)}</small></span><b class="big">${S.pts[p]} ${S.pts[p]===1?'Punkt':'Punkte'}</b></div>`).join('')}</div>`;
 const show=()=>{if(ctx.dead)return;save();V[S.ph]()};

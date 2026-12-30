@@ -197,7 +197,7 @@ start(ctx){
  act.next=()=>{if(S.phase!=='result')return;S.turn++;if(S.turn>=total()){S.phase='end';save();finale(true)}else{deal();next()}};
 
  /* Ende mit Galerie */
- function finale(snd){const m=Math.max(...S.pt),w=P.map((p,i)=>i).filter(i=>S.pt[i]===m);if(snd)sound.good();
+ function finale(snd){const m=Math.max(...S.pt),w=P.map((p,i)=>i).filter(i=>S.pt[i]===m);if(snd)sound.good();ctx.ergebnis(m>0?[...S.pt]:null);
   show(`<div class="center" ${m>0?'':'data-still'}><h1>${w.length===1?`${nm(w[0])} gewinnt!`:'Unentschieden!'}</h1><p>${w.length===1?`Mit ${dat(m)} an der Spitze.`:`${w.map(nm).join(' und ')} mit je ${dat(m)}.`}</p></div>${score()}
 <button class="btn" data-a="again">Nochmal</button><button class="btn btn2" data-a="exit">Anderes Spiel</button>
 <h2>Eure Galerie</h2><p>Tippt ein Bild an, dann malt es sich nochmal von selbst.</p><div class="g-k-gal">${S.gal.map((q,i)=>`<button data-a="open" data-v="${i}"><canvas class="g-k-sheet"></canvas><b>${esc(q.w)}</b>von ${nm(q.by)}${q.r?`, ${RULE[q.r][0]}`:''}<br>${q.who===null?'nicht erraten':`erraten von ${nm(q.who)}`}</button>`).join('')}</div>`);
@@ -211,7 +211,7 @@ start(ctx){
   const f=t=>{if(!c.isConnected)return;const x=Math.max(0,(t-t0)/ms);paint(c,s,c._z,x>=1?1/0:n*x);if(x<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
  act.shut=()=>{cancelAnimationFrame(raf);$('.g-k-big')?.remove();opener?.focus({preventScroll:true})};
  el.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.g-k-big'))act.shut()});
- act.again=()=>fresh((S.first+1)%N);
+ act.again=()=>{ctx.neu();fresh((S.first+1)%N)};
  act.exit=()=>ctx.exit();
 
  if(!S)S={phase:'options',o:{sec:60,wild:1,...store.get('kritzeln.opt',{}),n:two?3:N<5?2:1}};

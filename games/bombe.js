@@ -272,7 +272,7 @@ const SILB=`*SCH *ACH *ICH *EIN *AUS *BER *TER *GEN *LEN *BAU *STA *STR *SPR *PF
 const WO={'*':'irgendwo im Wort','>':'am Anfang vom Wort','<':'am Ende vom Wort'};
 
 // Je Wort eine eigene Reimfamilie
-const REIM=`Haus Hose Nase Tisch Hand Kopf Bein Hut Nacht Katze Tasche Kasse Butter Sonne Reise Tanz Socke Bett Kuchen Schnecke Bier Geld Licht Regen Wagen Leiter Bahn Schuh Tee Zeit Baum Ball Wind Herz Buch Brot Keller Pause Suppe Kissen Gabel Messer Stunde Spiel Stück Kette Stern Tor Meer Dieb Ring Bank Sack Rock Speck Trick Rücken Maschine Banane Zitrone Marmelade Nudel Pfanne Leben laufen singen lachen kochen vergessen trinken fliegen träumen rennen schwitzen kalt Eis Frau dumm Hund laut Platz Brille Rolle Hammer Feuer Mauer Wetter Kuss Fest Affe Ende Wiese Salat Lust Frost danke`.split(' ');
+const REIM=`Haus Hose Nase Tisch Hand Kopf Bein Hut Nacht Katze Tasche Kasse Butter Sonne Reise Tanz Socke Bett Kuchen Schnecke Bier Geld Licht Regen Wagen Leiter Bahn Schuh Tee Zeit Baum Ball Wind Herz Buch Brot Keller Pause Suppe Kissen Gabel Messer Stunde Spiel Stück Kette Stern Tor Meer Dieb Ring Bank Sack Rock Speck Trick Rücken Maschine Banane Zitrone Marmelade Nudel Pfanne Leben laufen singen lachen kochen vergessen trinken fliegen träumen rennen schwitzen kalt Eis Frau dumm Hund laut Platz Brille Rolle Hammer Feuer Mauer Wetter Kuss Fest Affe Ende Wiese Salat Lust Frost danke Dose Kanne Nuss Flasche Brücke Wecker Traum`.split(' ');
 
 const ART={kat:'Kategorie',sil:'Silbe',reim:'Reim'};
 const DAUER={kurz:[10,35],mittel:[20,70],lang:[40,120]};
@@ -483,6 +483,7 @@ start(ctx){
  function ende(){let o,kopf;
   if(S.leben){const w=alive()[0];o=[w,...[...S.raus].reverse()];kopf=`<h1>${name(w)}</h1><p>gewinnt und hat noch alle Finger.</p>`}
   else{o=P.map(p=>p.i).sort((a,b)=>S.fehl[a]-S.fehl[b]);const w=o.filter(i=>S.fehl[i]===S.fehl[o[0]]);kopf=w.length===P.length?'<h1>Gleichstand</h1><p>Alle gleich rußig.</p>':`<h1 style="${w.length>1?'font-size:clamp(32px,9vw,46px)':''}">${w.length>3?w.length+' Leute vorn':w.map(name).join(', ')}</h1><p>${w.length>1?'gewinnen':'gewinnt'} mit den wenigsten Strichen.</p>`}
+  ctx.ergebnis(P.map(p=>S.leben?-o.indexOf(p.i):-S.fehl[p.i]));
   setz(`<div class="center" style="display:grid;gap:8px"><div style="height:130px">${bombe(false)}</div>${kopf}${DUO&&S.siege[0]+S.siege[1]>1?`<p><b>Siege: ${name(0)} ${S.siege[0]}, ${name(1)} ${S.siege[1]}</b></p>`:''}</div>${liste(o)}<div style="flex:1"></div><div class="fuss"><button class="btn" data-a="nochmal">${DUO?'Revanche':'Nochmal'}</button><button class="btn btn2" data-a="raus" style="min-height:50px">Anderes Spiel</button></div>`)}
 
  const frisch=()=>{S.fehl=P.map(()=>0);S.raus=[];S.runde=1};
@@ -496,7 +497,7 @@ start(ctx){
   doch(){S.fehl[S.letzt]--;S.raus=S.raus.filter(i=>i!==S.letzt);if(DUO){treffer(1-S.letzt);sound.bad();go('stand')}else go('wer')},
   ende(){const m=Math.min(...S.fehl),w=P.filter(p=>S.fehl[p.i]===m);if(w.length===1)S.siege[w[0].i]++;go('ende')},
   // Sofort weiter mit denselben Einstellungen, wer zuletzt getroffen wurde, fängt an
-  nochmal(){S.dran=S.letzt??0;frisch();go('bereit')},raus:ctx.exit};
+  nochmal(){ctx.neu();S.dran=S.letzt??0;frisch();go('bereit')},raus:ctx.exit};
  R.addEventListener('toggle',e=>{if(e.target.matches?.('.more')){offen=e.target.open;if(offen)e.target.scrollIntoView({block:'nearest',behavior:ruhig()?'auto':'smooth'})}},true);
  R.addEventListener('click',e=>{const b=e.target.closest('button');if(T&&b?.dataset.a!=='tausch')return tipp();if(!b)return;const d=b.dataset;
   if((S.phase==='stand'||S.phase==='wer')&&(R.querySelector('.bumm')||performance.now()-da<450))return;

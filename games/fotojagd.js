@@ -272,7 +272,7 @@ function start(ctx){
  rank:()=>{const m=Math.max(...P.map((_,p)=>sum(p))),w=P.map((_,p)=>p).filter(p=>sum(p)===m);
   return`<div class="fill"><h2 class="center">${m<=0?'Keiner punktet':w.length===1?`${nm(w[0])} holt die Runde`:'Geteilter Rundensieg'}</h2>${rang(1)}<p class="center">Runde ${S.r+1} von ${S.n}</p></div><button class="btn" data-do="next">${S.r+1<S.n?'Nächster Auftrag':'Zur Siegerehrung'}</button>`},
  lost:()=>`<div class="fill center">${mini}<h2>Die Fotos sind weg</h2><p>Die Seite wurde neu geladen und Fotos werden nirgends gespeichert. Eure Punkte sind noch da.</p></div><button class="btn" data-do="redo">Runde neu starten</button><button class="link" data-do="skip">Runde überspringen</button>`,
- end:()=>{const m=Math.max(...S.sc),w=P.filter((_,p)=>S.sc[p]===m),g=S.hist.filter(h=>imgs[h.key]);
+ end:()=>{const m=Math.max(...S.sc),w=P.filter((_,p)=>S.sc[p]===m),g=S.hist.filter(h=>imgs[h.key]);ctx.ergebnis([...S.sc]);
   return`<h1 class="center">${w.length===1?esc(w[0].name)+' gewinnt!':'Gleichstand!'}</h1>${rang()}<button class="btn" data-do="again">Nochmal</button><button class="btn btn2" data-do="exit">Anderes Spiel</button>
 ${g.length?`<h2>Eure Galerie</h2><p class="hint">Tippe auf ein Foto, um es groß zu sehen. Beim Verlassen ist alles gelöscht.</p><div class="gal">${g.map(h=>`<button data-do="big">${pola(imgs[h.key].url,`${esc(h.titel)}<small>${esc(h.job)}</small><small>${nm(h.p)}, ${pts(h.n)}</small>`)}</button>`).join('')}</div>`:S.hist.length?'<p class="hint center">Die Galerie ging beim Neuladen verloren.</p>':''}`}
  };

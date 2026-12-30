@@ -474,7 +474,7 @@ ${N>2?g('Modus','mode',[['alle','Alle zeigen'],['rat','Einer rät']]):''}
 ${rat?g('Jeder wählt','k',KS.map((x,i)=>[i,x+'×'])):g('Minderheit kriegt','prize',[['punkt','Punkte'],['aufgabe','Aufgabe']])}
 <button class="btn" data-a="new" style="margin-top:auto">Losspielen</button>`)}
 
-function neu(off=0){const rat=N===2||cfg.mode==='rat';
+function neu(off=0){ctx.neu();const rat=N===2||cfg.mode==='rat';
  S={ph:rat?'pick':'ask',mode:rat?'rat':'alle',pack:cfg.pack,prize:cfg.prize,r:0,off,total:rat?N*KS[cfg.k]:12,sc:P.map(()=>0),st:P.map(()=>({hit:0,read:0,fall:0,stay:0,t:0})),nx:1+Math.floor(Math.random()*2),uni:0,tie:0,out:0,flip:0,abn:0,hard:null,lp:''};
  newQ();save();if(rat)toPick();else show()}
 const toPick=()=>ctx.pass(P[chooser()].name,()=>pick(),'Du wählst gleich heimlich. Nicht spicken lassen!');
@@ -565,7 +565,7 @@ function profiles(){const n=S.total/N,avg=S.st.reduce((a,s)=>a+s.t,0)/S.total,mx
    [pt===1?6:0,'Heimlicher Abweichler','Einmal aus der Reihe getanzt und sofort wieder eingereiht.'],
    [pt?5:0,'Teilzeit-Querkopf','Meistens brav, aber mit Aussetzern.'],[pt?4:0,'Eigenbrötler auf Probe','Manchmal muss man eben allein recht haben.'],[pt?3:0,'Wackelkandidat','Mal Herde, mal Wildnis. Hauptsache Bewegung.'],[pt?2:0,'Freigeist mit Pausen','Denkt selbst, aber nicht den ganzen Tag.']]).filter(x=>x[0])});
  const used=new Set(),out=[];P.map((p,i)=>i).sort((a,b)=>Math.max(...c[b].map(x=>x[0]))-Math.max(...c[a].map(x=>x[0]))).forEach(i=>{const l=c[i].sort((a,b)=>b[0]-a[0]);const x=l.find(y=>!used.has(y[1]))||l[0];used.add(x[1]);out[i]=x});return out}
-function end(live){const o=P.map((p,i)=>i).sort((a,b)=>S.sc[b]-S.sc[a]),mx=S.sc[o[0]],w=o.filter(i=>S.sc[i]===mx),pts=duo()||S.prize==='punkt',pr=pts?profiles():[];
+function end(live){const o=P.map((p,i)=>i).sort((a,b)=>S.sc[b]-S.sc[a]),mx=S.sc[o[0]],w=o.filter(i=>S.sc[i]===mx),pts=duo()||S.prize==='punkt',pr=pts?profiles():[];ctx.ergebnis(pts&&N>2&&mx?[...S.sc]:null);
  const hits=S.sc.reduce((a,b)=>a+b,0),pct=Math.round(duo()?100*hits/S.total:100*S.uni/S.total);
  const team=duo()?(pct>=80?['Ein Hirn, zwei Körper','Ihr könntet auch einfach schweigen.']:pct>=55?['Eingespieltes Team','Die groben Macken kennt ihr voneinander.']:pct>=30?['Da geht noch was','Eine Münze hätte das mindestens genauso gut gekonnt.']:['Kennt ihr euch?','Stellt euch bitte nochmal vor.'])
   :S.uni>=S.total*.4?['Die Schafherde','Einer läuft los, alle hinterher. Sehr harmonisch, leicht gruselig.']:S.tie>=S.total*.3?['Das geteilte Königreich','Ihr könnt nicht mal zusammen Pizza bestellen.']:S.out>=S.total*.35?['Rudel mit Ausreißern','Immer steht einer allein da und findet das auch noch gut.']:['Die Debattierrunde','Einig seid ihr euch nur darin, dass die anderen spinnen.'];

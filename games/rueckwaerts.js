@@ -59,7 +59,47 @@ Frohes neues Jahr
 Der Schneemann schwitzt
 Hände hoch, Keksdiebe
 Ich liebe Montage
-Die Rechnung, bitte`.split('\n');
+Die Rechnung, bitte
+Der Frosch küsst zurück
+Mein Rasen ist zu grün
+Wer klaut hier Gabeln
+Bitte nicht füttern
+Das Sofa gehört dem Kater
+Ich habe Rücken
+Zwiebeln machen mich traurig
+Der Weihnachtsmann kommt zu früh
+Heute gibt es Erbsensuppe
+Die Ampel ist beleidigt
+Unser Lehrer kann zaubern
+Ein Kamel am Kiosk
+Warte, ich ziehe um
+Das Brot war gestern frisch
+Alle Mann an Deck
+Meine Brille sucht mich
+Der Wal singt schief
+Kaugummi klebt im Haar
+Fünf Euro für ein Eis
+Die Kuh macht muh
+Ich nehme die Treppe
+Opa schnarcht wie ein Bär
+Wo wohnt der Osterhase
+Das Baby hat gelacht
+Regenwürmer tragen keine Hüte
+Der Mond ist aus Käse
+Mir fehlt ein Knopf
+Lass uns tanzen gehen
+Die Oma fährt Motorrad
+Ein Gespenst im Keller
+Kannst du das lesen
+Der Drucker streikt wieder
+Marmelade auf der Tastatur
+Ich hätte gern ein Pony
+Der Igel braucht einen Kamm
+Lieber zu spät als nie
+Das ist mein Handtuch
+Vampire mögen keinen Knoblauch
+Sag niemals nie
+Zum Nachtisch gibt es Pudding`.split('\n');
 const G='.g-rueckwaerts';
 document.head.append(Object.assign(document.createElement('style'),{textContent:`
 ${G} .rw-satz{background:#fff;color:#1c0a12;border-radius:18px;padding:20px;text-align:center}
@@ -131,7 +171,7 @@ start(ctx){
   const w=ja=>{still();if(ja){S.pts[B()]++;if(!duo)S.pts[C()]++;sound.good()}else sound.bad();S.t++;orig=kopie=null;ctx.save(S);S.t>=turns?ende():stand()};on('[data-j]',()=>w(true));on('[data-x]',()=>w(false))}
  const liste=()=>`<ul class="rw-pl">${P.map((p,i)=>i).sort((a,b)=>S.pts[b]-S.pts[a]).map(i=>`<li style="--c:${P[i].color}"><span>${nm(i)}</span><span>${S.pts[i]} ${S.pts[i]===1?'Punkt':'Punkte'}</span></li>`).join('')}</ul>`;
  function stand(){show(`<h2 class="center">Zwischenstand</h2>${liste()}<div style="flex:1"></div><button class="btn" data-w>Runde ${S.t+1} von ${turns}</button>`);on('[data-w]',next)}
- function ende(){const m=Math.max(...S.pts),g=P.filter((p,i)=>S.pts[i]===m).map(p=>esc(p.name));
+ function ende(){const m=Math.max(...S.pts),g=P.filter((p,i)=>S.pts[i]===m).map(p=>esc(p.name));ctx.ergebnis(m?[...S.pts]:null);
   show(`<h1 class="center">${m?g.join(' und '):'Niemand'}</h1><p class="center">${m?(g.length>1?'teilen sich den Sieg.':'versteht rückwärts am besten.'):'hat etwas verstanden. Lustig war es trotzdem.'}</p>${liste()}<div style="flex:1"></div><button class="btn" data-a>Nochmal</button><button class="btn btn2" data-e>Anderes Spiel</button>`);on('[data-a]',()=>ctx.again());on('[data-e]',()=>ctx.exit())}
  next();
 }});

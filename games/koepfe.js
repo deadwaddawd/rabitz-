@@ -491,7 +491,7 @@ ${S.m===0?`<div class="chips">${[{id:'mix',name:'Bunt gemischt'},...PACKS].map(p
    if(a[0]==='m')S.m=+a[1];if(a[0]==='p')S.pack=a.slice(1);if(a[0]==='l')S.len=+a[1];
    const y=scrollY;setup();scrollTo(0,y);lockT=0});
  }
- function neu(){
+ function neu(){ctx.neu();
   const base={m:S.m,pack:S.pack,len:S.len};
   if(S.m===0){S={...base,ph:'ask',set:0,used:[],log:[]};newSet()}
   else{S={...base,ph:'duell',r:0,pts:0,run:0,best:0,log:[],qs:[]};
@@ -592,7 +592,7 @@ ${S.m===0?`<div class="chips">${[{id:'mix',name:'Bunt gemischt'},...PACKS].map(p
 
  // ---------- Ergebnis ----------
  function ende(){
-  const ok=S.log.filter(l=>l.ok).length,all=S.log.length||1,pct=Math.round(ok/all*100),u=URTEIL[S.m].find(x=>pct>=x[0]);
+  const ok=S.log.filter(l=>l.ok).length,all=S.log.length||1,pct=Math.round(ok/all*100),u=URTEIL[S.m].find(x=>pct>=x[0]);ctx.ergebnis(S.m===0?[hits(0),hits(1)]:null);
   let stat,list;
   if(S.m===0){
    const h=[hits(0),hits(1)],d=h[0]-h[1];
