@@ -92,7 +92,7 @@ const mic=(btn,input,hint)=>{const SR=window.SpeechRecognition||window.webkitSpe
 const micStop=()=>{rec?.abort();rec=null};
 const MIC='<svg class="mic" viewBox="0 0 24 24" width="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.500v3"/></svg>';
 
-const VERSION='4.2.1',BAU='31.12.2026, 14:41 (0d11c7)';
+const VERSION='4.2.2',BAU='31.12.2026, 14:47 (284c37)';
 let players=store.get('players',[]),sel=[],cur=null,live=null,dazu=false;
 const cat={w:'',all:false,y:0,neu:true}; // Startseite merkt sich Filter und Stelle
 // Wer aussetzt, bleibt für den Abend draußen, bis der Name wieder angetippt wird
@@ -116,7 +116,10 @@ const fenster=(titel,html)=>{$('dialog.regeln')?.remove();const d=document.creat
  d.onclick=e=>{if(e.target===d||e.target.closest('[data-zu]'))d.close()};d.onclose=()=>{d.remove();if(!$('dialog[open]'))document.documentElement.classList.remove('dunkel')};document.body.append(d);d.showModal();document.documentElement.classList.add('dunkel');d.scrollTop=0;fx.pop(d);return d};
 // Fenster mitten im Spiel: Uhren stehen, bis es zugeht
 const ruhend=d=>{const L=live,an=L?L.timers.filter(t=>t.an):[];an.forEach(t=>t.pause());L?.halt.forEach(f=>f(true));d.addEventListener('close',()=>{if(live===L){an.forEach(t=>t.resume());L?.halt.forEach(f=>f(false))}})};
-const regeln=g=>{const B=Rabatz.bilder?.[g.id],l=((window.claude&&g.rulesKi)||g.rules).map(r=>`<li>${esc(r)}</li>`).join('');if(!B)return ruhend(fenster('So geht’s',`<ol>${l}</ol>`));
+// Spiele mit zwei Spielarten: Auswahl steht vor dem Start. Auf der Website führt die KI-Art zu Claude, in Claude laufen beide direkt
+const ARTEN={teuerstes:[['zeigen','Erkennen','Vier Dinge zur Wahl. Zeigt auf das teuerste.'],['ki','Selbst nennen','Nennt etwas Teures. Claude prüft den Preis.']]};
+const spielart=id=>!ARTEN[id]?'':window.claude?store.get('art.'+id,'ki'):KI_PLUS[id]&&!ohneKi()?store.get('art.'+id,'zeigen'):'zeigen';
+const regeln=g=>{const B=Rabatz.bilder?.[g.id],l=(((ARTEN[g.id]?spielart(g.id)==='ki':window.claude)&&g.rulesKi)||g.rules).map(r=>`<li>${esc(r)}</li>`).join('');if(!B)return ruhend(fenster('So geht’s',`<ol>${l}</ol>`));
  // Bildergeschichte zum Wischen, die Regeln als Text stehen hinter „Als Text lesen“
  const d=fenster('So geht’s',`<button class="zuk" data-zu aria-label="Schließen">×</button><div class="strip" tabindex="-1">${B.map(([f,b,t],i)=>`<figure><svg viewBox="0 0 320 230" aria-hidden="true"><rect width="320" height="230" fill="${f}"/><g class="alles">${b}</g></svg><figcaption><b>${i+1}</b><span>${esc(t)}</span></figcaption></figure>`).join('')}</div><div class="pkt" aria-hidden="true">${B.map(()=>'<i></i>').join('')}</div><ol hidden>${l}</ol><button class="link" data-text>Als Text lesen</button>`);d.classList.add('bildr');
  const film=[...d.querySelectorAll('figure svg')].map((s,i)=>Rabatz.film(s,B[i][3])),ruhe=calm();let zeigt=-1;if(ruhe)film.forEach((f,i)=>f.zeit(B[i][4]||B[i][3]-.6));d.addEventListener('close',()=>film.forEach(f=>f.weg()));
@@ -329,12 +332,12 @@ for(const x of['online','offline'])addEventListener(x,()=>{if(!live&&!$('dialog[
 function intro(id){const g=games[id];zeit();dazu=false;cur=id;theme(g);store.del('session');spur(id);
  top().innerHTML='<button data-top>Alle Spiele</button>';$('[data-top]').onclick=raus;
  const el=clear(),aus=new Set([...players.filter(p=>pause.has(p)),...aktiv().slice(g.max)]);el.className='intro';
- const d=()=>{players.filter(p=>!aus.has(p)).slice(g.max).forEach(p=>aus.add(p));sel=players.filter(p=>!aus.has(p));const n=sel.length,ok=n>=g.min,k=kennt(id,n),viele=aktiv().length>g.max;
-  el.innerHTML=`<div class="art">${g.art}</div><h1 class="center">${esc(g.title)}${k?'<button class="frag" data-regeln aria-label="So geht’s">?</button>':''}</h1><p class="center">${esc(zielSatz(g,n))}</p>${k?'':soGehts}
+ const d=()=>{players.filter(p=>!aus.has(p)).slice(g.max).forEach(p=>aus.add(p));sel=players.filter(p=>!aus.has(p));const n=sel.length,ok=n>=g.min,k=kennt(id,n),wahl=ARTEN[id]&&(window.claude||KI_PLUS[id]&&!ohneKi()),weg=wahl&&!window.claude&&spielart(id)==='ki',viele=aktiv().length>g.max;
+  el.innerHTML=`<div class="art">${g.art}</div><h1 class="center">${esc(g.title)}${k?'<button class="frag" data-regeln aria-label="So geht’s">?</button>':''}</h1>${wahl?`<div class="arten" role="group" aria-label="Zwei Arten zu spielen"><h3>Zwei Arten zu spielen</h3>${ARTEN[id].map(([a,t,x])=>`<button data-art="${a}" aria-pressed="${a===spielart(id)}"><b>${t}</b><span>${x}</span></button>`).join('')}</div>`:`<p class="center">${esc(zielSatz(g,n))}</p>`}${k?'':soGehts}
 <div class="wer"><h3>Wer spielt?${n>g.min&&!viele?' <small>Antippen setzt aus</small>':''}</h3>${viele?`<p data-voll>${n} von ${g.max} Plätzen vergeben${n<g.max?'':'. Zum Tauschen erst jemanden abwählen'}.</p>`:''}${plHTML(g.min,sel)}</div>
-${finaleBild(id,sel)}<div class="nochmal">${`<button class="btn" data-go>${ok?'Los geht’s':players.length>=g.min?`Noch ${g.min-n} antippen`:`Noch ${g.min-players.length} ${g.min-players.length===1?'Name':'Namen'} eintragen`}</button>`}${k&&ok?`<button class="zahn" data-zahn aria-label="Einstellungen ändern">${ZAHN}</button>`:''}</div>${KI_PLUS[id]&&ok&&!ohneKi()?`<a class="link" data-sprung="${id}" href="${ziel(id,sel)}">${KI_PLUS[id]===1?'Lieber mit KI? In Claude spielen':KI_PLUS[id]}</a>`:''}`};
+${finaleBild(id,sel)}<div class="nochmal">${weg&&ok?`<a class="btn" data-sprung="${id}" href="${ziel(id,sel)}">Weiter in Claude</a>`:`<button class="btn" data-go>${ok?'Los geht’s':players.length>=g.min?`Noch ${g.min-n} antippen`:`Noch ${g.min-players.length} ${g.min-players.length===1?'Name':'Namen'} eintragen`}</button>`}${k&&ok&&!weg?`<button class="zahn" data-zahn aria-label="Einstellungen ändern">${ZAHN}</button>`:''}</div>${KI_PLUS[id]&&!wahl&&ok&&!ohneKi()?`<a class="link" data-sprung="${id}" href="${ziel(id,sel)}">${KI_PLUS[id]===1?'Lieber mit KI? In Claude spielen':KI_PLUS[id]}</a>`:''}`};
  d();wirePlayers(el,d);
- el.addEventListener('click',e=>{const s=e.target.closest('[data-sel]');if(s){const p=players[+s.dataset.sel],l=s.parentNode.scrollTop;const viele=aktiv().length>g.max;if(!aus.has(p)){aus.add(p);if(!viele)pauseUm(p)}else if(sel.length>=g.max){sound.bad();return fx.shake($('[data-voll]',el))}else{aus.delete(p);if(pause.has(p))pauseUm(p)}d();$('.players',el).scrollTop=l}
+ el.addEventListener('click',e=>{const ar=e.target.closest('[data-art]');if(ar){store.set('art.'+id,ar.dataset.art);sound.tick();d();$(`[data-art="${ar.dataset.art}"]`,el)?.focus({preventScroll:true});return}const s=e.target.closest('[data-sel]');if(s){const p=players[+s.dataset.sel],l=s.parentNode.scrollTop;const viele=aktiv().length>g.max;if(!aus.has(p)){aus.add(p);if(!viele)pauseUm(p)}else if(sel.length>=g.max){sound.bad();return fx.shake($('[data-voll]',el))}else{aus.delete(p);if(pause.has(p))pauseUm(p)}d();$('.players',el).scrollTop=l}
   const z=e.target.closest('[data-zahn]');if(z||e.target.closest('[data-go]')){if(sel.length<g.min){const i=$('#newpl');fx.shake(i?.closest('.add')||$('.players',el));return players.length<g.min?i?.focus():0}play(id,sel,null,null,{schnell:!z&&kennt(id,sel.length)})}})}
 function play(id,names,saved,lauf,o={}){const g=games[id];zeit();cur=id;theme(g);spur(id);
  const zaehl=()=>{const a=store.get('stat',{}),x=a[id]??={n:0,s:0};x.n++;x.t=Date.now();store.set('stat',a);if(!store.get('seit',0))store.set('seit',Date.now())};if(!saved)zaehl();
@@ -383,7 +386,7 @@ const HERO=`<svg viewBox="0 0 400 246" role="img" aria-label="Zack">
 // …#teuerstes-party kommt aus dem Partymodus der Website: am Ende einen Zahlencode zeigen
 // …-party / …-partyweb / …-mit bringen die Namen mit: …#teuerstes-party-Tom-Anna. -party zeigt am Ende den Zahlencode, -partyweb dazu den Link zurück
 const hashLesen=()=>{const h=location.hash.slice(1),id=games[h]?h:Object.keys(games).find(k=>/^-(party|partyweb|mit)(-|$)/.test(h.slice(k.length))&&h.startsWith(k));if(!id)return null;
- const[,art,...n]=h===id?[]:h.slice(id.length).split('-'),namen=[];for(const x of n){const y=nameEin(x);if(y&&!namen.some(z=>klein(z)===klein(y))&&namen.length<16)namen.push(y)}return{id,art:art||'',namen}};
+ const[,art,...n]=h===id?[]:h.slice(id.length).split('-'),namen=[];for(const x of n){const y=nameEin(x);if(y&&!namen.some(z=>klein(z)===klein(y))&&namen.length<16)namen.push(y)}if(window.claude&&art&&ARTEN[id])store.set('art.'+id,'ki');return{id,art:art||'',namen}};
 const fromHash=()=>hashLesen()?.id||'';
 // Mit Namen im Link geht es ohne Umweg ins Spiel, sonst auf die Spielseite
 const ankommen=()=>{const h=hashLesen();if(!h)return false;const g=games[h.id];

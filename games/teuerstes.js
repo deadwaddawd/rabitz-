@@ -260,7 +260,7 @@ function startLokal(ctx){
 Rabatz.register({id:'teuerstes',daten:()=>[['Dinge mit Preis',[['teuer',WARE.map(w=>w.n)]]],['Kategorien Preise',[['teuerstes',PRICE.map(c=>c[0])]]],['Kategorien Aktien',[['teuerstes',INV.map(c=>c[0]+c[1])]]]],title:'Das Teuerste gewinnt',tag:'Banane, Pokal oder Büffel: Was kostet am meisten?',words:'geld preis marken luxus shopping quiz auto aktie',min:2,max:window.claude?6:10,color:'#ffd60a',ink:'#1a1400',accent:'#dc1420',on:'#fff',art,
 rules:['Das Handy liegt in der Mitte und zeigt vier Dinge mit echten Preisen.','Jede Person sucht sich still das teuerste aus.','Auf drei zeigen alle gleichzeitig die Zahl mit den Fingern.','Richtig gibt 1 Punkt, als Einzige richtig 2. Die letzte Runde zählt doppelt.'],
 rulesKi:['Pro Runde gibt es eine Kategorie, zum Beispiel Automarke.','Reihum nennt jede Person etwas möglichst Teures.','Claude sucht den höchsten Preis im Netz. So lange tippt ihr, wer vorn liegt.','Die höchste Summe aus allen Runden gewinnt. Bei Gleichstand zählen die Sterne fürs richtige Tippen.'],
-start(ctx){if(!window.claude?.use)return startLokal(ctx);
+start(ctx){if(!window.claude?.use||(ctx.saved?ctx.saved.v==='L1':Rabatz.store.get('art.teuerstes','ki')==='zeigen'))return startLokal(ctx);
 const app=ctx.root,$=s=>app.querySelector(s),{mic,micStop,sound,fx,beep,buzz,store}=Rabatz;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const opt=store.get('teuerstes',{});
