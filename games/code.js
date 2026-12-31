@@ -91,6 +91,7 @@ const css=`.g-code{padding-top:8px;gap:10px}
 .g-code .slots .at .no{border:3px solid #4df0a0;background:rgba(77,240,160,.16)}
 .g-code .slots .xr:after{content:"";position:absolute;left:20%;right:20%;bottom:-5px;height:4px;border-radius:2px;background:#4df0a0}
 .g-code .slots.aim button{outline:3px solid #ffd21f;outline-offset:1px;animation:gcode-aim .8s infinite alternate}
+@media(max-height:720px){.g-code.eng .stage{grid-template-columns:46px 1fr;gap:10px}.g-code.eng .stage h2{font-size:22px}.g-code.eng .bub{display:none}.g-code.eng .col{min-height:0}}@media(max-height:600px){.g-code.eng .vault{display:none}.g-code.eng .stage{display:block;text-align:center}.g-code.eng .dock{gap:6px;padding-top:6px;padding-bottom:10px}.g-code.eng .dock .btn{min-height:50px}.g-code.eng .slots{grid-template-columns:repeat(var(--n),44px)}.g-code.eng .pal{grid-template-columns:repeat(6,44px)}.g-code.eng .dock .hint{font-size:14px}}
 .g-code .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .g-code .tools button{min-height:44px;font-size:16px;padding:4px 6px;background:#fff;color:#1c0a12;display:flex;gap:6px;align-items:center;justify-content:center}
 .g-code .tools button:disabled{background:#3a3170;color:#b9b1de}.g-code .tools .off{text-decoration:line-through}.g-code .tools .arm{background:#ffd21f}
@@ -120,7 +121,7 @@ function start(ctx){
  let S=ctx.saved,act={},arm='',at=null,locked=0;
  const save=()=>ctx.save(S);
  el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||ctx.dead)return;act[b.dataset.a]?.(+b.dataset.v,b)});
- const show=(html,a)=>{act=a;el.innerHTML=html;scrollTo(0,0)};
+ const show=(html,a)=>{act=a;el.classList.toggle('eng',!!S?.tries&&['turn','hint'].includes(S.ph)&&Math.max(S.tries[0].length,S.tries[1].length)>1);el.innerHTML=html;scrollTo(0,0)};
  const shared=()=>S.o.mode===1;
  // An welchem Tresor arbeitet Person p, und welche Versuchsliste gehört dazu
  const target=p=>shared()?2:1-p,codeFor=p=>shared()?S.codes[0]:S.codes[1-p];
@@ -130,7 +131,7 @@ function start(ctx){
  const lim=()=>LIMIT[S.o.len],solved=p=>S.tries[p].some(t=>t.ok);
  // Freies Feld für das nächste Symbol
  const slot=d=>at!=null&&d[at]==null?at:d.indexOf(null);
- const put=(d,k)=>{const i=slot(d);if(i<0||(!S.o.dup&&d.includes(k)))return false;d[i]=k;at=null;beep(420+k*70,60,'triangle',.1);return true};
+ const put=(d,k)=>{const i=slot(d);if(i<0||(!S.o.dup&&d.includes(k)))return false;d[i]=k;at=null;beep(520,60,'triangle',.1);return true};
  const slots=(d,x={},aim=false)=>`<div class="slots${aim?' aim':''}" style="--n:${S.o.len}">${d.map((k,i)=>`<button data-a="slot" data-v="${i}" class="${!aim&&i===slot(d)?'at ':''}${x[i]!=null?'xr':''}" aria-label="Stelle ${i+1}: ${k==null?'leer':SYM[k].n+', entfernen'}">${sym(k)}</button>`).join('')}</div>`;
  const pal=d=>`<div class="pal">${SYM.map((s,k)=>`<button data-a="sym" data-v="${k}" aria-label="${s.n}" ${!d.includes(null)||(!S.o.dup&&d.includes(k))?'disabled':''}>${sym(k)}</button>`).join('')}</div>`;
 

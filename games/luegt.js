@@ -322,7 +322,7 @@ if(!document.getElementById('css-luegt')){const st=document.createElement('style
 .g-luegt .opt button{background:var(--soft);color:#1c0a12;text-align:left;padding:12px 14px;font-weight:500;font-size:15px;line-height:1.3;display:flex;flex-direction:column;gap:4px;hyphens:auto}
 .g-luegt .opt b{font:400 21px/1.15 Anton,Impact,sans-serif}
 .g-luegt .opt [aria-pressed=true]{background:#1c0a12;color:#fff}
-.g-luegt .sticky{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2;margin-top:auto}
+@media(max-height:600px){.g-luegt .rank{gap:2px}}.g-luegt .sticky{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2;margin-top:auto}
 .g-luegt .disp{background:#1c0a12;color:#ffe14d;border-radius:14px;min-height:64px;display:flex;align-items:baseline;justify-content:center;gap:10px;padding:8px;font:400 40px/1.2 Anton,Impact,sans-serif}
 .g-luegt .disp small{font:700 18px Barlow,Arial,sans-serif;color:#fff}
 .g-luegt .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -448,9 +448,9 @@ start(ctx){
   if(ph==='wres'){const show=()=>{set(`<h1 class="center">Nummer ${S.lie}</h1><p class="center">war gelogen. Tippt an, wer richtig lag.</p>${people(S.right,S.i)}<p class="hint center">Richtig: 1 Punkt. ${nm(S.i)} bekommt 1 Punkt für jeden, der reingefallen ist.</p>${btn('wpts','Punkte verteilen')}`);if(anim){fx.stamp(R.querySelector('h1'));sound.good();buzz(200)}};
    if(!anim)return show();set(`<div class="fill center wob">${fig(60)}<h2>Gelogen war …</h2></div>`);const n=R.querySelector('.nose');requestAnimationFrame(()=>n.setAttribute('width',116));sound.drum(1700);return later(1.8,show)}
   if(ph==='wscore')return set(`<h2 class="center">Zwischenstand</h2><p class="center">${S.right.length===0?`${nm(S.i)} hat alle reingelegt!`:S.right.length===N-1?`${nm(S.i)} hat niemanden getäuscht.`:`${N-1-S.right.length} von ${N-1} reingefallen.`}</p>${rank()}${nextBtns()}`);
-  if(ph==='end'){S.gain=null;ctx.ergebnis([...S.pts]);const mx=Math.max(...S.pts),w=P.filter((_,i)=>S.pts[i]===mx);
+  if(ph==='end'){S.gain=null;const fair=S.mode!=='w'||(S.r+1)%N===0;ctx.ergebnis(fair?[...S.pts]:null);const mx=Math.max(...S.pts),w=P.filter((_,i)=>S.pts[i]===mx);
    const t=!mx?'Unentschieden!':w.length===1?`${esc(w[0].name)} gewinnt!`:w.length>3?'Gleichstand!':w.map(p=>esc(p.name)).join(' und ')+' gewinnen!';
-   return set(`${fig(106)}<h1 class="center" style="font-size:clamp(34px,11vw,54px)">${t}</h1>${rank()}<div class="row sticky">${btn('re','Nochmal','btn')}</div>${btn('exit','Anderes Spiel','btn2')}`)}
+   return set(`${innerHeight<620&&N>3?'':fig(106)}<h1 class="center" style="font-size:clamp(34px,11vw,54px)">${t}</h1>${fair?'':'<p class="center hint">Nicht alle haben erzählt. Darum gibt es keine Partypunkte.</p>'}${rank()}${btn('re','Nochmal','btn sticky')}${btn('exit','Anderes Spiel','btn2')}`)}
  }
  function pickLie(){let mine=S.lie;const d=()=>{R.innerHTML=`<h2 style="font-size:28px">Denk dir drei Geschichten aus</h2><p>Zwei stimmen, eine ist gelogen. Ideen:</p><div class="panel"><ul class="ideas">${S.ideas.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>${btn('ideas','Andere Anregungen','btn2')}<p><b>Welche ist gelogen?</b> Merk dir die Nummer.</p><div class="n3">${[1,2,3].map(n=>`<button data-l="${n}" aria-pressed="${mine===n}" aria-label="Geschichte ${n}">${n}</button>`).join('')}</div>${btn('tell','Ich bin bereit','btn sticky',mine?'':'disabled')}`};d();
   R._lie=n=>{mine=S.lie=n;save();d()};R._ideas=()=>{S.ideas=ideas();save();d()}}

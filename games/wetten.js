@@ -118,6 +118,7 @@ const css=()=>{if(document.querySelector('style[data-g=wetten]'))return;const s=
 .g-wetten .w-tap.w-hold .big{font-size:120px}
 .g-wetten .w-verdict{font-size:clamp(40px,12.5vw,64px);text-align:center;align-self:center;padding:4px 20px;border-radius:16px;background:${INK};color:#fff;transform:rotate(-3deg)}
 .g-wetten .w-verdict.w-no{background:#c1001f}
+@media(max-height:600px){.g-wetten.w-end .w-fig{display:none}}
 .g-wetten .w-rank{display:grid;gap:8px;list-style:none;margin:0;padding:0}
 .g-wetten .w-rank li{display:flex;align-items:center;gap:10px;background:#fff;color:${INK};border-radius:12px;padding:8px 14px;font-weight:700}
 .g-wetten .w-rank i{width:18px;height:18px;border-radius:50%;background:var(--c);flex:none}.g-wetten .w-rank span{flex:1;overflow-wrap:anywhere}.g-wetten .w-rank .big{font-size:26px}
@@ -172,7 +173,7 @@ ${lead<0?'<button class="link" data-a="skip">Anderes Thema</button>':'<button cl
 ready(){cls('');const w=S.lead,o=1-w,i=it(),paused=S.left!=null;
  el.innerHTML=`<div class="fill"><div class="w-fig">${fig(level(),col(w),'sweat')}</div><h1 class="center">Zeig’s mir!</h1>
 <div class="panel w-must"><b>${esc(nm(w))} muss liefern</b>${i.body?`<b>${esc(phrase(S.bid))}</b>`:`<span class="big">${S.bid}</span><b>${esc(i.text)}</b>`}${i.sec?`<span>in ${paused?'noch '+S.left:i.sec} Sekunden${paused?`, ${S.n} hast du schon`:''}</span>`:paused?`<span>noch ${S.left} Sekunden</span>`:''}</div>
-<p class="center"><b>${esc(nm(o))}</b> ${hold()?'nimmt das Handy und passt auf.':'nimmt das Handy und zählt.'}</p></div><button class="btn" data-a="go">${paused?'Weiter':'Los, Zeit läuft'}</button>`},
+<p class="center"><b>${esc(nm(o))}</b> ${hold()?'nimmt das Handy und passt auf.':'nimmt das Handy und zählt.'}</p></div><button class="btn" data-a="go">${paused?'Weiter':'Los, Zeit läuft'}</button>${paused?'':'<button class="link" data-a="zurueck">Doch weiterbieten</button>'}`},
 three(){halt();cls('w-cnt');let k=3;const f=()=>{if(!k)return V.count();el.innerHTML=`<div class="fill center" aria-live="assertive"><span class="big" style="font-size:210px">${k}</span><b>${esc(nm(S.lead))}, mach dich bereit</b></div>`;fx.stamp(el.querySelector('.big'));beep(330+(3-k)*90,130,'square',.12);k--;later(f,750)};f()},
 count(){cls('w-cnt');S.phase='count';const h=hold(),i=it(),tot=h?S.bid:i.sec;S.left??=tot;save();
  el.innerHTML=`<p class="center"><b>${esc(h?phrase(S.bid):i.body?phrase(S.bid):i.text)}</b></p><div class="w-stage">
@@ -194,7 +195,7 @@ result(fresh){cls('');const w=S.lead,ok=S.ok,win=ok?w:1-w,p=award(),sc=total(),i
 <ul class="w-rank">${l.map(x=>`<li style="--c:${x.color}"><i></i><span>${esc(x.name)}</span>${x.k===acc(win)?`<b class="w-plus1">+${p}</b>`:''}<span class="big" style="flex:none">${x.s}</span></li>`).join('')}</ul></div>
 <button class="btn" data-a="next">${over?'Zur Siegerehrung':'Nächste Wette'}</button><button class="link" data-a="flip">${ok?'Einspruch, das galt nicht':'Einspruch, das war geschafft'}</button>`;
  if(fresh){fx.stamp(el.querySelector('.w-verdict'));if(ok){sound.good();fx.confetti(45);buzz([60,40,60])}else{sound.bad();buzz(300);fx.shake(el.querySelector('.fill'))}}},
-end(){cls('');ctx.ergebnis(P.map((_,i)=>S.score[S.team?S.teams.findIndex(t=>t.includes(i)):i]));const l=names().map((x,k)=>({...x,k,s:S.score[k]})).sort((a,b)=>b.s-a.s),t=l[0];
+end(){cls('w-end');ctx.ergebnis(P.map((_,i)=>S.score[S.team?S.teams.findIndex(t=>t.includes(i)):i]));const l=names().map((x,k)=>({...x,k,s:S.score[k]})).sort((a,b)=>b.s-a.s),t=l[0];
  el.innerHTML=`<div class="fill"><div class="w-fig">${fig(5,t.color)}</div><h1 class="center">${esc(t.name)} ${S.team?'siegt':'gewinnt'}!</h1><p class="center">${S.team?esc(S.teams[t.k].map(i=>P[i].name).join(', '))+'. ':''}Ab jetzt offiziell zum Angeben berechtigt.</p>
 <ul class="w-rank">${l.map(x=>`<li style="--c:${x.color}"><i></i><span>${esc(x.name)}</span><span class="big" style="flex:none">${pts(x.s)}</span></li>`).join('')}</ul></div>
 <button class="btn" data-a="begin">${N===2?'Revanche':'Nochmal'}</button><button class="btn2" data-a="exit">Anderes Spiel</button>`}};
@@ -211,7 +212,7 @@ up(b){bidTo(1-S.lead,S.bid+ +b.dataset.x)},
 undo(){const h=S.hist.pop();if(!h)return;[S.lead,S.bid]=h;save();render()},
 skip(){topic();save();render()},
 show(){S.phase='ready';S.n=0;S.left=null;S.quit=false;save();render();fx.stamp(el.querySelector('h1'));sound.boom();buzz([80,40,160])},
-go(){V.three()},
+go(){V.three()},zurueck(){S.phase='bid';save();render()},
 tap(){S.n++;const t=el.querySelector('.w-tap');t.style.setProperty('--p',S.n/S.bid);const n=t.querySelector('.big');n.textContent=S.n;fx.pop(n);buzz(20);beep(440+S.n/S.bid*620,80,'triangle',.16);save();if(S.n>=S.bid)finish(true)},
 minus(){if(!S.n)return;S.n--;const t=el.querySelector('.w-tap');t.style.setProperty('--p',S.n/S.bid);t.querySelector('.big').textContent=S.n;save()},
 fail(){S.quit=true;finish(false)},

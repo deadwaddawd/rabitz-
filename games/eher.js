@@ -416,14 +416,14 @@ const css=`
 .g-eher .res .btn,.g-eher .bar .btn{background:#fff;color:#1d3557;max-width:560px}
 .g-eher .res>.btn{margin-top:auto}.g-eher .res>:first-child{margin-top:auto}
 .g-eher .res .big{font-size:clamp(28px,9vw,46px);max-width:560px}
-.g-eher .stamp{font:400 clamp(38px,12vw,58px)/1 Anton,Impact,sans-serif;background:#ffd23f;color:#1c0a12;padding:12px 18px;border-radius:10px;transform:rotate(-4deg)}
+@media(max-height:600px){.g-eher .di .face{display:none!important}.g-eher .di .bar{gap:8px;padding-top:8px;padding-bottom:6px}}.g-eher .bar .zahl{color:#fff;min-height:36px;padding:2px 12px}.g-eher .stamp{font:400 clamp(38px,12vw,58px)/1 Anton,Impact,sans-serif;background:#ffd23f;color:#1c0a12;padding:12px 18px;border-radius:10px;transform:rotate(-4deg)}
 .g-eher .stamp.no{background:#fff}
 .g-eher .dark{background:#1d3557;border-radius:10px;padding:6px 12px;font-weight:700}
 .g-eher .bar{background:#1d3557;border-top:5px solid #fff;color:#fff;padding:14px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;position:relative;z-index:4}
 .g-eher .bar .big{font-size:25px}.g-eher .bar .chips{justify-content:center}
 .g-eher .bar .chip,.g-eher .nums button{background:#fff;color:#1d3557}.g-eher .bar .chip[aria-pressed=true]{background:#ffd23f;color:#1c0a12}
 .g-eher .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:5px;width:100%;max-width:560px}.g-eher .nums button{font:400 24px Anton,Impact,sans-serif;padding:0;min-height:50px}
-.g-eher .di .h{padding:12px 18px;gap:4px;min-height:66px}.g-eher .di .gone{padding:0;min-height:0}.g-eher .di .h .big{font-size:26px}.g-eher .di .small .big{font-size:18px}.g-eher .di .face{display:none}.g-eher .di .joy .face{display:block}
+.g-eher .di .h{padding:12px 18px;gap:4px;min-height:66px}.g-eher .di .gone{padding:0;min-height:0}.g-eher .di .h .big{font-size:26px}.g-eher .di .small .big{font-size:18px}.g-eher .di .face{display:none!important}.g-eher .di .joy .face{display:block}
 .g-eher .many .face{display:none!important}.g-eher .many .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:560px}.g-eher .many .chip{padding:4px;font-size:15px;min-height:44px;line-height:1.1;overflow-wrap:anywhere}
 .g-eher .di .n{font-size:46px}.g-eher .di .small .n{font-size:30px}
 .g-eher .n{font:400 58px/1 Anton,Impact,sans-serif}.g-eher .small .n{font-size:36px}
@@ -524,7 +524,7 @@ function cd(){if(lock)return;const o=$('.or'),hs=root.querySelectorAll('.h');loc
  const f=()=>{if(k){o.textContent=k;beep(440+(3-k)*110,130);buzz(30);fx.pop(o);hs.forEach((h,i)=>{h.style.flexGrow=(k+i)%2?1.12:.9;h.style.setProperty('--py',i?'-6px':'6px')});k--;return later(750,f)}
   hs.forEach(h=>h.style.flexGrow=1);o.style.fontSize='30px';o.textContent='Zeigt!';fx.pop(o);beep(990,420);buzz(200);S.ph='count';save();later(1300,count)};f()}
 function count(){html(`<div class="sp${N>6?' many':''}">${half('u',0,'','div')}${half('d',1,'','div')}<div class="bar"><p class="big">Wie viele zeigen nach oben?</p><div class="nums">${Array.from({length:N+1},(_,i)=>`<button data-up="${i}">${i}</button>`).join('')}</div></div></div>`)}
-function setUp(k){S.up=k;const m=Math.min(k,N-k),s=Math.abs(2*k-N)/N;if(!m)S.uni++;else if(2*k===N)S.tie++;else if(m===1)S.out++;
+function setUp(k){S.vor=JSON.stringify({uni:S.uni,tie:S.tie,out:S.out,hard:S.hard});S.up=k;const m=Math.min(k,N-k),s=Math.abs(2*k-N)/N;if(!m)S.uni++;else if(2*k===N)S.tie++;else if(m===1)S.out++;
  if(!S.hard||s<S.hard.s)S.hard={s,q:S.q,up:k};
  S.task=draw('eher.task',TASKS);S.ph='dist';save();dist(true)}
 const minor=()=>{const k=S.up,m=Math.min(k,N-k);return m&&2*k!==N?{m,side:k<N-k?0:1}:null};
@@ -536,7 +536,7 @@ function dist(live){const k=S.up,m=minor(),pts=S.prize==='punkt',nr=S.r===S.nx?'
   if(!m)t=k%N?`<p class="big stampy">Genau gespalten!</p><p>Kein Punkt, aber jede Seite darf der anderen einmal den Kopf schütteln.</p>`:`<p class="big stampy">Einstimmig!</p><p>Unheimlich. Habt ihr das abgesprochen?</p>`;
   else if(pts)t=`<p class="big stampy">${m.m===1?'Ganz allein! Wer war das?':`Die ${m.m} Mutigen kriegen je einen Punkt`}</p><div class="chips">${P.map((p,i)=>`<button class="chip" data-who="${i}" aria-pressed="${S.sel.includes(i)}">${esc(p.name)}</button>`).join('')}</div>`;
   else t=`<p class="big stampy">${m.m===1?`Ganz allein ${m.side?'unten':'oben'}! Zur Strafe:`:`Die ${m.m} ${m.side?'unten':'oben'} müssen ran:`}</p><p style="font-size:19px">${esc(S.task)}</p>`;
-  bar.innerHTML=t+`<button class="btn" data-a="dnext">${nr}</button>`;lab();
+  bar.innerHTML=t+`<button class="btn" data-a="dnext">${nr}</button>${S.vor?'<button class="link zahl" data-a="zahl">Zahl ändern</button>':''}`;lab();
   if(live){fx.stamp($('.stampy'));sound.good();buzz(60)}};
  if(live){bar.innerHTML='<p class="big">Auszählung …</p>';sound.drum(900);later(950,done)}else done()}
 // Knopf im Punktemodus: erst wenn alle Namen stehen, gibt es Punkte
@@ -569,9 +569,9 @@ function end(live){const o=P.map((p,i)=>i).sort((a,b)=>S.sc[b]-S.sc[a]),mx=S.sc[
  const hits=S.sc.reduce((a,b)=>a+b,0),pct=Math.round(duo()?100*hits/S.total:100*S.uni/S.total);
  const team=duo()?(pct>=80?['Ein Hirn, zwei Körper','Ihr könntet auch einfach schweigen.']:pct>=55?['Eingespieltes Team','Die groben Macken kennt ihr voneinander.']:pct>=30?['Da geht noch was','Eine Münze hätte das mindestens genauso gut gekonnt.']:['Kennt ihr euch?','Stellt euch bitte nochmal vor.'])
   :S.uni>=S.total*.4?['Die Schafherde','Einer läuft los, alle hinterher. Sehr harmonisch, leicht gruselig.']:S.tie>=S.total*.3?['Das geteilte Königreich','Ihr könnt nicht mal zusammen Pizza bestellen.']:S.out>=S.total*.35?['Rudel mit Ausreißern','Immer steht einer allein da und findet das auch noch gut.']:['Die Debattierrunde','Einig seid ihr euch nur darin, dass die anderen spinnen.'];
- const h=!pts?team[0]:!mx?'Null Punkte für alle!':w.length===1?`${nm(w[0])} gewinnt!`:w.length===2?`${nm(w[0])} und ${nm(w[1])} vorn!`:'Gleichstand!';
+ const h=!pts||N===2?team[0]:!mx?'Null Punkte für alle!':w.length===1?`${nm(w[0])} gewinnt!`:w.length===2?`${nm(w[0])} und ${nm(w[1])} vorn!`:'Gleichstand!';
  html(`<h1 class="center" style="font-size:clamp(38px,12vw,62px)">${h}</h1>
-${duo()?`<div class="center"><p class="pct">0 %</p><p class="dark">${N===2?'so gut kennt ihr euch.':'richtig vorhergesagt.'} ${team[0]}: ${team[1]}</p></div>`:`<p class="dark center">${pts?team[0]+': ':''}${team[1]}</p>`}
+${duo()?`<div class="center"><p class="pct">0 %</p><p class="dark">${N===2?`so gut kennt ihr euch. ${team[1]}`:`richtig vorhergesagt. ${team[0]}: ${team[1]}`}</p></div>`:`<p class="dark center">${pts?team[0]+': ':''}${team[1]}</p>`}
 ${pts?`<div class="panel">${o.map(i=>`<div class="rk"><b>${S.sc[i]}</b><div><p class="big">${nm(i)}: ${pr[i][1]}</p><p>${pr[i][2]}</p></div></div>`).join('')}</div>`:`<div class="panel"><div class="rk"><b>${S.uni}</b><p>Mal wart ihr euch komplett einig.</p></div><div class="rk"><b>${S.tie}</b><p>Mal ging der Riss genau durch die Mitte.</p></div><div class="rk"><b>${S.out}</b><p>Mal stand jemand ganz allein da.</p></div>${S.abn?`<div class="rk"><b>${S.flip}</b><p>Mal hat ein Aber jemanden umgeworfen.</p></div>`:''}</div>`}
 ${S.hard?`<div class="panel"><p class="hint">${duo()?`Härteste Nuss, ${Math.max(2,Math.round(S.hard.s))} Sekunden gegrübelt`:`Am knappsten, ${S.hard.up} zu ${N-S.hard.up}`}</p><p class="big" style="font-size:22px">${esc(S.hard.q[0])}<br><span style="color:#c1121f">oder</span><br>${esc(S.hard.q[1])}</p></div>`:''}
 <button class="btn stick" data-a="again">${N===2?'Revanche':'Nochmal'}</button><button class="btn btn2" data-a="exit">Anderes Spiel</button>`);
@@ -593,6 +593,7 @@ root.addEventListener('click',e=>{if(moved){moved=false;return}const b=e.target.
  case'next':return next();
  case'more':S.ab.push(draw('eher.aber',ABER));S.abr=null;save();return aber(true);
  case'stay':case'fall':S.abr=D.a==='stay'?1:0;if(duo())S.st[chooser()][D.a]++;if(!S.abr)S.flip++;save();S.abr?sound.good():sound.bad();return aber(true);
+ case'zahl':if(S.ph!=='dist'||!S.vor)return;Object.assign(S,JSON.parse(S.vor));S.vor=null;S.sel=[];S.ph='count';save();return count();
  case'again':return neu(N===2?1-S.off:Math.floor(Math.random()*N));
  case'menu':ctx.save(null);return menu();
  case'exit':return ctx.exit()}});

@@ -57,7 +57,7 @@ const mic=(btn,input,hint)=>{const SR=window.SpeechRecognition||window.webkitSpe
 const micStop=()=>{rec?.abort();rec=null};
 const MIC='<svg class="mic" viewBox="0 0 24 24" width="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.500v3"/></svg>';
 
-const VERSION='2.6',BAU='31.12.2026, 01:25 (3cf45e)';
+const VERSION='2.7',BAU='31.12.2026, 01:38 (ddece0)';
 let players=store.get('players',[]),sel=[],cur=null,live=null,dazu=false;
 const cat={w:'',all:false,y:0,neu:true}; // Startseite merkt sich Filter und Stelle
 // Wer aussetzt, bleibt für den Abend draußen, bis der Name wieder angetippt wird
@@ -72,7 +72,7 @@ const passt=()=>{const h=document.documentElement,a=app();if(!a)return;h.classLi
  if(d<=2){if(scrollY)scrollTo(0,0);h.classList.add('fest')}else haften(a)};
 // Der Hauptknopf bleibt unten im Bild, wenn der Rest nicht passt. Aber nie über anderen Knöpfen, sonst trifft man daneben
 const haften=a=>{const k=[...a.querySelectorAll(':scope>.btn:not(.btn2),:scope>.foot,:scope>.nochmal')].at(-1);if(!k||a.matches('.home,.intro,.party'))return;k.classList.add('klebt');const sticky=getComputedStyle(k).position==='sticky',r=k.getBoundingClientRect(),y=scrollY;
- if([...a.querySelectorAll('button,input,select,textarea,a,canvas')].some(b=>{if(k.contains(b))return false;const q=b.getBoundingClientRect();return q.width&&q.bottom>r.top+3&&q.top<r.bottom-3&&q.right>r.left&&q.left<r.right})||!sticky)k.classList.add('los')};
+ if([...a.querySelectorAll('button,input,select,textarea,a,canvas')].some(b=>{if(k.contains(b)||b.matches('.pstand,[data-exit],.btn2[data-sie]'))return false;const q=b.getBoundingClientRect();return q.width&&q.bottom>r.top+3&&q.top<r.bottom-3&&q.right>r.left&&q.left<r.right})||!sticky)k.classList.add('los')};
 addEventListener('resize',()=>passt());addEventListener('toggle',()=>passt(),true);addEventListener('load',()=>passt(),true);document.fonts?.ready.then(()=>passt());
 // „So geht’s“ als eigenes Fenster
 const soGehts='<button class="btn2 sg" data-regeln>So geht’s</button>';
@@ -199,7 +199,7 @@ const stopp=()=>{if(live){live.dead=true;live.timers.forEach(t=>t.stop());live.o
 // Endbild jedes Spiels: neben „Nochmal“ das Zahnrad, darüber bei laufender Party der Stand
 function schlussbild(k){if(k.closest('.nochmal'))return;const w=document.createElement('div'),z=document.createElement('button');w.className='nochmal';z.className='zahn';z.innerHTML=ZAHN;z.setAttribute('aria-label','Einstellungen ändern');z.onclick=e=>{e.stopPropagation();sound.tap();live?.nochmal(false)};
  if(getComputedStyle(k).position==='sticky')w.classList.add('haft');k.style.position='static';k.before(w);w.append(k,z);
- if(party?.l.length){const t=tabelle(party);if(t.length){const b=document.createElement('button');b.className='pstand';b.innerHTML=`<b>Party</b><span>${t.slice(0,4).map(a=>`${esc(a.n)} ${a.x}`).join(', ')}</span>`;b.onclick=e=>{e.stopPropagation();sound.tap();stopp();partySeite()};w.before(b)}}}
+ if(party?.l.length){const t=tabelle(party);if(t.length){const b=document.createElement('button');b.className='pstand';b.innerHTML=`<b>Party</b><span>${t.slice(0,5).map(a=>`${esc(a.n)} ${a.x}`).join(', ')}</span>`;b.onclick=e=>{e.stopPropagation();sound.tap();stopp();partySeite()};w.before(b)}}}
 function clear(){micStop();$('.meldung')?.remove();stopp();
  const o=app(),n=document.createElement('main');n.id='app';o.replaceWith(n);scrollTo(0,0);let head='',ended=false;$('dialog.regeln')?.close();
  new MutationObserver(()=>{const h=n.querySelector('h1,h2'),t=h?.textContent||'';if(h&&t!==head){head=t;fx.pop(h)}

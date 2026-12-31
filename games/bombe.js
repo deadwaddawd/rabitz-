@@ -484,7 +484,7 @@ start(ctx){
   if(S.leben){const w=alive()[0];o=[w,...[...S.raus].reverse()];kopf=`<h1>${name(w)}</h1><p>gewinnt und hat noch alle Finger.</p>`}
   else{o=P.map(p=>p.i).sort((a,b)=>S.fehl[a]-S.fehl[b]);const w=o.filter(i=>S.fehl[i]===S.fehl[o[0]]);kopf=w.length===P.length?'<h1>Gleichstand</h1><p>Alle gleich rußig.</p>':`<h1 style="${w.length>1?'font-size:clamp(32px,9vw,46px)':''}">${w.length>3?w.length+' Leute vorn':w.map(name).join(', ')}</h1><p>${w.length>1?'gewinnen':'gewinnt'} mit den wenigsten Strichen.</p>`}
   ctx.ergebnis(P.map(p=>S.leben?-o.indexOf(p.i):-S.fehl[p.i]));
-  setz(`<div class="center" style="display:grid;gap:8px"><div style="height:130px">${bombe(false)}</div>${kopf}${DUO&&S.siege[0]+S.siege[1]>1?`<p><b>Siege: ${name(0)} ${S.siege[0]}, ${name(1)} ${S.siege[1]}</b></p>`:''}</div>${liste(o)}<div style="flex:1"></div><div class="fuss"><button class="btn" data-a="nochmal">${DUO?'Revanche':'Nochmal'}</button><button class="btn btn2" data-a="raus" style="min-height:50px">Anderes Spiel</button></div>`)}
+  setz(`<div class="center" style="display:grid;gap:8px"><div style="height:${innerHeight<620&&P.length>2?0:130}px;overflow:hidden">${bombe(false)}</div>${kopf}${DUO&&S.siege[0]+S.siege[1]>1?`<p><b>Siege: ${name(0)} ${S.siege[0]}, ${name(1)} ${S.siege[1]}</b></p>`:''}</div>${liste(o)}<div style="flex:1"></div><div class="fuss"><button class="btn" data-a="nochmal">${DUO?'Revanche':'Nochmal'}</button><button class="btn btn2" data-a="raus" style="min-height:50px">Anderes Spiel</button></div>`)}
 
  const frisch=()=>{S.fehl=P.map(()=>0);S.raus=[];S.runde=1};
  // Wer dran war, fängt an. Ist die Person raus, dann die nächste im Kreis.

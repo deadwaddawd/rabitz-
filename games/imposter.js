@@ -489,9 +489,9 @@ ${own.length?`<div class="chips">${own.map((o,i)=>`<button class="chip" data-del
  }
  function vote(keep){
   const k=S.imp.length;
-  html(`<h2>Wer ist der Imposter?</h2><p>Auf drei zeigen alle. Tippt an, wer die meisten Stimmen hat${k>1?` (bis zu ${k})`:''}.</p>
+  html(`<h2>Wer ist der Imposter?</h2><p>${S.noch===(S.rnd||1)?'<b>Letzte Chance:</b> Redet kurz und stimmt nochmal ab. Bei Gleichstand entkommt der Imposter.':`Auf drei zeigen alle. Tippt an, wer die meisten Stimmen hat${k>1?` (bis zu ${k})`:''}.`}</p>
 <div class="im-sus">${pl.map((p,i)=>`<button data-sus="${i}" style="--c:${p.color}" aria-pressed="${S.picks.includes(i)}">${esc(p.name)}</button>`).join('')}</div>
-<div class="im-stick"><button class="btn" data-a="reveal" ${S.picks.length?'':'disabled'}>Enthüllen</button></div><button class="link" data-a="none">Keine Einigung</button>`,keep);
+<div class="im-stick"><button class="btn" data-a="reveal" ${S.picks.length?'':'disabled'}>Enthüllen</button></div><button class="link" data-a="none">${S.noch===(S.rnd||1)?'Wieder keine Einigung':'Gleichstand, nochmal abstimmen'}</button>`,keep);
  }
  const caught=()=>S.picks.filter(i=>S.imp.includes(i));
  function reveal(){
@@ -534,7 +534,7 @@ ${S.shown?'<p class="center"><b>Richtig geraten?</b></p><div class="row"><button
  const act={deal,own:()=>go('own'),set:()=>go('set'),talk:()=>go('talk'),peek:()=>go('peek'),
   next(){if(S.back)return go('talk',{back:null});if(S.di<n-1)go('deal',{di:S.di+1});else go('talk')},
   disc(){S.ph='disc';S.left=S.min*60;save();stop();disc(true)},
-  vote:()=>go('vote'),reveal:()=>go('reveal',{ri:0}),none:()=>{S.picks=[];finish(false)},
+  vote:()=>go('vote'),reveal:()=>go('reveal',{ri:0}),none:()=>{S.picks=[];if(S.noch!==(S.rnd||1)){S.noch=S.rnd||1;save();sound.tick();return vote()}S.noch=0;finish(false)},
   rnext(){if(S.ri<S.picks.length-1)go('reveal',{ri:S.ri+1});else if(caught().length)go('guess',{shown:false});else finish(false)},
   show:()=>go('guess',{shown:true}),right:()=>finish(true),wrong:()=>finish(false),end:()=>go('end'),again:()=>ctx.again(),exit:()=>ctx.exit()};
  root.addEventListener('click',e=>{

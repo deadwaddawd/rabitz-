@@ -91,7 +91,7 @@ const ICON={
 
 Rabatz.register({id:'kritzeln',daten:()=>[['Begriffe',WORDS.map((l,i)=>['kritzeln.w'+i,l])],['Sonderregeln',[['kritzeln.rule',Object.keys(RULE)]]]],title:'Kritzeln',tag:'Schnell gemalt, laut geraten, selten erkannt.',min:2,max:8,
 color:'#8fd3ff',ink:'#06263d',accent:'#e0245e',on:'#ffffff',
-rules:['Wer malt, sucht sich heimlich einen von drei Begriffen aus. Schwere bringen euch beiden mehr Punkte, wenn es jemand errät.','Handy hinlegen, mit dem Finger malen. Die anderen raten laut drauflos.','Reden, Buchstaben und Zahlen sind beim Malen verboten.','Schnell erraten gibt bis zu 2 Punkte extra. Bleibt es zu zweit unerraten, verliert der Maler 1 Punkt.','Manchmal funkt eine Sonderregel dazwischen. Am Ende hängen alle Bilder in der Galerie.'],
+rules:['Wer malt, sucht sich heimlich einen von drei Begriffen aus. Schwere bringen euch beiden mehr Punkte, wenn es jemand errät.','Handy hinlegen, mit dem Finger malen. Die anderen raten laut drauflos.','Reden, Buchstaben und Zahlen sind beim Malen verboten.','Schnell erraten gibt bis zu 2 Punkte extra. Zu zweit sammelt ihr gemeinsam und holt euch Medaillen.','Manchmal funkt eine Sonderregel dazwischen. Am Ende hängen alle Bilder in der Galerie.'],
 art:`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M20 38l128-14 16 142-128 14z" fill="#fff" stroke="#06263d" stroke-width="5" stroke-linejoin="round"/><path d="M42 74c10-26 34-24 30-4s-28 22-18 4 40-20 38 0-18 24-8 8 24-10 22 4" fill="none" pathLength="1" class="m" style="--a:m-malt;stroke-dasharray:1;--d:7s;--w:-6s" stroke="#1b5fd9" stroke-width="7" stroke-linecap="round"/><path d="M46 152c14-22 24 8 36-10s16 6 28-12" fill="none" pathLength="1" class="m" style="--a:m-malt;stroke-dasharray:1;--d:7s;--w:-4.4s" stroke="#e0245e" stroke-width="9" stroke-linecap="round"/><g class="m" style="--t:translate(-9px,4px) rotate(3deg);--o:110px 150px;--d:1.7s"><g transform="rotate(38 140 96)" stroke="#06263d" stroke-width="5" stroke-linejoin="round"><path d="M116 32q0-16 24-16t24 16v14h-48z" fill="#e0245e"/><path d="M116 44h48v16h-48z" fill="#dfe8ee"/><path d="M116 60h48v72h-48z" fill="#ffc800"/><path d="M116 132h48l-24 42z" fill="#ffe0b8"/><path d="M132 160h16l-8 14z" fill="#06263d"/><g stroke="none" fill="#06263d"><circle cx="130" cy="82" r="5"/><circle cx="150" cy="82" r="5"/><path d="M126 96h28q-2 18-14 18t-14-18z"/></g><path d="M133 108q7-6 14 0-3 5-7 5t-7-5z" fill="#e0245e" stroke="none"/><path d="M116 92q-22 2-20 22M164 92q20-6 18-26" fill="none" stroke-linecap="round"/></g></g></svg>`,
 start(ctx){
  if(!document.getElementById('g-kritzeln-css')){const s=document.createElement('style');s.id='g-kritzeln-css';s.textContent=css;document.head.append(s)}
@@ -172,7 +172,7 @@ start(ctx){
  act.on=()=>{if(D&&!T)run()};
  act.hit=()=>{if(!D||D.stop)return;const a=artist();hold(two?`<h2>Stimmt es wirklich?</h2><button class="btn" data-a="won" data-v="${1-a}">Ja, ${nm(1-a)} hat’s!</button><button class="btn2" data-a="on">Nein, weitermalen</button>`
   :`<h2>Wer hat’s erraten?</h2><div class="g-k-names">${P.map((p,i)=>i===a?'':`<button data-a="won" data-v="${i}" style="--c:${p.color}">${nm(i)}</button>`).join('')}</div><button class="btn2" data-a="on">Doch keiner, weitermalen</button>`)};
- act.quit=()=>{if(!D||D.stop)return;hold(`<h2>Wirklich aufgeben?</h2>${two?`<p>Kostet ${nm(artist())} 1 Punkt.</p>`:''}<button class="btn" data-a="lost">Ja, auflösen</button><button class="btn2" data-a="on">Nein, weitermalen</button>`)};
+ act.quit=()=>{if(!D||D.stop)return;hold(`<h2>Wirklich aufgeben?</h2>${two?`<p>Dann gibt es für dieses Bild keine Punkte.</p>`:''}<button class="btn" data-a="lost">Ja, auflösen</button><button class="btn2" data-a="on">Nein, weitermalen</button>`)};
  act.won=v=>{sound.good();buzz(80);done(+v,S.left/S.o.sec)};
  act.lost=()=>{sound.bad();done(null,0)};
  act.col=v=>{if(D){D.col=+v;D.marks()}};act.wid=v=>{if(D){D.wid=+v;D.marks()}};
@@ -184,20 +184,22 @@ start(ctx){
 
  /* Auflösung */
  function done(who,frac){if(S.phase!=='draw')return;D?.finish(true);const a=artist(),g=P.map(()=>0),bonus=frac>=2/3?2:frac>=1/3?1:0;
-  if(who!==null){g[who]=S.p+bonus;g[a]=S.p}else if(two)g[a]=-1;
-  g.forEach((x,i)=>S.pt[i]+=x);S.last={who,g,bonus};
+  if(who!==null){g[who]=S.p+bonus;g[a]=S.p}
+  g.forEach((x,i)=>S.pt[i]+=x);S.last={who,g,bonus,a,f:frac>=2/3?2:frac>=1/3?1:0};
   S.gal.push({w:S.w,p:S.p,by:a,who,r:S.rule,a:S.pic.a,s:squeeze(visible(S.pic.s),16e3)});
   S.pic=S.w=S.rule=null;S.phase='result';save();result(true)}
  function result(pop){const q=S.gal.at(-1),l=S.last,end=S.turn+1>=total(),FAIL=['Das hat keiner erkannt.','Moderne Kunst, offenbar.','Hängt es trotzdem auf.','Im Kopf sah es besser aus.','Mutig war es jedenfalls.'];
   show(`<div class="center"><p>Das war</p><h2 class="${pop?'g-k-pop':''}">${esc(q.w)}</h2></div><canvas class="g-k-sheet" role="img" aria-label="Bild von ${nm(q.by)}: ${esc(q.w)}"></canvas>
-<p class="center"><b>${q.who===null?FAIL[S.turn%FAIL.length]:`${nm(q.who)} hat’s erraten!`}</b><br>${l.g.map((x,i)=>x?`${nm(i)} ${signed(x)}`:'').filter(Boolean).join(', ')||'Keine Punkte'}${l.bonus?` (davon ${l.bonus} fürs Tempo)`:''}</p>${score()}<div data-gap style="flex:1"></div><button class="btn" data-a="next">${end?'Zur Siegerehrung':`${nm((S.first+S.turn+1)%N)} ist dran`}</button>`);
+<p class="center"><b>${q.who===null?FAIL[S.turn%FAIL.length]:`${nm(q.who)} hat’s erraten!`}</b><br>${l.g.map((x,i)=>x?`${nm(i)} ${signed(x)}`:'').filter(Boolean).join(', ')||'Keine Punkte'}${l.bonus?` (davon ${l.bonus} fürs Tempo)`:''}</p>${two?`<p class="center"><b>Zusammen ${S.pt[0]+S.pt[1]} Punkte</b></p>`:score()}<div data-gap style="flex:1"></div><button class="btn" data-a="next">${end?'Zur Siegerehrung':`${nm((S.first+S.turn+1)%N)} ist dran`}</button><button class="link" data-a="falsch">Vertippt? Ändern</button>`);
   const cv=$('canvas'),rest=[...el.children].reduce((a,x)=>a+(x===cv?0:(x.dataset.gap===''?0:x.offsetHeight)+16),0);
-  const h=Math.max(210,innerHeight-el.getBoundingClientRect().top-scrollY-rest-60);paint(cv,q.s,setup(cv,Math.floor(Math.min(el.clientWidth-38,h/q.a)),q.a))}
+  const h=Math.max(innerHeight<600?120:210,innerHeight-el.getBoundingClientRect().top-scrollY-rest-60);paint(cv,q.s,setup(cv,Math.floor(Math.min(el.clientWidth-38,h/q.a)),q.a))}
+ act.falsch=()=>{const l=S.last;show(`<h2 class="center">Wer hat es erraten?</h2><div class="g-k-names">${P.map((p,i)=>i===l.a?'':`<button data-a="richtig" data-v="${i}" style="--c:${p.color}">${nm(i)}</button>`).join('')}</div><button class="btn2" data-a="richtig" data-v="-1">Niemand</button>`)};
+ act.richtig=v=>{const l=S.last,q=S.gal.at(-1);if(S.phase!=='result')return;l.g.forEach((x,i)=>S.pt[i]-=x);const w=+v<0?null:+v,g=P.map(()=>0);l.bonus=w===null?0:l.f;if(w!==null){g[w]=q.p+l.bonus;g[l.a]=q.p}g.forEach((x,i)=>S.pt[i]+=x);l.g=g;l.who=q.who=w;save();result()};
  act.next=()=>{if(S.phase!=='result')return;S.turn++;if(S.turn>=total()){S.phase='end';save();finale(true)}else{deal();next()}};
 
  /* Ende mit Galerie */
- function finale(snd){const m=Math.max(...S.pt),w=P.map((p,i)=>i).filter(i=>S.pt[i]===m);if(snd)sound.good();ctx.ergebnis(m>0?[...S.pt]:null);
-  show(`<div class="center" ${m>0?'':'data-still'}><h1>${w.length===1?`${nm(w[0])} gewinnt!`:'Unentschieden!'}</h1><p>${w.length===1?`Mit ${dat(m)} an der Spitze.`:`${w.map(nm).join(' und ')} mit je ${dat(m)}.`}</p></div>${score()}
+ function finale(snd){const m=Math.max(...S.pt),w=P.map((p,i)=>i).filter(i=>S.pt[i]===m),sum=S.pt.reduce((a,b)=>a+b,0),voll=S.gal.reduce((a,q)=>a+2*q.p+2,0),med=['Gold','Silber','Bronze'].find((_,i)=>sum/voll>=[.7,.45,.25][i]);if(snd)sound.good();ctx.ergebnis(m>0&&!two?[...S.pt]:null);
+  show(`<div class="center" ${m>0?'':'data-still'}><h1>${two?med?med+'!':'Kunst ist schwer':w.length===1?`${nm(w[0])} gewinnt!`:'Unentschieden!'}</h1><p>${two?`Zusammen ${sum} von ${voll} möglichen Punkten.`:w.length===1?`Mit ${dat(m)} an der Spitze.`:`${w.map(nm).join(' und ')} mit je ${dat(m)}.`}</p></div>${two?'':score()}
 <button class="btn" data-a="again">Nochmal</button><button class="btn btn2" data-a="exit">Anderes Spiel</button>
 <h2>Eure Galerie</h2><p>Tippt ein Bild an, dann malt es sich nochmal von selbst.</p><div class="g-k-gal">${S.gal.map((q,i)=>`<button data-a="open" data-v="${i}"><canvas class="g-k-sheet"></canvas><b>${esc(q.w)}</b>von ${nm(q.by)}${q.r?`, ${RULE[q.r][0]}`:''}<br>${q.who===null?'nicht erraten':`erraten von ${nm(q.who)}`}</button>`).join('')}</div>`);
   const w2=Math.floor((el.clientWidth-32-12)/2)-6;el.querySelectorAll('.g-k-gal canvas').forEach((c,i)=>{const q=S.gal[i];paint(c,q.s,setup(c,w2,q.a))})}

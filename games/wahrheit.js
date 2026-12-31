@@ -881,12 +881,12 @@ ${pl.map((p,i)=>{const m=mid(i),a=m-step/2,z=m+step/2,flip=((m%360)+360)%360>=18
   if(an){sound.pop();if(l<2)R.fx.shake(t)}else R.beep(300,90,'triangle',.12);$('[data-a=nweiter]').textContent=nieBtn()}
 
  // ----- Ergebnis -----
- function end(){const wop=S.o.mode==='wop',v=wop?S.pts:S.f,max=Math.max(...v),win=pl.filter(p=>v[p.i]===max),names=win.map(p=>esc(p.name));ctx.ergebnis(max?[...v]:null);
+ function end(){const wop=S.o.mode==='wop',v=wop?S.pts:S.f,max=Math.max(...v),win=pl.filter(p=>v[p.i]===max),names=win.map(p=>esc(p.name));const fair=!wop||new Set(S.turns).size===1||S.o.zuege&&total()>=S.o.zuege*n;ctx.ergebnis(max&&wop&&fair?[...v]:null);
   const all=win.length===n,list=names.length>1?names.slice(0,-1).join(', ')+' und '+names.at(-1):names[0];
   const head=all?'Unentschieden!':win.length>1?'Ihr gewinnt!':`${list} gewinnt!`;
   const sub=wop?(max?'Mutig, ehrlich oder beides. Respekt.':'Alle haben gekniffen. Auch eine Leistung.'):all?'Gleich viele Finger. Ihr seid euch erschreckend ähnlich.':'Die meisten Finger übrig. Brav gewesen oder gut gelogen?';
   const unit=x=>wop?(x===1?'1 Punkt':x+' Punkte'):x+' Finger';
-  show(`<div class="center"><h1 style="font-size:clamp(34px,10.500vw,52px)">${head}</h1>${win.length>1&&!all?`<p class="big" style="font-size:24px;margin-top:8px">${list}</p>`:''}<p style="margin-top:8px">${sub}</p></div>
+  show(`<div class="center"><h1 style="font-size:clamp(34px,10.500vw,52px)">${head}</h1>${win.length>1&&!all?`<p class="big" style="font-size:24px;margin-top:8px">${list}</p>`:''}<p style="margin-top:8px">${sub}</p>${wop&&!fair?'<p class="hint">Nicht alle waren gleich oft dran. Darum gibt es keine Partypunkte.</p>':''}</div>
 <div class="rank">${[...pl].sort((a,b)=>v[b.i]-v[a.i]).map(p=>`<div style="--c:${p.color}"><b>${1+v.filter(x=>x>v[p.i]).length}.</b><span>${esc(p.name)}</span><b>${unit(v[p.i])}</b></div>`).join('')}</div>
 <div class="stick"><button class="btn" data-a="nochmal">${duo?'Revanche':'Nochmal'}</button><button class="btn2" data-a="raus" style="width:100%">Anderes Spiel</button></div>`)}
 
@@ -913,7 +913,7 @@ ${pl.map((p,i)=>{const m=mid(i),a=m-step/2,z=m+step/2,flip=((m%360)+360)%360>=18
    case'weiter':next();break;
    case'nweiter':nweiter();break;
    case'nskip':newNie();save();nie();nieFlip();break;
-   case'ende':if(S.did){S.did.forEach(i=>S.f[i]--);S.did=[]}S.ph='end';save();render();break;
+   case'ende':if(S.did){S.did.forEach(i=>S.f[i]--);S.did=[]}if(S.ph==='pick'&&S.o.mode==='wop')S.turns[S.cur]--;S.ph='end';save();render();break;
    case'nochmal':ctx.neu();los();break;
    
    case'raus':ctx.exit();break}});

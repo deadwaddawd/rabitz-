@@ -592,7 +592,7 @@ ${S.m===0?`<div class="chips">${[{id:'mix',name:'Bunt gemischt'},...PACKS].map(p
 
  // ---------- Ergebnis ----------
  function ende(){
-  const ok=S.log.filter(l=>l.ok).length,all=S.log.length||1,pct=Math.round(ok/all*100),u=URTEIL[S.m].find(x=>pct>=x[0]);ctx.ergebnis(S.m===0?[hits(0),hits(1)]:null);
+  const ok=S.log.filter(l=>l.ok).length,all=S.log.length||1,pct=Math.round(ok/all*100),u=URTEIL[S.m].find(x=>pct>=x[0]);ctx.ergebnis(null);
   let stat,list;
   if(S.m===0){
    const h=[hits(0),hits(1)],d=h[0]-h[1];
@@ -616,6 +616,6 @@ ${top.length?`<div class="panel"><h3>Die überraschendsten Antworten</h3><ul cla
 
 Rabatz.register({id:'koepfe',daten:()=>[['Fragen',PACKS.map(p=>['koepfe.'+p.id,p.list])],['Gedankenworte',[['koepfe.wort',WORT]]],['Entweder oder',[['koepfe.oder',ODER]]]],title:'Zwei Köpfe',tag:'Wie gut kennt ihr euch wirklich? Findet es heraus.',min:2,max:2,
  color:'#f5c2e0',ink:'#3b0a2a',accent:'#3b0a2a',on:'#ffffff',art:ART,
- rules:['„Kennst du mich?“: Du beantwortest heimlich fünf Fragen über dich. Der andere Kopf tippt, was du genommen hast.','Danach löst ihr gemeinsam Frage für Frage auf.','„Gleicher Gedanke“: Das Handy liegt zwischen euch, beide wählen gleichzeitig ein Wort. Absprechen verboten.','Gleiche Wahl gibt einen Punkt fürs Team.','Am Ende erfahrt ihr, wie gut eure Verbindung ist.'],
+ rules:['„Kennst du mich?“: Du beantwortest heimlich fünf Fragen über dich. Der andere Kopf tippt, was du genommen hast.','Danach löst ihr gemeinsam Frage für Frage auf. Jeder Treffer zählt für euch beide.','„Gleicher Gedanke“: Das Handy liegt zwischen euch, beide wählen gleichzeitig ein Wort. Absprechen verboten.','Gleiche Wahl gibt einen Punkt fürs Team.','Am Ende erfahrt ihr, wie gut eure Verbindung ist.'],
  start});
 })();
