@@ -99,7 +99,107 @@ Lieber zu spät als nie
 Das ist mein Handtuch
 Vampire mögen keinen Knoblauch
 Sag niemals nie
-Zum Nachtisch gibt es Pudding`.split('\n');
+Zum Nachtisch gibt es Pudding
+Der Hamster plant einen Ausbruch
+Wir haben kein Brot mehr
+Meine Tante sammelt Gartenzwerge
+Zieh dir eine Jacke an
+Das Krokodil putzt Zähne
+Heute koche ich nichts
+Ein Döner mit allem
+Die Katze hat gewonnen
+Wer hat an der Uhr gedreht
+Bitte nicht auf den Teppich
+Mein Bett vermisst mich
+Der Clown hat Urlaub
+Rote Ampel, grüne Welle
+Schokolade ist auch Gemüse
+Nachts sind alle Katzen grau
+Der Computer sagt nein
+Ich habe es dir gesagt
+Die Möwe hat mein Fischbrötchen
+Alle Vögel sind schon da
+Morgen räume ich auf
+Der Schrank passt nicht rein
+Vier Käse auf einer Pizza
+Das Faultier hat es eilig
+Mama, mir ist schlecht
+Sind wir bald da
+Der Kuchen ist noch heiß
+Ein Zwerg fährt Bagger
+Mein Handy ist im Klo
+Die Banane ist krumm
+Unter dem Bett wohnt jemand
+Papa tanzt wie ein Roboter
+Der Regenschirm ist im Bus
+Hast du mal Feuer
+Ich glaube, es hackt
+Zwei Eier im Glas
+Die Zahnfee macht Überstunden
+Der Esel nennt sich zuerst
+Kein Bier vor vier
+Bring bitte Milch mit
+Das Pferd frisst keinen Salat
+Eine Giraffe im Cabrio
+Ich bin gleich da
+Der Mülleimer ist voll
+Wackelpudding am Montag
+Meine Schwester ist schuld
+Der Vulkan hat Husten
+Schalte bitte den Ton aus
+Sonnencreme nicht vergessen
+Das Monster will kuscheln
+Da ist ein Haar in der Suppe
+Der Pilot sucht seinen Hut
+Noch ein Stück Torte
+Ich kündige im Sommer
+Die Schnecke überholt links
+Lass das, ich hasse das
+Der Lehrer hat verschlafen
+Ein Schwein in Gummistiefeln
+Mein Zeh tut weh
+Achtung, die Türen schließen
+Wir sind die Guten
+Der Kaktus umarmt niemanden
+Gute Nacht, Marie
+Das Radio lügt
+Eine Ente im Schwimmbad
+Der Chef singt Schlager
+Pass auf die Stufe auf
+Vor dem Essen Hände waschen
+Der Pirat hat Heimweh
+Mir ist so heiß
+Oma hat den Schlüssel
+Das Eis schmilzt
+Ich will ein Autogramm
+Der Zauberer hat Schluckauf
+Heute bleibt die Küche kalt
+Die Spinne wohnt jetzt hier
+Rate mal, wer kommt
+Der Roboter braucht Liebe
+Flieg nicht so hoch
+Knoblauch hilft gegen alles
+Das Hemd ist zu klein
+Wo ist der Ausgang
+Ein Fisch auf dem Fahrrad
+Ich habe den Faden verloren
+Die Brezel hat keine Ohren
+Der Bademeister pfeift
+Bitte lächeln
+Zehn kleine Kobolde
+Der Ofen ist noch an
+Alles hat ein Ende
+Mein Nachbar übt Trompete
+Der Bär will Honig
+Tauschst du dein Pausenbrot
+Die Lampe flackert
+Das war nicht abgemacht
+Ein Ritter ohne Pferd
+Ich gehe nie wieder raus
+Der Koch isst Fertigpizza
+Zurück an die Arbeit
+Wer kommt mit ins Kino
+Die Pommes sind versalzen`.split('\n');
 const G='.g-rueckwaerts';
 document.head.append(Object.assign(document.createElement('style'),{textContent:`
 ${G} .rw-satz{background:#fff;color:#1c0a12;border-radius:18px;padding:20px;text-align:center}

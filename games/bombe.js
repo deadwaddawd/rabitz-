@@ -372,9 +372,9 @@ start(ctx){
  if(!S.modi.length)S.modi=['kat'];
  S.wirbel??=alt.wirbel!==false;S.dran??=Math.floor(Math.random()*P.length);S.richt=S.richt===-1?-1:1;S.siege??=P.map(()=>0);
  const DUO=P.length===2;
- let T=null,tk=0,rt=0,wl=null,weg=0,offen=false,da=0;
+ let T=null,tk=0,rt=0,weg=0,offen=false,da=0;
  const lebt=i=>!S.leben||S.fehl[i]<S.leben,alive=()=>P.map(p=>p.i).filter(lebt);
- const stop=()=>{clearTimeout(tk);clearTimeout(at);puls?.cancel();puls=null;halt=false;clearTimeout(rt);T?.stop();T=null;try{wl?.release()}catch{}wl=null};
+ const stop=()=>{clearTimeout(tk);clearTimeout(at);puls?.cancel();puls=null;halt=false;clearTimeout(rt);T?.stop();T=null;};
  const setz=(h,live)=>{R.classList.toggle('live',!!live);da=performance.now();R.innerHTML=h;scrollTo(0,0)};
  const go=p=>{stop();S.phase=p;save();({setup,bereit,wer,stand,ende})[p]()};
  ctx.onEnd(()=>{stop();clearTimeout(weg);document.removeEventListener('visibilitychange',sicht);document.removeEventListener('click',draussen)});
@@ -414,7 +414,7 @@ start(ctx){
   if(DUO)R.querySelector('.tb').classList.toggle('hoch',S.dran===1)}
 
  // Hitze und Tempo folgen einer eigenen Zufallskurve mit Fehlalarmen und verraten nichts über die echte Restzeit.
- let t0=0,tau=1,seite=0,alarmAb=0,alarmBis=0,angst=false,puls=null,halt=false,at=0;
+ let t0=0,tau=1,seite=0,schlag=0,alarmAb=0,alarmBis=0,angst=false,puls=null,halt=false,at=0;
  const ruhig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
  const planAlarm=t=>{alarmAb=t+3500+Math.random()*13000;alarmBis=alarmAb+1800+Math.random()*2200};
  const FARBE=[[198,241,53],[255,212,0],[255,146,31],[255,90,31]];
@@ -424,7 +424,7 @@ start(ctx){
   const al=n>=alarmAb,h=al?.97:.8*(1-Math.exp(-(n-t0)/1000/tau));
   if(angst&&!al){beep(300,260,'sine',.12);gesicht(b,3)}// puh, Fehlalarm
   angst=al;b.classList.toggle('angst',al);b.classList.toggle('warm',h>.42);R.querySelector('.glut').style.backgroundColor=farbe(h);puls?.updatePlaybackRate(.7+h*.8);
-  beep((seite?880:660)*(1+h*.15),45,'square',.08);b.classList.toggle('li',!seite);b.classList.toggle('re',!!seite);
+  sound.lunte(schlag++,h);b.classList.toggle('li',!seite);b.classList.toggle('re',!!seite);
   if(!ruhig())b.querySelector('svg').animate([{transform:'scale(1)'},{transform:'scale(1.045)'},{transform:'scale(1)'}],{duration:170,easing:'ease-out'});
   tk=setTimeout(ticken,(1000-770*h)*(.94+Math.random()*.12))}
 
@@ -435,7 +435,7 @@ start(ctx){
   if(!ruhig())puls=R.querySelector('.puls').animate([{opacity:.08},{opacity:.5},{opacity:.08}],{duration:1500,iterations:Infinity,easing:'ease-in-out'});
   const [a,z]=DAUER[S.dauer];t0=performance.now();tau=(a+z)/2*(.35+Math.random()*.6);planAlarm(t0);ruheBis=t0+7000;
   T=ctx.timer(a+Math.random()*(z-a),null,knall);ticken();
-  navigator.wakeLock?.request('screen').then(w=>{if(T&&!ctx.dead)wl=w;else w.release()}).catch(()=>{})}
+}
 
  const gesicht=(b,r)=>{b.classList.remove('r1','r2','r3');b.classList.add('r'+r);clearTimeout(rt);rt=setTimeout(()=>b.classList.remove('r'+r),650)};
  const huepf=()=>{const b=R.querySelector('.tb');if(!ruhig())b.firstElementChild.animate([{transform:'none'},{transform:'scale(1.12,.84)',offset:.2},{transform:'translateY(-34px) scale(.93,1.09) rotate(-7deg)',offset:.5},{transform:'scale(1.08,.9)',offset:.82},{transform:'none'}],{duration:430,easing:'ease-out'});return b};
@@ -461,7 +461,7 @@ start(ctx){
  function knall(){
   // Einmal pro Runde Gnadenfrist, falls die Bombe gerade erst weitergegeben wurde
   if(!frist&&performance.now()-letzterTipp<900){frist=true;T=ctx.timer(1+Math.random(),null,knall);return}
-  stop();treffer(S.dran);S.phase='stand';save();sound.boom();beep(70,900,'sawtooth',.25);setTimeout(()=>beep(45,1100,'sawtooth',.2),160);buzz([400,90,600]);
+  stop();treffer(S.dran);S.phase='stand';save();sound.boom();buzz([400,90,600]);
   const zack=(r,q,n)=>Array.from({length:n*2},(_,i)=>{const a=Math.PI*i/n,l=i%2?q:r*(i%4?1:.86);return (Math.sin(a)*l).toFixed(1)+','+(Math.cos(a)*l).toFixed(1)}).join(' ');
   const o=document.createElement('div');o.className='bumm';o.setAttribute('role','alert');o.innerHTML=`<svg viewBox="-100 -100 200 200" aria-hidden="true"><polygon points="${zack(100,62,14)}" fill="#12180a"/><polygon points="${zack(82,50,14)}" fill="#ffd400"/><polygon points="${zack(56,36,11)}" fill="#fff"/></svg><p class="big">BUMM!</p>${'<i></i>'.repeat(26)}`;
   R.append(o);if(!ruhig())o.querySelectorAll('i').forEach((e,k)=>{const a=k/26*Math.PI*2+Math.random()*.3,l=.45+Math.random()*.6,x=Math.sin(a)*innerWidth*l,y=-Math.cos(a)*innerHeight*l*.75,g=14+Math.random()*38;

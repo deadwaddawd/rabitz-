@@ -122,14 +122,14 @@ function start(ctx){
  let S=ctx.saved,act={},arm='',at=null,locked=0;
  const save=()=>ctx.save(S);
  el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||ctx.dead)return;act[b.dataset.a]?.(+b.dataset.v,b)});
- const show=(html,a)=>{act=a;el.classList.toggle('eng',!!S?.tries&&['turn','hint'].includes(S.ph)&&Math.max(S.tries[0].length,S.tries[1].length)>1);el.innerHTML=html;scrollTo(0,0)};
- const shared=()=>S.o.mode===1;
+ const show=(html,a)=>{act=a;el.classList.toggle('eng',!!S?.tries&&['turn','hint'].includes(S.ph)&&Math.max(S.all?.length||0,...S.tries.map(t=>t.length))>1);el.innerHTML=html;scrollTo(0,0)};
+ const shared=()=>S.o.mode>0,coop=()=>S.o.mode===2,M=()=>S.wins.length;
  // An welchem Tresor arbeitet Person p, und welche Versuchsliste gehört dazu
  const target=p=>shared()?2:1-p,codeFor=p=>shared()?S.codes[0]:S.codes[1-p];
  const known=p=>S.o.len&&S.rev[p]?S.rev[p]:{};
  const blank=p=>Array.from({length:S.o.len},(_,i)=>known(p)[i]??null);
  const rnd=()=>{if(S.o.dup)return Array.from({length:S.o.len},()=>Math.floor(Math.random()*6));return Rabatz.shuffle([0,1,2,3,4,5]).slice(0,S.o.len)};
- const lim=()=>LIMIT[S.o.len],solved=p=>S.tries[p].some(t=>t.ok);
+ const lim=()=>coop()?LIMIT[S.o.len]-1:LIMIT[S.o.len],solved=p=>S.tries[p].some(t=>t.ok);
  // Freies Feld für das nächste Symbol
  const slot=d=>at!=null&&d[at]==null?at:d.indexOf(null);
  const put=(d,k)=>{const i=slot(d);if(i<0||(!S.o.dup&&d.includes(k)))return false;d[i]=k;at=null;beep(520,60,'triangle',.1);return true};
@@ -137,23 +137,24 @@ function start(ctx){
  const pal=d=>`<div class="pal">${SYM.map((s,k)=>`<button data-a="sym" data-v="${k}" aria-label="${s.n}" ${!d.includes(null)||(!S.o.dup&&d.includes(k))?'disabled':''}>${sym(k)}</button>`).join('')}</div>`;
 
  function setup(){
-  const o={mode:0,len:4,dup:false,bo:3,...store.get('code.o',{})};S=null;ctx.save(null);
+  const o={mode:0,len:4,dup:false,bo:3,...store.get('code.o',{})};if(P.length>2)o.mode=2;S=null;ctx.save(null);
   const draw=()=>{const seg=(k,l)=>l.map(([v,t])=>`<button data-a="${k}" data-v="${v}" aria-pressed="${+o[k]===v}">${t}</button>`).join('');
    const y=scrollY;
-   show(`<h2 class="center">Welcher Tresor?</h2><div class="modes">
+   show(`<h2 class="center">${P.length>2?'Knackt ihr ihn zusammen?':'Welcher Tresor?'}</h2><div class="modes">${P.length>2?`<div class="center" style="width:150px;margin:auto">${vault(2,'smug')}</div><p class="center">Der Tresor hat einen geheimen Code. Ihr ratet reihum und beratet euch laut. Knackt ihn, bevor die Versuche ausgehen.</p></div>`:`
 <button data-a="mode" data-v="0" aria-pressed="${o.mode===0}">${vault(0,'peek')}<span><b>Tresorduell</b>Jeder legt einen Code, jeder knackt den anderen. Mit Werkzeugen.</span></button>
-<button data-a="mode" data-v="1" aria-pressed="${o.mode===1}">${vault(2,'peek')}<span><b>Gleicher Tresor</b>Schnell: Die App denkt sich den Code aus, wer ihn zuerst öffnet, gewinnt.</span></button></div>
+<button data-a="mode" data-v="1" aria-pressed="${o.mode===1}">${vault(2,'peek')}<span><b>Gleicher Tresor</b>Schnell: Die App denkt sich den Code aus, wer ihn zuerst öffnet, gewinnt.</span></button>
+<button data-a="mode" data-v="2" aria-pressed="${o.mode===2}">${vault(2,'nervous')}<span><b>Zusammen</b>Ihr beide gegen den Tresor, mit wenigen Versuchen.</span></button></div>`}
 <div class="set"><div class="seg"><span>Codelänge</span>${seg('len',[[3,'3'],[4,'4'],[5,'5']])}</div>
 <div class="seg"><span>Symbole doppelt</span>${seg('dup',[[0,'Nein'],[1,'Ja']])}</div>
-<div class="seg"><span>Best of</span>${seg('bo',[[1,'1'],[3,'3'],[5,'5']])}</div></div>
+<div class="seg"><span>${o.mode===2?'Tresore':'Best of'}</span>${seg('bo',[[1,'1'],[3,'3'],[5,'5']])}</div></div>
 <div class="dock"><button class="btn" data-a="go">${o.mode?'Tresor hinstellen':'Codes legen'}</button></div>`,
    {mode:v=>{o.mode=v;draw()},len:v=>{o.len=v;draw()},dup:v=>{o.dup=!!v;draw()},bo:v=>{o.bo=v;draw()},
-    go(){store.set('code.o',o);match(o,Math.random()<.5?0:1)}});scrollTo(0,y)};
+    go(){store.set('code.o',o);match(o,Math.floor(Math.random()*(o.mode===2?P.length:2)))}});scrollTo(0,y)};
   draw()}
 
- function match(o,first){ctx.neu();S={o,wins:[0,0],round:0,first,tools:[{x:1,j:1},{x:1,j:1}]};round()}
+ function match(o,first){ctx.neu();const n=o.mode===2?P.length:2,l=f=>Array.from({length:n},f);S={o,wins:l(()=>0),round:0,first,tools:l(()=>({x:1,j:1})),auf:0,vers:0};round()}
  function round(){
-  S.round++;S.turn=S.starter=(S.first+S.round-1)%2;S.tries=[[],[]];S.rev=[{},{}];S.jam=[false,false];S.all=[];S.res=null;S.say=pick(SAY.idle);S.mood='calm';
+  S.round++;S.turn=S.starter=(S.first+S.round-1)%M();S.tries=S.wins.map(()=>[]);S.rev=S.wins.map(()=>({}));S.jam=S.wins.map(()=>false);S.all=[];S.res=null;S.say=pick(SAY.idle);S.mood='calm';
   if(shared()){S.codes=[rnd()];S.draft=blank();S.ph='turn'}else{S.codes=[null,null];S.ph='code'}
   save();go()}
 
@@ -172,9 +173,9 @@ function start(ctx){
  const row=(t,neu,who)=>`<div class="try${neu?' new':''}">${who??''}${t.g.map(k=>sym(k)).join('')}${t.jam?`<b class="hs" aria-label="Gestört, zusammen ${t.a+t.b}">? ${t.a+t.b}</b>`:`<b class="h1" aria-label="${t.a} richtig platziert">${t.a}</b><b class="h2" aria-label="${t.b} am falschen Platz">${t.b}</b>`}</div>`;
  function board(neu){
   if(shared()){const l=S.all.map(([p,i],n)=>[p,S.tries[p][i],n]).reverse();
-   return`<div class="cols one"><div class="col"><header>${[0,1].map(i=>`<span>${N(i)}${S.o.bo>1?` <b>${S.wins[i]}</b>`:''}</span>`).join('')}</header>${l.length?l.map(([p,t],n)=>row(t,neu&&!n,`<em>${N(p)}</em>`)).join(''):'<p>Alle Versuche stehen hier, für euch beide.</p>'}</div></div>`}
+   return`<div class="cols one"><div class="col"><header>${coop()?`<span>${S.o.bo>1?`Tresor ${S.round} von ${S.o.bo}`:'Eure Versuche'}</span><b>${S.auf} offen</b>`:[0,1].map(i=>`<span>${N(i)}${S.o.bo>1?` <b>${S.wins[i]}</b>`:''}</span>`).join('')}</header>${l.length?l.map(([p,t],n)=>row(t,neu&&!n,`<em>${N(p)}</em>`)).join(''):`<p>Alle Versuche stehen hier${coop()?'':', für euch beide'}.</p>`}</div></div>`}
   return`<div class="cols">${[0,1].map(p=>`<div class="col${S.turn===p?' on':''}"><header><span>${N(p)}</span>${S.o.bo>1?`<b aria-label="${S.wins[p]} Runden gewonnen">${S.wins[p]}</b>`:''}</header>${S.tries[p].length?S.tries[p].map((t,i)=>row(t,neu&&p===S.turn&&i===S.tries[p].length-1)).reverse().join(''):'<p>Noch kein Versuch</p>'}</div>`).join('')}</div>`}
- const left=p=>shared()?lim()*2-S.all.length:lim()-S.tries[p].length;
+ const left=p=>coop()?lim()-S.all.length:shared()?lim()*2-S.all.length:lim()-S.tries[p].length;
  const last=p=>!shared()&&solved(1-p);
 
  function turn(){
@@ -185,13 +186,13 @@ ${board()}<div class="dock"></div>`,{
    slot(i){if(arm==='x'){if(known(p)[i]!=null)return;return xray(i)}S.draft[i]=null;at=i;dock()},
    sym(k){if(put(S.draft,k)){save();dock()}},
    x(){arm=arm==='x'?'':'x';dock()},
-   j(){if(arm!=='j'){arm='j';return dock()}arm='';S.tools[p].j=0;S.jam[1-p]=true;save();beep(120,300,'sawtooth',.12);buzz(80);dock()},
+   j(){if(coop())return;if(arm!=='j'){arm='j';return dock()}arm='';S.tools[p].j=0;S.jam[1-p]=true;save();beep(120,300,'sawtooth',.12);buzz(80);dock()},
    ok:guess});
   const dock=()=>{const d=S.draft,T=S.tools[p],noJam=last(p)||left(1-p)<=0;
-   el.querySelector('.dock').innerHTML=`${shared()?'':`<div class="tools"><button data-a="x" class="${arm==='x'?'arm':T.x?'':'off'}" ${T.x?'':'disabled'}>${XI}Röntgen</button><button data-a="j" class="${arm==='j'?'arm':T.j?'':'off'}" ${T.j&&!noJam?'':'disabled'}>${JI}${arm==='j'?'Einschalten?':'Störsender'}</button></div>`}
-<p class="hint ${arm||S.jam[p]||last(p)?'warn':''}" role="status">${arm==='x'?'Welche Stelle willst du sehen? Tipp ein Feld an.':arm==='j'?`Nächster Hinweis für ${N(1-p)}: nur die Summe.`:last(p)?'Letzte Chance: Knack ihn jetzt für den Gleichstand!':S.jam[p]?'Störsender aktiv! Du bekommst gleich nur die Summe.':S.jam[1-p]?`Störsender läuft. ${N(1-p)} wird sich freuen.`:n===1?'Letzter Versuch in dieser Runde!':`Noch ${n} Versuche${shared()?' zusammen':''}`}</p>
+   el.querySelector('.dock').innerHTML=`${coop()?S.tools[0].x?`<div class="tools" style="grid-template-columns:1fr"><button data-a="x" class="${arm==='x'?'arm':''}">${XI}Einmal röntgen</button></div>`:'':shared()?'':`<div class="tools"><button data-a="x" class="${arm==='x'?'arm':T.x?'':'off'}" ${T.x?'':'disabled'}>${XI}Röntgen</button><button data-a="j" class="${arm==='j'?'arm':T.j?'':'off'}" ${T.j&&!noJam?'':'disabled'}>${JI}${arm==='j'?'Einschalten?':'Störsender'}</button></div>`}
+<p class="hint ${arm||S.jam[p]||last(p)?'warn':''}" role="status">${arm==='x'?'Welche Stelle willst du sehen? Tipp ein Feld an.':arm==='j'?`Nächster Hinweis für ${N(1-p)}: nur die Summe.`:last(p)?'Letzte Chance: Knack ihn jetzt für den Gleichstand!':S.jam[p]?'Störsender aktiv! Du bekommst gleich nur die Summe.':S.jam[1-p]?`Störsender läuft. ${N(1-p)} wird sich freuen.`:n===1?'Letzter Versuch in dieser Runde!':`Noch ${n} Versuche${shared()?coop()?'':' zusammen':''}`}</p>
 ${slots(d,known(p),arm==='x')}${pal(d)}<button class="btn" data-a="ok" ${d.includes(null)?'disabled':''}>Am Rad drehen</button>`};
-  const xray=i=>{const k=codeFor(p)[i];arm='';at=null;S.tools[p].x=0;S.rev[p][i]=k;if(!S.o.dup)S.draft=S.draft.map(v=>v===k?null:v);S.draft[i]=k;save();sound.good();dock()};
+  const xray=i=>{const k=codeFor(p)[i];arm='';at=null;if(coop()){S.tools.forEach(t=>t.x=0);S.rev.forEach(r=>r[i]=k)}else{S.tools[p].x=0;S.rev[p][i]=k}if(!S.o.dup)S.draft=S.draft.map(v=>v===k?null:v);S.draft[i]=k;save();sound.good();dock()};
   dock()}
 
  function guess(){
@@ -206,22 +207,24 @@ ${slots(d,known(p),arm==='x')}${pal(d)}<button class="btn" data-a="ok" ${d.inclu
 
  // Wer hat die Runde? null = läuft noch, 0/1 = Person, 2 = Gleichstand
  function verdict(){
+  if(coop())return S.all.some(([p,i])=>S.tries[p][i].ok)?0:S.all.length>=lim()?2:null;
   if(shared())return solved(0)?0:solved(1)?1:S.all.length>=lim()*2?2:null;
   if(S.tries[0].length!==S.tries[1].length)return null;
   const a=solved(0),b=solved(1);if(a||b)return a&&b?2:a?0:1;
   return S.tries[0].length>=lim()?2:null}
 
  function hint(neu){
-  const p=S.turn,t=S.tries[p].at(-1),v=verdict(),q=1-p;locked=neu?performance.now()+450:0;
+  const p=S.turn,t=S.tries[p].at(-1),v=verdict(),q=coop()?(p+1)%M():1-p;locked=neu?performance.now()+450:0;
   show(`<div class="stage">${vault(target(p),S.mood,neu?(S.mood==='panic'?'hit panicky':'hit'):'')}<div><h2>${t.ok?'Geknackt!':S.mood==='smug'?'Nix da!':S.mood==='panic'?'Fast!':t.jam?'Gestört!':'Klack, klack'}</h2><p class="bub">${esc(S.say)}</p></div></div>
 ${board(neu)}<div class="dock"><div class="slots" style="--n:${S.o.len}">${t.g.map(k=>sym(k)).join('')}</div><div class="res" role="status">${t.ok?`<p>${N(p)} hat den Tresor offen. ${v==null?`${N(q)} hat noch genau einen Versuch.`:''}</p>`:t.jam?`<p><b class="hs">${t.a+t.b}</b>${t.a+t.b===1?'Symbol stimmt':'Symbole stimmen'}. Mehr verrät der Störsender nicht.</p>`:`<p><b class="h1">${t.a}</b>richtig platziert</p><p><b class="h2">${t.b}</b>richtig, aber falscher Platz</p>`}</div>
 <button class="btn" data-a="next">${v==null?`Weiter, ${N(q)} ist dran`:'Zur Auflösung'}</button></div>`,{next(){
    if(performance.now()<locked)return;
    const v=verdict();if(v==null){S.turn=q;S.ph='turn';S.draft=blank(q);const l=S.tries[q].at(-1);if(!shared()&&!l||S.mood==='open'){S.mood='calm'}else if(!shared())S.mood='calm';S.say=pick(SAY.idle);save();return go()}
-   S.res=v;if(v<2)S.wins[v]++;S.ph='end';save();if(v<2)sound.good();else beep(330,300,'triangle');go()}})}
+   S.res=v;if(coop()){if(v===0)S.auf++;S.vers+=S.all.length}else if(v<2)S.wins[v]++;S.ph='end';save();if(v<2)sound.good();else beep(330,300,'triangle');go()}})}
 
- const over=()=>S.round>=S.o.bo||Math.abs(S.wins[0]-S.wins[1])>S.o.bo-S.round;
+ const over=()=>coop()?S.round>=S.o.bo:S.round>=S.o.bo||Math.abs(S.wins[0]-S.wins[1])>S.o.bo-S.round;
  function end(){
+  if(coop())return endZusammen();
   const v=S.res,fin=over(),w=S.wins[0]===S.wins[1]?2:S.wins[0]>S.wins[1]?0:1,both=v===2&&solved(0);locked=performance.now()+350;if(fin)ctx.ergebnis([...S.wins]);
   const n=v<2?S.tries[v].length:0;
   const head=fin&&S.o.bo>1?(w===2?'Unentschieden!':`${N(w)} gewinnt!`):v===2?'Gleichstand!':`${N(v)} knackt ihn!`;
@@ -233,9 +236,19 @@ ${S.o.bo>1?`<div class="score"><span>${N(0)}</span>${S.wins[0]} : ${S.wins[1]}<s
 <div class="dock">${fin?`<button class="btn" data-a="re">Revanche</button><button class="btn2" data-a="bye">Anderes Spiel</button>`:`<button class="btn" data-a="nx">Runde ${S.round+1}</button>`}</div>`,
   {nx(){if(performance.now()>locked)round()},re(){if(performance.now()>locked)match(S.o,1-S.first)},bye:()=>ctx.exit()})}
 
+ // Zusammen gegen den Tresor: Medaille nach offenen Tresoren, Rekord nach offenen Tresoren und Versuchen
+ function endZusammen(){
+  const auf=S.res===0,fin=over();locked=performance.now()+350;if(fin){ctx.ergebnis(null);
+   if(!S.rek){const k=[S.o.len,+S.o.dup,S.o.bo,'z'].join('-'),r=store.get('code.rekord',{}),alt=r[k]??null,neu=S.auf>0&&(!alt||S.auf>alt[0]||S.auf===alt[0]&&S.vers<alt[1]);S.rek={alt,neu};if(neu){r[k]=[S.auf,S.vers];store.set('code.rekord',r)}save()}}
+  const q=S.auf/S.o.bo,t=(a,v)=>`${a} ${a===1?'Tresor':'Tresore'} mit ${v} Versuchen`,n=S.all.length;
+  show(`<div class="fill"><div class="duo one">${vault(2,auf?'open':'smug')}</div><h1 class="center">${fin&&S.o.bo>1?q===1?'Meisterdiebe!':q>=.5?'Gute Beute!':S.auf?'Etwas Kleingeld':'Leere Taschen':auf?'Geknackt!':'Er hält dicht!'}</h1><p class="center">${auf?`Offen nach ${n} ${n===1?'Versuch':'Versuchen'}, ${N(S.turn)} hat ihn aufgemacht.`:'Die Versuche sind alle. Diesmal gewinnt der Tresor.'}</p>${S.o.bo>1?`<p class="center big" style="font-size:26px">${S.auf} von ${fin?S.o.bo:S.round} offen</p>`:''}${fin&&S.rek&&(S.rek.neu||S.rek.alt)?`<p class="center"><b>${S.rek.neu?S.rek.alt?`Neuer Rekord! Vorher ${t(...S.rek.alt)}.`:'Euer erster Rekord.':`Euer Rekord: ${t(...S.rek.alt)}`}</b></p>`:''}
+<div class="codes"><div><p>Der Code</p><span>${S.codes[0].map(k=>sym(k)).join('')}</span></div></div></div>
+<div class="dock">${fin?'<button class="btn" data-a="re">Nochmal</button><button class="btn2" data-a="bye">Anderes Spiel</button>':`<button class="btn" data-a="nx">Tresor ${S.round+1}</button>`}</div>`,
+  {nx(){if(performance.now()>locked)round()},re(){if(performance.now()>locked)match(S.o,(S.first+1)%M())},bye:()=>ctx.exit()})}
+
  const go=()=>({code:lay,turn,hint:()=>hint(false),end})[S.ph]();
  if(S?.ph)go();else setup()}
 
-Rabatz.register({id:'code',title:'Codeknacker',tag:'Zwei Tresore, zwei Codes. Wer denkt schneller um die Ecke?',words:'mastermind knobeln logik tresor duell zu zweit kombination rätsel',min:2,max:2,color:'#2a2350',ink:'#ffffff',accent:'#4df0a0',on:'#0c1a14',art:ART,
-rules:['Jeder legt heimlich einen Code aus Symbolen fest. Danach liegt das Handy offen zwischen euch.','Ihr ratet abwechselnd. Grün zählt Symbole am richtigen Platz, der gelbe Kreis richtige Symbole am falschen Platz.','Beide bekommen gleich viele Versuche. Knackt ihr im selben Durchgang, steht es unentschieden.','Einmal pro Partie: Röntgen zeigt dir eine Stelle, der Störsender verdirbt den nächsten Hinweis der Gegenseite.','Eilig? Bei „Gleicher Tresor“ ratet ihr beide am selben Code.'],start});
+Rabatz.register({id:'code',title:'Codeknacker',tag:'Zu zweit gegeneinander, zu mehreren gegen den Tresor.',words:'zusammen team mastermind knobeln logik tresor duell zu zweit kombination rätsel',min:2,max:8,color:'#2a2350',ink:'#ffffff',accent:'#4df0a0',on:'#0c1a14',art:ART,
+rules:['Ab drei Leuten spielt ihr zusammen: Der Tresor hat einen geheimen Code aus Symbolen, ihr ratet reihum und beratet euch. Einmal pro Partie dürft ihr eine Stelle röntgen.','Zu zweit legt jeder heimlich einen Code aus Symbolen fest. Danach liegt das Handy offen zwischen euch.','Ihr ratet abwechselnd. Grün zählt Symbole am richtigen Platz, der gelbe Kreis richtige Symbole am falschen Platz.','Beide bekommen gleich viele Versuche. Knackt ihr im selben Durchgang, steht es unentschieden.','Einmal pro Partie: Röntgen zeigt dir eine Stelle, der Störsender verdirbt den nächsten Hinweis der Gegenseite.','Eilig? Bei „Gleicher Tresor“ ratet ihr beide am selben Code, bei „Zusammen“ gemeinsam.'],start});
 })();

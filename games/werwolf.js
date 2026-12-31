@@ -213,7 +213,7 @@ function start(ctx){
   if(S.step<2){const q=question(me);show(`${head}<h2 class="ww-q">${q.q}</h2><p class="hint">${q.i}</p>${grid(q.none,q.off)}${foot('next','Weiter',1)}`);return}
   const[h,t]=info(me);show(`${head}<div class="fill"><div class="ww-card"><h3>${h}</h3><p style="font-size:20px">${t}</p></div></div>${foot('done','Weitergeben',1)}`);lock(left(),'Weitergeben')}
 
- function render(){const ph=S.ph;
+ function render(){const ph=S.ph;sound.nacht(ph==='dusk'||ph==='night');
   if(ph!=='morning'&&ph!=='dusk')sky(['hunter','shot','day','vote','verdict','wahl','erbe'].includes(ph)||(ph==='end'&&S.win==='dorf'));
   if(ph==='setup'){const c=S.c,frei=L.platz(c,N);
    show(`<div class="seg ww-n"><h2>Werwölfe</h2><span></span><button data-w="-1" aria-label="Weniger Wölfe" ${c.w<=1?'disabled':''}>−</button><b class="big" aria-live="polite">${c.w}</b><button data-w="1" aria-label="Mehr Wölfe" ${c.w>=L.maxWolves(N)||frei<1?'disabled':''}>+</button></div>

@@ -584,9 +584,9 @@ function sheet(i){const x=S.c[S.cur][i];overlay('sheet',`<div class="panel">${IC
 
 function all(){const m=new Map();S.c.forEach((c,k)=>c.forEach(x=>{if(!x.o)m.set(x.e,[...(m.get(x.e)||[]),k])}));
  const ev=[...m].sort((a,b)=>pl(PACKS[S.pack].l[a[0]]).replace('„','').localeCompare(pl(PACKS[S.pack].l[b[0]]).replace('„',''),'de'));
- root.innerHTML=`<h2>Alle Karten</h2>${minis(S,'button')}
+ root.innerHTML=`<h2>Alle Karten</h2>${ctx.danach?'<p>Ist etwas passiert? Karte antippen und das Türchen öffnen.</p>':''}${minis(S,'button')}
 <details class="panel"><summary>Was kann noch passieren?</summary>${ev.map(([e,ks])=>`<button class="ev" data-j="${ks[0]}" data-e="${e}"><span>${hy(PACKS[S.pack].l[e])}</span><em>${ks.map(k=>`<s style="--c:${S.p[k].color}">${esc(S.p[k].name)}</s>`).join('')}</em></button>`).join('')||'<p>Nichts mehr. Alles ist passiert!</p>'}</details>
-<div class="fill"></div><button class="btn" data-p="${S.cur}" style="position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2">Zurück zur Karte</button><div class="row"><button class="btn2" data-a="pause">Anderes Spiel</button><button class="btn2" data-a="end">Abend auswerten</button></div><p class="hint center">Euer Bingo bleibt gespeichert, auch wenn ihr etwas anderes spielt.</p>`}
+<div class="fill"></div><button class="btn" ${ctx.danach?'data-a="danach"':`data-p="${S.cur}"`} style="position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2">${ctx.danach?`Weiter mit ${esc(ctx.danach.titel)}`:'Zurück zur Karte'}</button><div class="row"><button class="btn2" data-a="pause">Anderes Spiel</button><button class="btn2" data-a="end">Abend auswerten</button></div><p class="hint center">Euer Bingo bleibt gespeichert, auch wenn ihr etwas anderes spielt.</p>`}
 function jump(k,e){if(busy)return;go(k);const i=S.c[k].findIndex(x=>x.e===e),d=root.querySelectorAll('.d')[i];if(!d)return;d.classList.add('hit');fx.shake(d);msg('Hier ist es. Tippen zum Öffnen.')}
 function end(){const r=S.p.map((p,i)=>({...p,n:pts(S.c[i]),b:lines(S.c[i]).length,o:opens(S.c[i])}));ctx.ergebnis(r.some(x=>x.n)?r.map(x=>x.n*100+x.b):null,S.p.map(p=>p.name),S.id&&'b'+S.id);r.sort((a,b)=>b.n-a.n||b.b-a.b);const w=r.filter(x=>x.n===r[0].n),leer=!r[0].n;
  root.innerHTML=`<div class="center" style="display:grid;gap:8px;justify-items:center"><div style="width:84px">${face(leer?'schlaf':'star')}</div><h1 style="font-size:clamp(34px,11vw,56px)">${leer?'Ganz ruhiger Abend':w.length===r.length?'Alle gleich vorn':Rabatz.und(w.map(x=>esc(x.name)))+(w.length>1?' gewinnen':' gewinnt')}</h1><p>${leer?'Kein einziges Türchen ist auf.':'Den Abend am besten geahnt.'}</p></div>
@@ -624,18 +624,18 @@ const onClick=e=>{const b=e.target.closest('button');if(!b){if(e.target.classLis
  case'swap':if(busy)return;swap=!swap;root.querySelector('.house').classList.toggle('swap',swap);b.textContent=swap?'Abbrechen':'Tauschen';return msg(swap?'Welches Türchen soll weg? Geht nur einmal.':base());
  case'cd':if(!busy)countdown();return;case'probe':return countdown(true);case'x':return closeOv();
  case'bok':S.b=null;save();closeOv();if(S.scr==='card')msg(base());return;
- case'pause':return ctx.exit();
+ case'pause':return ctx.exit();case'danach':return ctx.danach.los();
  case'end':S.scr='end';save();root.innerHTML='<div class="fill center"><h2>Und den Abend gewinnt …</h2></div>';sound.drum(1200);later(1300,()=>show());return;
  case'back':S.scr='card';save();return show();
  case'again':return deal(S.pack,S.p);case'exit':return ctx.exit()}};
 root.addEventListener('click',onClick);
 const iv=setInterval(tick,200);ctx.onEnd(()=>{clearInterval(iv);cd=null;try{lock?.release()?.catch?.(()=>{})}catch{}});
-if(valid(ctx.saved)){S=ctx.saved;return show()}
+if(valid(ctx.saved)){S=ctx.saved;if(ctx.danach)S.scr='all';return show()}
 const old=store.get(KEY,null);if(valid(old)&&old.scr!=='end'&&Date.now()-old.t<KEEP)resume(old);else setup()}
 
 Rabatz.register({id:'bingo',daten:()=>[['Ereignisse',PK.map(k=>[null,PACKS[k].l])],['Belohnungen',[['bingo.voll',FULL],['bingo.auf',TASKS]]]],title:'Party-Bingo',tag:'Läuft nebenbei: Was passiert heute noch alles?',min:2,max:16,words:'silvester abend nebenbei türchen party trinken',
 color:'#111d4a',ink:'#ffffff',accent:'#ffd60a',on:'#1c0a12',
-rules:['Jede Person hat ein Haus mit neun Türchen. Darauf steht, was heute passieren könnte.','Passiert es wirklich, tippst du dein Türchen auf. Steht es in „Anführungszeichen“, muss es jemand sagen. Absichtlich nachhelfen gilt nicht.','Jedes Türchen bringt 1 Punkt. Drei in einer Reihe sind Bingo: 5 Punkte extra und eine Aufgabe für die anderen.','Alle neun offen heißt Haus voll: 10 Punkte extra.','Spielt zwischendurch ruhig etwas anderes. Euer Bingo wartet auf euch.'],
+rules:['Jede Person hat ein Haus mit neun Türchen. Darauf steht, was heute passieren könnte.','Passiert es wirklich, tippst du dein Türchen auf. Steht es in „Anführungszeichen“, muss es jemand sagen. Absichtlich nachhelfen gilt nicht.','Jedes Türchen bringt 1 Punkt. Drei in einer Reihe sind Bingo: 5 Punkte extra und eine Aufgabe für die anderen.','Alle neun offen heißt Haus voll: 10 Punkte extra.','Spielt zwischendurch ruhig etwas anderes. Nach jedem Spiel fragt Zack, ob etwas passiert ist, ein Tipp führt zu euren Karten.'],
 art:`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M140 22h22v44h-22z" fill="#fff"/><path d="M16 78L62 26h76l46 52z" fill="#d3142e" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M56 32q4-12 16-10h56q12-2 16 10-8 8-18 1-10 9-20 0-10 8-20 0-12 8-30-1z" fill="#fff"/><path d="M26 78h148v112H26z" fill="#d3142e" stroke="#fff" stroke-width="5"/>
 <g fill="#fff6e2" stroke="#1c0a12" stroke-width="3"><path d="M36 88h36v27H36zM82 88h36v27H82zM128 88h36v27h-36zM36 121h36v27H36zM128 121h36v27h-36zM36 154h36v27H36zM82 154h36v27H82z"/></g>
 <g fill="#ffd60a" stroke="#1c0a12" stroke-width="3" stroke-linejoin="round"><path d="M82 121h36v27H82zM128 154h36v27h-36z"/><g class="m" style="--t:scaleX(.45);--o:128px 170px;--d:3.6s"><path d="M128 154l-14 7v29l14-9z" fill="#fff6e2"/></g><g class="m" style="--t:scale(1.25) rotate(20deg);--o:146px 167px;--d:3.6s"><path d="M146 158l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#fff"/></g></g>

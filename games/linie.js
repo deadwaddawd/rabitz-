@@ -116,7 +116,37 @@ Was im Kühlschrank liegt|ganz frisch|lebt schon
 Fußballvereine|unbeliebt|beliebt
 Historische Ereignisse|lange her|gerade erst
 Wörter|kurz|endlos lang
-Tätigkeiten im Haushalt|entspannend|Strafe`.split('\n');
+Tätigkeiten im Haushalt|entspannend|Strafe
+Insekten|nützlich|braucht kein Mensch
+Tiere|dumm|schlau
+Tiere als Reittier|lieber laufen|Traum
+Gemüse|igitt|Lieblingsessen
+Frühstück|karg|königlich
+Snacks|kein Krümel|große Sauerei
+Dinge, die man essen kann|weich|steinhart
+Dinge, die nass sind|feucht|triefend
+Dinge aus der Kindheit|vergessen|für immer im Herzen
+Dinge in der Küche|harmlos|gefährlich
+Dinge im Krankenhaus|beruhigend|gruselig
+Dinge, die man heimlich macht|macht jeder|besser nie erzählen
+Dinge, die man auf einem Bein kann|leicht|unmöglich
+Dinge, die man erbt|Schrott|Hauptgewinn
+Bauwerke|niedrig|hoch
+Wege zur Arbeit|lahm|spektakulär
+Reiseandenken|Staubfänger|Schatz
+Verspätungen|merkt keiner|Skandal
+Haustiernamen für einen Goldfisch|passt nie|perfekt
+Gründe zu weinen|albern|sehr verständlich
+Gründe, nachts aufzustehen|muss nicht sein|sofort raus
+Rekorde|kann jeder|unschlagbar
+Gefühle|kribbelt kaum|haut dich um
+Sprachen|leicht|schwer
+Familienmitglieder auf der Feier|unauffällig|Hauptattraktion
+Geschäftsideen|sofort pleite|Milliarden
+Trends|vergessen|kommt wieder
+Verkleidungen|billig|preisverdächtig
+Wörter zum Rufen|flüstern|brüllen
+Vorsätze fürs neue Jahr|hält bis Januar|hält für immer`.split('\n');
 const mann=(x,c,h,z)=>`<g class="m" style="--a:m-kurz;--t:translateY(-7px);--d:3.6s;--w:-${(x/60).toFixed(1)}s"><path d="M${x-22} 164v-14q0-22 22-22t22 22v14z" fill="${c}"/><circle cx="${x}" cy="108" r="19" fill="${h}"/><path d="M${x-7} 107v1M${x+7} 107v1"/><path d="M${x-20} 40h40v34h-13l-7 9-7-9h-13z" fill="#fff"/><text x="${x}" y="66" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="23" stroke="none" fill="${INK}">${z}</text></g>`;
 const ART=`<svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${mann(42,'#d3142e','#ffd0a8',7)}${mann(100,'#1440b8','#a8683c',48)}${mann(158,'#0a7a4b','#f3bd8b',93)}<path d="M14 166h172" stroke-width="9"/><path d="M42 158v16M100 158v16M158 158v16" stroke-width="7"/></g></svg>`;
 const css=()=>{if(document.querySelector('style[data-g=linie]'))return;const s=document.createElement('style');s.dataset.g='linie';s.textContent=`

@@ -80,7 +80,7 @@ dialog.regeln .code{font:400 34px/1.2 Anton,Impact,sans-serif;letter-spacing:.04
 .plus{background:var(--soft);color:#1c0a12;width:52px;min-height:46px;padding:0;font-size:26px;line-height:1}
 .players button.pl{padding:6px 14px;touch-action:manipulation;text-align:left}.players button.pl[aria-pressed=false]{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor;opacity:.6;text-decoration:line-through}
 .intro h3 small{font:500 15px Barlow,sans-serif;margin-left:6px}.frag{display:inline-grid;place-items:center;vertical-align:middle;width:44px;min-height:44px;padding:0;margin-left:10px;border-radius:50%;background:var(--soft);color:#1c0a12;font:700 22px Barlow,sans-serif}
-.pstand{display:flex;gap:12px;align-items:center;width:100%;background:#1c0a12;color:#fff;border-radius:12px;padding:6px 14px;text-align:left;min-height:46px;flex:none}.pstand b{color:#ffe14d;font:400 18px Anton,Impact,sans-serif}.pstand span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pstand{display:flex;gap:12px;align-items:center;width:100%;background:#1c0a12;color:#fff;border-radius:12px;padding:6px 14px;text-align:left;min-height:46px;flex:none}.pstand b{color:#ffe14d;font:400 18px Anton,Impact,sans-serif}.pstand span{flex:1;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 a.btn{display:grid;place-items:center;text-align:center;text-decoration:none;font-weight:700;border-radius:12px;padding:8px 14px}a.link{color:inherit;font-weight:700;padding:12px}
 .home header.klein{padding-top:10px}.home header.klein svg{height:136px}
 /* Weitergeben: ganze Fläche in der Farbe der Person */

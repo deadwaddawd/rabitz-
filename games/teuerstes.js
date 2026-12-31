@@ -62,7 +62,13 @@ label{font-weight:700;display:block}label input{margin-top:4px}
 .bon section{border-top:2px dashed #aaa;padding:10px 0}.bon .sum{font:400 24px Anton,Impact,sans-serif}
 .bon .x{color:var(--c);font-weight:700}.bon .sum .x{font-weight:400}
 .hero{width:100%;height:auto;display:block}
-@media(prefers-reduced-motion:reduce){.load i{animation:none;width:100%}.bm,.bs,.be,.bl,.slip .bon,.tile.hot .price{animation:none}}
+.lk{display:flex;justify-content:space-between;gap:8px}.dz{background:var(--r);color:#fff;border-radius:8px;padding:2px 10px}
+.vier{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ding{background:#fff;border-radius:14px;border:4px solid #fff;padding:10px;display:grid;grid-template-rows:auto 1fr auto;gap:6px;min-width:0;min-height:136px}.ding i{font:400 22px/32px Anton,Impact,sans-serif;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;text-align:center}.ding b{font-size:16px;line-height:1.22;hyphens:auto;overflow-wrap:break-word}.ding .price{font-size:22px;color:#8a7f55;white-space:nowrap}.ding.auf .price{color:var(--ink)}.ding.top{background:var(--r);color:#fff;border-color:var(--ink)}.ding.top .price{color:var(--y);font-size:25px}.bebt{animation:teu-sh .12s infinite alternate}
+.vier.eng .ding{min-height:0;padding:6px 10px;gap:3px}.vier.eng b{font-size:15px;line-height:1.15}.vier.eng i{font-size:17px;line-height:24px;width:24px;height:24px}
+.zz{font:400 min(44vw,26vh)/1 Anton,Impact,sans-serif;text-align:center}.zz.ruf{font-size:min(17vw,12vh);color:var(--r)}.nz{font-weight:700}
+.wrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wrs button{background:#fff;border:4px solid var(--c);min-height:52px;padding:4px;font:400 19px Anton,Impact,sans-serif;overflow:hidden;text-overflow:ellipsis}.wrs [aria-pressed=true]{background:var(--c);color:#fff}
+@media(max-height:600px){.ding{min-height:112px;padding:6px 8px;gap:3px}.ding b{font-size:15px;line-height:1.15}.ding i{font-size:17px;line-height:24px;width:24px;height:24px}.vier{gap:7px}.wrs button{min-height:44px;font-size:17px}.nz{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.bebt{animation:none}.load i{animation:none;width:100%}.bm,.bs,.be,.bl,.slip .bon,.tile.hot .price{animation:none}}
 }
 @keyframes teu-s{to{transform:translateX(186%)}}@keyframes teu-pu{to{opacity:.6}}@keyframes teu-sh{from{transform:translateX(-2px)}to{transform:translateX(2px)}}
 @keyframes teu-be{from{transform:translateX(-300px)}to{transform:translateX(350px)}}@keyframes teu-st{to{transform:translateX(30px)}}@keyframes teu-ey{0%,30%{transform:translateX(-3px)}70%,to{transform:translateX(4px)}}@keyframes teu-bo{from{transform:translateY(-100%)}to{transform:none}}`;
@@ -104,9 +110,154 @@ const INV=[
 ['Tech-Aktie',2000,2],['Spielefirma',2005,2],['Pharmafirma',2000,2],['Film- oder Medienfirma',2002,2],['Online-Shop oder Handel',2008,2],
 ['Chip-Hersteller',2015,3],['Internet-Firma',2005,3],['US-Aktie',2009,3],['Kryptowährung',2016,4],['Kryptowährung',2019,4],['Irgendeine Aktie',2013,3],
 ['Bank oder Versicherung',2000,1],['Bank oder Versicherung',2009,2],['Modefirma',2003,1],['Modefirma',2015,1],['Energiefirma',2015,1],['Energiefirma',2020,2],['Fast-Food-Kette',2006,2],['Fast-Food-Kette',2012,2],['Spielzeugfirma',2008,1],['Streaming oder Unterhaltung',2005,3],['Streaming oder Unterhaltung',2018,2],['Software-Firma',2000,2],['Software-Firma',2012,3],['Software-Firma',2018,2],['Bier- oder Getränkefirma',2009,1],['Handy-Hersteller',2000,3],['Handy-Hersteller',2010,2],['Kryptowährung',2017,4],['Kryptowährung',2020,4],['Kryptowährung',2022,3],['Gescheiterte Kultfirma',2005,1],['Gescheiterte Kultfirma',2010,1],['Japanische Aktie',2012,2],['Rüstung oder Raumfahrt',2000,2],['Rüstung oder Raumfahrt',2018,2],['Autobauer',2000,1],['Autobauer',2005,2],['Autobauer',2016,2],['Luxusmarke',2008,2],['Luxusmarke',2014,1],['Essen und Trinken',2008,1],['Deutsche Aktie',2000,1],['Deutsche Aktie',2009,2],['Deutsche Aktie',2015,1],['Sportmarke',2000,1],['Sportmarke',2012,1],['Rohstoff oder Edelmetall',2005,1],['Rohstoff oder Edelmetall',2015,1],['Fluglinie oder Reisefirma',2000,1],['Fluglinie oder Reisefirma',2020,1],['Tech-Aktie',2009,3],['Tech-Aktie',2014,2],['Spielefirma',2000,2],['Spielefirma',2012,2],['Pharmafirma',2008,2],['Pharmafirma',2015,2],['Film- oder Medienfirma',2010,2],['Online-Shop oder Handel',2002,3],['Online-Shop oder Handel',2016,2],['Chip-Hersteller',2002,3],['Chip-Hersteller',2009,3],['Chip-Hersteller',2019,3],['Internet-Firma',2012,3],['US-Aktie',2000,2],['US-Aktie',2016,2],['Französische Aktie',2000,1],['Schweizer Aktie',2000,1],['Britische Aktie',2005,1],['Chinesische Aktie',2010,2],['Skandinavische Aktie',2005,2],['Baumarkt oder Möbel',2000,2],['Supermarkt oder Discounter',2000,2],['Bahn, Bus oder Fahrdienst',2010,2],['Paketdienst oder Logistik',2005,1],['Maschinenbauer',2003,2],['Firma aus deinem Badezimmer',2000,1],['Firma aus deinem Kühlschrank',2005,1],['Dating oder soziales Netzwerk',2015,2],['Solar- oder Windfirma',2006,2],['Irgendeine Aktie',2003,3]];
-Rabatz.register({id:'teuerstes',daten:()=>[['Kategorien Preise',[['teuerstes',PRICE.map(c=>c[0])]]],['Kategorien Aktien',[['teuerstes',INV.map(c=>c[0]+c[1])]]]],title:'Das Teuerste gewinnt',tag:'Nenn das Teuerste, Claude prüft den Preis.',words:'geld preis marken luxus shopping quiz auto aktie',min:2,max:6,color:'#ffd60a',ink:'#1a1400',accent:'#dc1420',on:'#fff',art,
-rules:['Pro Runde gibt es eine Kategorie, zum Beispiel Automarke.','Reihum nennt jede Person etwas möglichst Teures.','Claude sucht den höchsten Preis im Netz. So lange tippt ihr, wer vorn liegt.','Die höchste Summe aus allen Runden gewinnt. Bei Gleichstand zählen die Sterne fürs richtige Tippen.'],
-start(ctx){
+// Ohne Claude: vier Dinge, alle zeigen gleichzeitig auf das teuerste. Preise in Euro, gerundet und zum Kurs von damals umgerechnet: Name#Preis#Notiz
+const WARE=`Der Sinn des Lebens, bei eBay ersteigert#3#Im Jahr 2000. Ob er stimmt, ist nicht bekannt.
+Ein einzelnes Cornflake bei eBay#1.4#2004 verkauft, ohne Milch.
+Eine Schachtel mit zehn Kuchenriegeln von eBay#46#2012, als der Hersteller pleiteging.
+Eine Bernsteinkugel mit Blattlaus drin#25#2008 bei eBay. Die Laus war eine neue Art.
+Ein Rosenkohl vom Weihnachtsteller#2300#2006 bei eBay, für einen guten Zweck.
+Der teuerste Milchshake von New York#90#Mit Glitzer im Glas.
+Die teuersten Pommes der Welt#170#Mit Trüffel und Blattgold, in New York.
+Das Käsesandwich mit dem Gesicht der Jungfrau Maria#22000#2004 bei eBay, da war es schon zehn Jahre alt.
+Der halb gegessene Toast von Justin Timberlake#1100#Im Jahr 2000 von einem Fan ersteigert.
+Trinkwasser aus dem Becher von Elvis#370#2004 bei eBay, ohne Becher.
+Eine Ritterrüstung für Meerschweinchen#870#2013 bei eBay, mit Helm.
+Ein Lotus-Sportwagen, von der wütenden Ehefrau verkauft#0.7#2005 für 50 Pence weg, nach fünf Minuten.
+Ein Cornflake in Form von Illinois#870#2008 bei eBay.
+Eine Locke von Justin Bieber#29000#2011 für einen guten Zweck.
+Ein Chicken Nugget, das wie eine Spielfigur aussah#82000#Among Us, 2021 bei eBay.
+Der Nierenstein von Captain Kirk#21000#William Shatner gab ihn 2006 für einen guten Zweck her.
+Der Käseflip, der wie ein Drache aussah#81000#„Cheetozard“, 2025 versteigert.
+Werbung auf der Stirn eines jungen Mannes, ein Monat#30000#2005 bei eBay.
+Der Glitzerhut, den Prinzessin Beatrice zur Hochzeit trug#92000#2011 versteigert.
+Der übergroße Hut von Pharrell Williams#32000#Nach der Grammy-Verleihung 2014.
+Der alte VW Golf von Papst Benedikt#189000#2005 bei eBay.
+Das ganze Leben eines Australiers, mit Haus und Freunden#245000#Ian Usher verkaufte 2008 alles.
+Der alte Hollywood-Schriftzug#360000#Das Original von 1923, 2005 bei eBay.
+Mittagessen mit Warren Buffett#2100000#2015 für einen guten Zweck.
+Ein Goldbecher Eis in New York#870#Mit essbarem Blattgold und Kaviar.
+Ein Bagel mit weißem Trüffel#870#In einem Hotel in New York.
+Ein Burger mit Blattgold und Kaviar#5000#In den Niederlanden, „Golden Boy“.
+Ein Taco mit Kaviar und Kobe-Rind#23000#In einem Hotel in Mexiko.
+Ein Star-Wars-Cocktail auf dem Kreuzfahrtschiff#4700#Serviert in einer rauchenden Kapsel.
+Ein einziges Schokoladenei#8600#2012 versteigert, mit Blattgold.
+Ein Käsekuchen mit Cognac und weißem Trüffel#3900#2017 in New York.
+Ein Keks von der Titanic#21000#2015 versteigert, sehr knusprig ist er nicht mehr.
+Eine Kiste Mangos#42000#2012 versteigert.
+Eine Schneekrabbe#41000#2019 auf einem Markt in Japan.
+Zwei Melonen#41000#Yubari-Melonen aus Japan, 2019.
+Eine Weintraube mit rund 30 Beeren#9800#Ruby Roman aus Japan, 2016.
+Ein Laib Blauschimmelkäse#14000#Cabrales aus Spanien, 2018.
+Eine Flasche Wasser aus Gold#45000#2010. Schmeckt nach Wasser.
+Ein Stück Hochzeitstorte von Prinz Charles und Diana#2200#Nach 40 Jahren versteigert, 2021.
+Ein Thunfisch#2700000#278 Kilo, Neujahrsauktion in Tokio 2019.
+Ein Schinken#4100000#2021 in Kentucky, der Erlös war für einen guten Zweck.
+Eine Flasche Rotwein, Romanée-Conti 1945#480000#2018 versteigert.
+Eine Flasche Whisky, Macallan 1926#1700000#2019 in London.
+Ein Fass Whisky, Ardbeg von 1975#19000000#2022 verkauft, damals 16 Millionen Pfund.
+Eine Banane, mit Klebeband an die Wand geklebt#5900000#Kunst von Maurizio Cattelan, 2024. Der Käufer aß sie auf.
+Ein Hirschkäfer#83000#1999 in Tokio verkauft, acht Zentimeter lang.
+Das teuerste Schaf#430000#Double Diamond, 2020 in Schottland.
+Die teuerste Brieftaube#1600000#New Kim aus Belgien, 2020.
+Ein Schäferhund, der Schafe hütet#31000#Kim aus Wales, 2021. Kann den Job wirklich gut.
+Ein Kamel#1800000#2008 auf einem Schönheitswettbewerb in Abu Dhabi.
+Ein flauschiger Tibet-Mastiff#1450000#2014 in China. Das Hundefutter kam extra.
+Das teuerste Rennpferd#65000000#Fusaichi Pegasus, im Jahr 2000.
+Ein afrikanischer Büffel#10000000#„Horizon“ aus Südafrika, 2016.
+Der geklonte Hund eines Ehepaars aus Florida#115000#Sir Lancelot Encore, der zweite Lancelot.
+Haare von Elvis#115000#2002 versteigert.
+Die Unterhose von Königin Victoria#11000#Eine recht geräumige Unterhose.
+Die Brille von Gandhi#290000#Lag erst einfach im Briefkasten des Auktionshauses, 2020.
+Der Klodeckel-Bezug von einem der Rolling Stones#1000#Aus der Sammlung von Bill Wyman, 2020.
+Ein Rolls-Royce nach Maß#23000000#Der Boat Tail, geschätzt. Mit Kühlschrank für Champagner.
+Die Gitarre von Kurt Cobain#5300000#2020 versteigert.
+Die roten Schuhe aus „Der Zauberer von Oz“#31000000#2024 versteigert. Vorher waren sie mal gestohlen.
+Der Schlitten aus dem Film „Citizen Kane“#12700000#„Rosebud“, 2025 versteigert.
+Der Hut der bösen Hexe aus „Der Zauberer von Oz“#2800000#2024 versteigert.
+Das Stück Tür aus dem Film „Titanic“#660000#2024. Platz für zwei gab es angeblich nicht.
+Das Kleid, in dem Marilyn Monroe für den Präsidenten sang#4500000#2016 versteigert.
+Das Trikot, in dem Maradona mit der Hand traf#8800000#2022 versteigert.
+Das Trikot von Baseball-Legende Babe Ruth#21600000#2024 versteigert.
+Ein Baseball-Sammelbild von 1952#12600000#Mickey Mantle, 2022.
+Ein Basketball-Trikot von Michael Jordan#10100000#Finale 1998, versteigert 2022.
+Der WM-Gürtel von Muhammad Ali#6000000#„Rumble in the Jungle“, 2022.
+Turnschuhe von Kanye West#1500000#Der erste Air Yeezy, 2021.
+Ein ungeöffnetes „Super Mario 64“#1300000#2021 versteigert, nie gespielt.
+Das erste Superman-Heft#5500000#Action Comics Nr. 1, versteigert 2024. Neu kostete es 10 Cent.
+Eine Briefmarke von 1856#6800000#1 Cent Magenta aus Britisch-Guayana, 2021.
+Eine Goldmünze von 1933#15500000#Double Eagle, 2021 versteigert.
+Ein Zehn-Cent-Stück mit Prägefehler#470000#2024. Es fehlt ein kleines S.
+Die Armbanduhr des Schauspielers Paul Newman#15000000#Seine Rolex, 2017.
+Die teuerste Armbanduhr der Welt#28000000#Patek Philippe Grandmaster Chime, 2019.
+Eine goldene Taschenuhr von der Titanic#2000000#2025 versteigert.
+Die allererste Birkin-Handtasche#8600000#2025 in Paris. Sie war ganz schön abgenutzt.
+Schuhe mit Diamanten#15000000#Jada Dubai, 2018 im Schaufenster.
+Ein rosa Diamant#67000000#Pink Star, 2017 in Hongkong.
+Eine Geige von Stradivari#10800000#2025 in New York, über 300 Jahre alt.
+Das Skelett eines Stegosaurus#41000000#„Apex“, 2024 in New York.
+Ein alter Teppich aus Persien#26000000#Aus dem 17. Jahrhundert, 2013 versteigert.
+Das Notizbuch von Leonardo da Vinci#25000000#1994 kaufte es Bill Gates.
+Der Säbel von Napoleon#4800000#2007 versteigert.
+Die Schreibmaschine eines Romanautors#175000#Cormac McCarthy, 2009. Neu hatte sie 50 Dollar gekostet.
+Der Silberhase von Jeff Koons#81000000#2019 versteigert, ein Meter hoch.
+Das teuerste Gemälde der Welt#380000000#„Salvator Mundi“, 2017. Ob Leonardo es selbst malte, ist umstritten.
+Der teuerste Mercedes der Welt#135000000#300 SLR Uhlenhaut Coupé, 2022.
+Ein Ferrari 250 GTO von 1963#60000000#2018 verkauft.
+Der Wechsel von Neymar nach Paris#222000000#2017, bis heute der teuerste Fußballer.
+Der Wechsel von Cristiano Ronaldo nach Madrid#94000000#2009 aus Manchester.
+Der Wechsel von Kaká nach Madrid#67000000#2009 aus Mailand.
+Eine ganze Insel auf Hawaii#235000000#Lanai, 2012. Fast die ganze Insel.
+Der Film „Jurassic World: Ein neues Zeitalter“#510000000#2022, mit allen Dinos.
+Der Film „Avatar“ von 2009#165000000#So viel gab die Produktion offiziell aus.
+Der Film „Avatar: The Way of Water“#330000000#2022, geschätzt.
+Der Film „Rapunzel – Neu verföhnt“#195000000#2010. Haare sind schwer zu animieren.
+Die Elbphilharmonie in Hamburg#866000000#Geplant war einmal ein Bruchteil davon.
+Die Allianz Arena in München#340000000#2005 eröffnet.
+Das höchste Haus der Welt#1100000000#Der Burj Khalifa in Dubai, 2010 fertig.
+Das Hotel mit dem Pool-Schiff auf dem Dach#4200000000#Marina Bay Sands in Singapur, 2010.
+Die Apple-Zentrale in Kalifornien#4400000000#Das runde Haus, 2017 fertig.
+Der Mars-Rover „Curiosity“#2000000000#Kosten der ganzen Mission.
+Das James-Webb-Weltraumteleskop#8500000000#2021 gestartet.
+Die Internationale Raumstation#130000000000#Alles zusammen, geschätzt.
+Ein Flugzeugträger der US-Marine#11500000000#Die Gerald R. Ford.
+Ein Tarnkappenbomber#2000000000#Die B-2 mit Entwicklungskosten.
+Das Baseball-Team New York Mets#2000000000#2020 verkauft.`.split('\n').map(z=>{const[n,p,t]=z.split('#');return{n,p:+p,t}});
+const EURO=n=>{const f=(x,d)=>x.toLocaleString('de-DE',{minimumFractionDigits:0,maximumFractionDigits:d});return n>=1e9?f(n/1e9,1)+' Mrd. €':n>=1e6?f(n/1e6,1)+' Mio. €':n<10?n.toLocaleString('de-DE',{minimumFractionDigits:2})+' €':f(n,0)+' €'};
+// Vier Dinge für Runde k von n: am Anfang liegt das teuerste weit vorn, am Ende wird es eng
+function vier(k,n,weg){const eng=n>1?k/(n-1):0,vorn=4-2.3*eng,weit=eng<.5?3000:300;let best=null;
+ for(let v=0;v<60;v++){const l=[Rabatz.draw('teuer',WARE.filter(w=>!weg.has(w.n)),w=>w.n)];
+  for(const w of Rabatz.shuffle([...WARE])){if(l.length>3)break;if(weg.has(w.n)||l.includes(w))continue;const a=[...l,w].sort((x,y)=>y.p-x.p);
+   if(a[0].p/a[1].p>=vorn&&a.every((x,i)=>!i||a[i-1].p/x.p>=1.4)&&a[0].p/a.at(-1).p<=weit)l.push(w)}
+  best=l;if(l.length>3)break}
+ return Rabatz.shuffle(best)}
+function startLokal(ctx){
+ const el=ctx.root,{esc,sound,fx,buzz,store}=Rabatz,P=ctx.players,$=s=>el.querySelector(s),cfg=store.get('teuer.cfg',{}),nm=i=>esc(P[i].name),pts=n=>n===1?'1 Punkt':n+' Punkte',calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+ let S=ctx.saved?.v==='L1'?ctx.saved:{v:'L1',ph:'setup',n:cfg.n??7},wahl=new Set,T=null,uhren=[],seit=0;
+ const W=n=>WARE.find(w=>w.n===n),save=()=>ctx.save(S),bald=(ms,f)=>uhren.push(setTimeout(()=>{if(!ctx.dead)f()},ms));ctx.onEnd(()=>uhren.forEach(clearTimeout));
+ const teuer=()=>S.q.indexOf(S.q.reduce((a,b)=>W(b).p>W(a).p?b:a)),dopp=()=>S.k===S.n-1&&S.n>1;
+ const kopf=()=>`<div class="lk"><b>Runde ${S.k+1} von ${S.n}</b>${dopp()?'<b class="dz">Zählt doppelt</b>':''}</div>`;
+ const karten=auf=>`<div class="vier">${S.q.map((n,i)=>`<div class="ding${auf?i===teuer()?' top':' auf':''}" data-k="${i}"><i>${i+1}</i><b lang="de">${esc(n)}</b><span class="price">${auf?EURO(W(n).p):'??? €'}</span></div>`).join('')}</div>`;
+ const neu=()=>{S.q=vier(S.k,S.n,new Set(S.weg)).map(w=>w.n);S.weg.push(...S.q);S.ph='frage'};
+ const V={
+ setup(){el.innerHTML=`<svg class="hero" style="max-height:26vh" ${art.slice(5).replace(/ aria-hidden="true"/,' aria-hidden="true"')}<h2 class="center">Was kostet am meisten?</h2><p class="center">Vier Dinge, alles echte Preise. Auf drei zeigt ihr gleichzeitig mit den Fingern, welches das teuerste ist.</p><div class="seg"><span>Runden</span>${[5,7,10].map(v=>`<button data-n="${v}" aria-pressed="${S.n===v}">${v}</button>`).join('')}</div><div style="flex:1"></div><button class="btn" data-do="begin">Laden aufsperren</button>`},
+ frage(){el.innerHTML=`${kopf()}<h2 class="center">Was ist am teuersten?</h2>${karten()}<p class="center">Jede Person sucht sich still eine Zahl aus.</p><div style="flex:1"></div><button class="btn" data-do="zahl">Alle bereit</button>`},
+ zahl(){el.innerHTML=`${kopf()}${karten()}<div class="fill"><div class="zz" aria-live="assertive">3</div></div>`;const z=$('.zz');sound.tick();T=ctx.timer(3,s=>{if(s===3||!z.isConnected)return;if(s){z.textContent=s;fx.pop(z);sound.tick()}},()=>{T=null;if(!z.isConnected)return;z.textContent='Finger hoch!';z.classList.add('ruf');fx.stamp(z);sound.pop();buzz([60,40,120]);bald(1500,()=>{S.ph='auf';show()})})},
+ auf(){el.innerHTML=`${kopf()}<h2 class="center" data-t>Finger oben lassen!</h2>${karten()}<div style="flex:1"></div>`;const r=S.q.map((n,i)=>[W(n).p,i]).sort((a,b)=>a[0]-b[0]),ds=[...el.querySelectorAll('.ding')];
+  r.forEach(([p,i],j)=>bald(500+j*950+(j===3?700:0),()=>{const d=ds[i];d.querySelector('.price').textContent=EURO(p);if(j<3){d.classList.add('auf');sound.tap();fx.pop(d);if(j===2){sound.drum(1300);if(!calm())ds[r[3][1]].classList.add('bebt')}}
+   else{d.classList.remove('bebt');d.classList.add('top');fx.stamp(d);sound.win();buzz([80,50,160]);bald(700,()=>{S.ph='wer';show()})}}))},
+ wer(){wahl=new Set;const t=W(S.q[teuer()]);el.innerHTML=`${kopf()}${karten(true).replace('"vier"','"vier eng"')}<p class="center nz">${esc(t.t)}</p><h3 class="center">Wer hat die ${teuer()+1} gezeigt?</h3><div class="wrs">${P.map((p,i)=>`<button data-i="${i}" style="--c:${p.color}" aria-pressed="false">${nm(i)}</button>`).join('')}</div><div style="flex:1"></div><button class="btn" data-do="fertig">Niemand</button>`},
+ ende(){const m=Math.max(...S.sc);ctx.ergebnis(m?[...S.sc]:null);ctx.siegerehrung({werte:S.sc,text:i=>pts(S.sc[i]),titel:m?null:'Alle knapp daneben'})}};
+ const show=()=>{T?.stop();T=null;seit=performance.now();save();V[S.ph]();scrollTo(0,0)};
+ const A={begin(){store.set('teuer.cfg',{n:S.n});S.k=0;S.sc=P.map(()=>0);S.weg=[];neu();show()},zahl(){S.ph='zahl';show()},
+  fertig(){const g=(wahl.size===1&&P.length>2?2:1)*(dopp()?2:1);wahl.forEach(i=>S.sc[i]+=g);wahl.size?sound.good():sound.bad();S.k++;if(S.k>=S.n)S.ph='ende';else neu();show()}};
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.n){S.n=+d.n;return show()}
+  if(d.i){const i=+d.i;wahl.has(i)?wahl.delete(i):wahl.add(i);b.setAttribute('aria-pressed',wahl.has(i));sound.tick();const n=wahl.size,g=(n===1&&P.length>2?2:1)*(dopp()?2:1);$('[data-do=fertig]').textContent=!n?'Niemand':n===1?`${P[[...wahl][0]].name}: ${pts(g)}`:`Je ${pts(g)} für ${n} Leute`;return}
+  if(d.do&&performance.now()-seit>350)A[d.do]?.()});
+ if(S.ph==='zahl')S.ph='frage';show()}
+Rabatz.register({id:'teuerstes',daten:()=>[['Dinge mit Preis',[['teuer',WARE.map(w=>w.n)]]],['Kategorien Preise',[['teuerstes',PRICE.map(c=>c[0])]]],['Kategorien Aktien',[['teuerstes',INV.map(c=>c[0]+c[1])]]]],title:'Das Teuerste gewinnt',tag:'Banane, Pokal oder Büffel: Was kostet am meisten?',words:'geld preis marken luxus shopping quiz auto aktie',min:2,max:6,color:'#ffd60a',ink:'#1a1400',accent:'#dc1420',on:'#fff',art,
+rules:['Das Handy liegt in der Mitte und zeigt vier Dinge mit echten Preisen.','Jede Person sucht sich still das teuerste aus.','Auf drei zeigen alle gleichzeitig die Zahl mit den Fingern.','Richtig gibt 1 Punkt, als Einzige richtig 2. Die letzte Runde zählt doppelt.'],
+rulesKi:['Pro Runde gibt es eine Kategorie, zum Beispiel Automarke.','Reihum nennt jede Person etwas möglichst Teures.','Claude sucht den höchsten Preis im Netz. So lange tippt ihr, wer vorn liegt.','Die höchste Summe aus allen Runden gewinnt. Bei Gleichstand zählen die Sterne fürs richtige Tippen.'],
+start(ctx){if(!window.claude?.use)return startLokal(ctx);
 const app=ctx.root,$=s=>app.querySelector(s),{mic,micStop,sound,fx,beep,buzz,store}=Rabatz;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const opt=store.get('teuerstes',{});
