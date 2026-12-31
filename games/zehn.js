@@ -76,7 +76,7 @@ if(!document.getElementById('css-zehn')){const s=document.createElement('style')
 .g-zehn .wob{animation:g-zehn-wob .16s infinite alternate}@keyframes g-zehn-wob{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}`;document.head.append(s)}
 
 Rabatz.register({id:'zehn',daten:()=>[['Macken',Object.keys(P).map(k=>['zehn.'+k,P[k].n])],['Umgedreht',Object.keys(P).map(k=>['zehn.'+k+'.r',P[k].r])]],title:'10 von 10, aber\u00a0…',tag:'Perfekt, bis auf diese eine Macke. Was bleibt übrig?',min:2,max:12,color:'#ffb000',ink:'#2b1600',accent:'#b0105a',on:'#ffffff',words:'traumperson macke bewerten date',art:ART,
-rules:['Jemand ist eine glatte 10 von 10, hat aber eine Macke.','Wer dran ist, stellt heimlich ein, wie viele Punkte übrig bleiben.','Alle anderen schätzen diese Zahl.','Genau getroffen gibt 3 Punkte, eins daneben 2, zwei daneben 1.'],
+rules:['Jemand ist eine glatte 10 von 10, hat aber eine Macke.','Wer dran ist, stellt heimlich ein, wie viele Punkte übrig bleiben.','Alle anderen schätzen diese Zahl.','Genau getroffen gibt 3 Punkte, eins daneben 2, zwei daneben 1.','Zu zweit sammelt ihr die Punkte gemeinsam und holt euch Medaillen.'],
 start(ctx){
 const el=ctx.root,N=ctx.players.length,nm=i=>esc(ctx.players[i].name),$=s=>el.querySelector(s);let S=ctx.saved,wait;
 const save=()=>ctx.save(S),mod=x=>((x%N)+N)%N,later=(f,ms)=>{wait=setTimeout(()=>{if(!ctx.dead)f()},ms)};
@@ -138,15 +138,15 @@ function shown(fresh){const last=S.turn+1>=total();
 
 function end(){el.onclick=null;const sc=Array(N).fill(0),rs=ctx.players.map(()=>[]),pair={};
  for(const l of S.log){rs[l.r].push(l.s);for(const[i,v]of l.g){sc[i]+=pts(v-l.s);(pair[i+'>'+l.r]??=[]).push(Math.abs(v-l.s))}}
- const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,all=ctx.players.map((_,i)=>i),mx=Math.max(...sc),win=all.filter(i=>sc[i]===mx),m=rs.map(avg);ctx.ergebnis(mx?sc:null);
+ const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,all=ctx.players.map((_,i)=>i),mx=Math.max(...sc),win=all.filter(i=>sc[i]===mx),m=rs.map(avg);duo=N===2,sum=sc.reduce((a,b)=>a+b,0),voll=S.log.length*3,med=['Gold','Silber','Bronze'].find((_,i)=>sum/voll>=[.7,.5,.3][i]);ctx.ergebnis(mx&&!duo?sc:null);
  const pr=Object.entries(pair).map(([k,d])=>({k:k.split('>').map(Number),d:avg(d)})).sort((a,b)=>a.d-b.d),bp=pr.filter(x=>x.d===pr[0].d);
  const know=x=>`${nm(x.k[0])} kennt ${nm(x.k[1])}`,off=d=>d?`im Schnitt ${dec(d)} daneben`:'jedes Mal auf den Punkt';
  const lo=Math.min(...m),hi=Math.max(...m),who=v=>join(all.filter(i=>m[i]===v).map(nm));
  const verb=v=>m.filter(x=>x===v).length>1?'geben':'gibt';
  const fight=[...S.log].sort((a,b)=>avg(b.g.map(x=>Math.abs(x[1]-b.s)))-avg(a.g.map(x=>Math.abs(x[1]-a.s))))[0],fc=S.cards[fight.c],fd=avg(fight.g.map(x=>Math.abs(x[1]-fight.s)));
  const known=N===2?pr.map(x=>`<strong>${know(x)}</strong><br>${off(x.d)}`).join('<br>'):`<strong>${bp.slice(0,2).map(know).join('<br>')}</strong><br>${off(pr[0].d)}${bp.length>2?`, genau wie ${bp.length-2} ${bp.length===3?'weiteres Paar':'weitere Paare'}`:''}`;
- el.innerHTML=`<h1 class="center" style="font-size:clamp(34px,10.500vw,52px)">${!mx?'Ihr kennt euch kein Stück':win.length===N?'Gleichstand':win.length>3?`${win.length} teilen sich den Sieg`:`${join(win.map(nm))} ${win.length>1?'lesen':'liest'} Gedanken`}</h1>
-<div class="panel rank">${[...all].sort((a,b)=>sc[b]-sc[a]).map(i=>`<div><i style="background:${ctx.players[i].color}"></i><span>${nm(i)}</span><b>${sc[i]}</b></div>`).join('')}</div>
+ el.innerHTML=`<h1 class="center" style="font-size:clamp(34px,10.500vw,52px)">${!mx?'Ihr kennt euch kein Stück':duo?med?med+'!':'Da geht noch was':win.length===N?'Gleichstand':win.length>3?`${win.length} teilen sich den Sieg`:`${join(win.map(nm))} ${win.length>1?'lesen':'liest'} Gedanken`}</h1>
+${duo?`<p class="center big" style="font-size:30px">${sum} von ${voll} Punkten</p>`:`<div class="panel rank">${[...all].sort((a,b)=>sc[b]-sc[a]).map(i=>`<div><i style="background:${ctx.players[i].color}"></i><span>${nm(i)}</span><b>${sc[i]}</b></div>`).join('')}</div>`}
 <div class="panel facts"><div><small>Wer kennt wen am besten?</small>${known}</div>${lo===hi?`<div><small>Streng oder gnädig?</small><strong>Alle genau gleich</strong><br>im Schnitt ${dec(lo)} Punkte</div>`:`<div class="trio"><div><small>Am strengsten</small><strong>${who(lo)}</strong><br>${verb(lo)} im Schnitt ${dec(lo)}</div><div><small>Am gnädigsten</small><strong>${who(hi)}</strong><br>${verb(hi)} im Schnitt ${dec(hi)}</div></div>`}
 ${fd>=2?`<div><small>Größte Überraschung</small><strong>${nm(fight.r)} gab ${fight.s}</strong> für „${P[fc.p].who}: ${esc(fc.t.replace(/\.$/,''))}“</div>`:''}</div>
 <div class="bot" style="display:grid;gap:10px"><button class="btn" data-again>Nochmal</button></div><button class="btn2" data-exit>Anderes Spiel</button>`;scrollTo(0,0);

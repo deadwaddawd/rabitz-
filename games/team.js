@@ -319,6 +319,7 @@ const css=`
 .g-team .all{display:grid;gap:12px;margin-top:8px}
 .g-team .ln{display:flex;align-items:center;gap:8px}.g-team .ln b{flex:1;overflow-wrap:anywhere}
 .g-team .crew{display:grid;gap:8px}
+@media(max-height:600px){.g-team{gap:8px}.g-team .kt{height:84px;grid-template-columns:36px minmax(0,1fr);grid-template-rows:36px 1fr;padding:5px 7px}.g-team .kt .fc{width:36px;height:36px}.g-team .kt b{font-size:14px}.g-team .pr{font-size:18px}.g-team .kt .ic{width:19px;height:19px}.g-team .say{min-height:22px;font-size:14px}.g-team .parade .fc{width:46px;height:46px}.g-team .rank>div{padding:3px 0}.g-team .rank strong{font-size:22px}}
 .g-team .mem{display:flex;gap:10px;align-items:center;background:#fff;color:#1c0a12;border-radius:14px;padding:6px 10px;text-align:left;width:100%;border:4px solid #fff;min-height:68px;font-weight:500}
 .g-team .mem .fc{width:50px;height:50px;flex:none}
 .g-team .mem b{font:400 18px/1.1 Anton,Impact,sans-serif;display:block}

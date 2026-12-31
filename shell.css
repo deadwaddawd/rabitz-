@@ -126,5 +126,7 @@ html:has(.gib) #top{position:relative;z-index:1;color:#fff}
 
 #app>.klebt{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2;flex:none}#app>.klebt.los{position:static}
 .ehre{display:grid;gap:8px}.ehre>div{display:flex;align-items:center;gap:12px;background:#fff;color:#1c0a12;border-radius:16px;padding:6px 16px 0 8px;overflow:hidden;border-left:10px solid var(--c)}.ehre svg{width:66px;flex:none;align-self:end;display:block}.ehre p{flex:1;min-width:0;display:grid;padding-bottom:6px}.ehre p b{font:400 22px/1.15 Anton,Impact,sans-serif}.ehre strong,.ehre small{overflow-wrap:anywhere;line-height:1.25}.ehre>div>.big{font-size:30px}
+.pbild{display:block;max-width:100%;max-height:56vh;margin:0 auto 8px;border-radius:14px}
+@media(max-height:600px){.ehre{gap:6px}.ehre svg{width:50px}.ehre p b{font-size:19px}.ehre p{padding-bottom:3px}.ehre small,.ehre strong{font-size:14px;line-height:1.15}.party h1{font-size:34px;margin:0}#app.party{gap:10px}}
 
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#1c0a12;z-index:60}
