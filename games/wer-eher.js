@@ -598,7 +598,7 @@ ${!duo&&S.mode==='geheim'?`<div class="seg"><span>Sich selbst wählen</span><but
 ${z.length?`<p class="hint late">Ohne Stimme: ${esc(z.map(p=>p.name).join(', '))}</p>`:''}
 <div class="foot">${S.tie?`<button class="btn" data-a="stechen">Stechen mit Fingern</button><button class="btn2" data-a="share">Alle krönen</button>`:`<button class="btn" data-a="next">${over()?'Zur Siegerehrung':'Nächste Frage'}</button>`}</div>`)},
  end(){ctx.ergebnis(null);const t=S.awards,m=Math.max(...t.map(a=>a.n)),w=t.filter(a=>a.n===m&&m);
-  show(`<div class="center"><h2>Die Auszeichnungen</h2><p>${w.length&&w.length<4?`Am häufigsten genannt: <b>${esc(w.map(a=>P[a.i].name).join(' und '))}</b>`:w.length?'Ganz vorn herrscht dichtes Gedränge.':'Keine einzige Stimme. Ihr seid sehr höflich.'}</p></div>
+  show(`<div class="center"><h2>Die Auszeichnungen</h2><p>${w.length&&w.length<4?`Am häufigsten genannt: <b>${esc(names(w.map(a=>a.i)))}</b>`:w.length?'Ganz vorn herrscht dichtes Gedränge.':'Keine einzige Stimme. Ihr seid sehr höflich.'}</p></div>
 ${t.map(a=>`<div class="panel award" style="--c:${P[a.i].color}">${face(P[a.i].color,a.n===m&&m?'froh':'norm',a.n===m&&m)}<div><p><b>${esc(P[a.i].name)}</b></p><h3>${esc(a.t)}</h3><p>${esc(a.s)}</p><p class="hint"><b>${S.mode==='offen'?`${a.n} ${a.n===1?'Krone':'Kronen'}`:`${a.n} ${a.n===1?'Stimme':'Stimmen'}, ${S.crowns[a.i]} ${S.crowns[a.i]===1?'Krone':'Kronen'}`}${a.p?`, am stärksten bei ${esc(a.p==='eigene'?'Eigene Fragen':label(a.p))}`:''}</b></p></div></div>`).join('')}
 <div class="foot"><button class="btn" data-a="replay">Nochmal</button><div class="row">${over()?'':'<button class="btn2" data-a="resume">Weiterspielen</button>'}<button class="btn2" data-a="exit">Anderes Spiel</button></div></div>`)}
  };
