@@ -57,7 +57,7 @@ const mic=(btn,input,hint)=>{const SR=window.SpeechRecognition||window.webkitSpe
 const micStop=()=>{rec?.abort();rec=null};
 const MIC='<svg class="mic" viewBox="0 0 24 24" width="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.500v3"/></svg>';
 
-const VERSION='2.5',BAU='31.12.2026, 01:10 (0bad7b)';
+const VERSION='2.5',BAU='31.12.2026, 01:11 (bb0ce3)';
 let players=store.get('players',[]),sel=[],cur=null,live=null,dazu=false;
 const cat={w:'',all:false,y:0,neu:true}; // Startseite merkt sich Filter und Stelle
 // Wer aussetzt, bleibt für den Abend draußen, bis der Name wieder angetippt wird

@@ -55,7 +55,7 @@ summary{font:400 22px Anton,Impact,sans-serif;cursor:pointer;min-height:32px}det
 .intro h1{font-size:clamp(36px,11.500vw,60px)}.intro .sg{align-self:center;flex:none;padding:8px 26px}
 .intro .wer{flex:0 1 auto;min-height:104px;display:flex;flex-direction:column;gap:10px;margin:0 0 auto}.intro .wer>*{flex:none}.intro .wer>.players{flex:0 1 auto;min-height:46px;overflow-y:auto;overscroll-behavior:contain}
 .intro .wer .hint:empty{display:none}
-@media(max-height:580px){#app.intro{gap:8px;padding-top:0}.intro .art{min-height:70px}.intro:has(.pl:nth-of-type(5)) .art{display:none}.intro:has(.pl:nth-of-type(5)) h1{margin-top:auto}}@media(max-height:540px){.intro .art{display:none}.intro h1{margin-top:auto}}
+@media(max-height:580px){#app.intro:not(:has(.pl:nth-of-type(5))){gap:8px;padding-top:0}.intro .art{min-height:70px}.intro:has(.pl:nth-of-type(5)) .art{display:none}.intro:has(.pl:nth-of-type(5)) h1{margin-top:auto}}@media(max-height:540px){.intro .art{display:none}.intro h1{margin-top:auto}}
 @media(max-height:540px){#app.intro{height:auto}.intro .wer>.players{max-height:none;overflow:visible;flex:none}}
 dialog.regeln{border:0;border-radius:20px;background:#fff;color:#1c0a12;width:min(100vw - 28px,560px);max-width:none;max-height:calc(100dvh - 40px);padding:22px 20px 24px;overscroll-behavior:contain}
 .players:empty{display:none}dialog.regeln .seg button{background:#eadfe4}dialog.regeln .seg [aria-pressed=true]{background:#1c0a12}
