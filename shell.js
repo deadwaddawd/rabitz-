@@ -93,7 +93,7 @@ const mic=(btn,input,hint)=>{const SR=window.SpeechRecognition||window.webkitSpe
 const micStop=()=>{rec?.abort();rec=null};
 const MIC='<svg class="mic" viewBox="0 0 24 24" width="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.500v3"/></svg>';
 
-const VERSION='4.6',BAU='31.12.2026, 16:56 (341a47)';
+const VERSION='4.6.1',BAU='31.12.2026, 16:59 (b12bff)';
 let players=store.get('players',[]),sel=[],cur=null,live=null,dazu=false;
 const cat={w:'',all:false,y:0,neu:true}; // Startseite merkt sich Filter und Stelle
 // Wer aussetzt, bleibt für den Abend draußen, bis der Name wieder angetippt wird
@@ -123,7 +123,7 @@ const spielart=id=>!ARTEN[id]?'':window.claude?store.get('art.'+id,'ki'):KI_PLUS
 const regeln=g=>{const mitKi=(ARTEN[g.id]?spielart(g.id)==='ki':window.claude)&&g.rulesKi,B=((mitKi&&Rabatz.bilder?.[g.id+'_ki'])||Rabatz.bilder?.[g.id])?.(),l=(((ARTEN[g.id]?spielart(g.id)==='ki':window.claude)&&g.rulesKi)||g.rules).map(r=>`<li>${esc(r)}</li>`).join('');if(!B)return ruhend(fenster('So geht’s',`<ol>${l}</ol>`));
  // Bildergeschichte zum Wischen, die Regeln als Text stehen hinter „Als Text lesen“
  const d=fenster('So geht’s',`<button class="zuk" data-zu aria-label="Schließen">×</button><div class="strip" tabindex="-1">${B.map(([f,b,t],i)=>`<figure><svg viewBox="0 0 320 230" aria-hidden="true"><rect width="320" height="230" fill="${f}"/><g class="alles">${b}</g></svg><figcaption><b>${i+1}</b><span>${esc(t)}</span></figcaption></figure>`).join('')}</div><div class="pkt" aria-hidden="true">${B.map(()=>'<i></i>').join('')}</div><ol hidden>${l}</ol><button class="link" data-text>Als Text lesen</button>`);d.classList.add('bildr');
- const film=[...d.querySelectorAll('figure>svg')].map((s,i)=>Rabatz.film(s,B[i][3])),ruhe=calm();let zeigt=-1,laeuft=-1,ruht=0;if(ruhe)film.forEach((f,i)=>f.zeit(B[i][4]||B[i][3]-.6));const schlummer=()=>film[zeigt]?.halt(),weiter=()=>{if(d.open&&!ruhe)film[zeigt]?.an()};document.addEventListener('ruht',schlummer);document.addEventListener('munter',weiter);d.addEventListener('close',()=>{document.removeEventListener('ruht',schlummer);document.removeEventListener('munter',weiter);film.forEach(f=>f.weg())});
+ const film=[...d.querySelectorAll('figure>svg')].map((s,i)=>Rabatz.film(s,B[i][3])),ruhe=calm();let zeigt=-1,laeuft=-1,ruht=0;if(ruhe)film.forEach((f,i)=>f.zeit(B[i][4]||B[i][3]-.6));const schlummer=()=>film[zeigt]?.halt(),weiter=()=>{if(d.open&&!ruhe)film[zeigt]?.an()};document.addEventListener('ruht',schlummer);document.addEventListener('munter',weiter);munter();d.addEventListener('close',()=>{document.removeEventListener('ruht',schlummer);document.removeEventListener('munter',weiter);film.forEach(f=>f.weg())});
  const w=$('.strip',d),z=$('.btn[data-zu]',d),F=[...w.children],nr=()=>Math.round(w.scrollLeft/w.clientWidth),da=()=>{const n=w.hidden?B.length-1:nr();if(!ruhe&&zeigt!==(w.hidden?-1:n)){film[zeigt]?.halt();const alt=zeigt;zeigt=w.hidden?-1:n;film[zeigt]?.zeit(.3);setTimeout(()=>{if(d.open&&alt>=0&&zeigt!==alt)film[alt].zeit(.3)},450)}
   // Erst wenn das Wischen steht, läuft die Szene los, immer von vorn
   if(!ruhe){const erst=laeuft===-1,los=()=>{if(!d.open||zeigt<0||laeuft===zeigt)return;if(Math.abs(w.scrollLeft-zeigt*w.clientWidth)>4)return ruht=setTimeout(los,90);laeuft=zeigt;film[zeigt].an()};clearTimeout(ruht);if(laeuft!==zeigt){if(laeuft>=0)laeuft=-2;ruht=setTimeout(los,erst?0:120)}}
