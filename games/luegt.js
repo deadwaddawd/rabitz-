@@ -1,242 +1,235 @@
-// Wer lügt? Eine Person bekommt heimlich eine leicht andere Frage.
+// Wer lügt? Eine Person bekommt heimlich eine ganz andere Frage.
 (()=>{
 const {esc,shuffle,draw,sound,fx,buzz,beep,mic,micStop,MIC,store}=Rabatz;
 const split=s=>s.trim().split('\n').map(l=>l.trim().split('|'));
-// Zahlen: Frage A | Frage B | Einheit | Höchstwert
+// Regel für alle Paare: Thema ganz verschieden, Antwort der gleichen Art. Wer die falsche Frage hatte, muss eine seltsame Antwort erklären
+// Zahlen: Frage A | Frage B | Einheit (muss zu beiden passen, sonst leer) | Höchstwert
 const NUM=split(`
-Wie viele Stunden schläfst du in einer normalen Nacht?|Wie viele Stunden bist du an einem freien Tag am Handy?|Stunden|24
-Wie viele Minuten brauchst du morgens im Bad?|Wie viele Minuten liegst du nach dem ersten Wecker noch im Bett?|Minuten|180
-Wie viele Paar Schuhe besitzt du?|Wie viele Paar Schuhe sollte ein Mensch höchstens besitzen?|Paar|200
-Wie viel Euro würdest du für ein richtig gutes Abendessen ausgeben?|Wie viel Euro würdest du für einen Haarschnitt ausgeben?|Euro|500
-Wie viele Kugeln Eis schaffst du auf einmal?|Wie viele Kugeln Eis sind eine normale Portion?|Kugeln|50
-Wie viele Tage hältst du es ohne Internet aus?|Wie viele Tage hältst du es ohne Süßes aus?|Tage|365
-Wie viele Nudeln passen auf einmal in deinen Mund?|Wie viele Trauben passen auf einmal in deinen Mund?|Stück|200
-Wie oft klingelt dein Wecker vor einem wichtigen Termin?|Wie oft schaust du vor einem wichtigen Termin auf die Uhr?|Mal|100
-Wie viele Minuten Verspätung sind für dich noch pünktlich?|Ab wie vielen Minuten Verspätung wirst du richtig sauer?|Minuten|180
-Wie viele Minuten dauert deine perfekte Dusche?|Wie viele Minuten dauert dein perfektes Frühstück?|Minuten|180
-Wie viele Liegestütze schaffst du am Stück?|Wie viele Kniebeugen schaffst du am Stück?|Stück|500
-Wie viel Euro müsste man dir zahlen, damit du eine lebende Schnecke küsst?|Wie viel Euro müsste man dir zahlen, damit du einen Tag lang ein Clownskostüm trägst?|Euro|99999
-Wie viel Euro müsste man dir zahlen, damit du eine Glatze trägst?|Wie viel Euro müsste man dir zahlen, damit du dein Handy einen Monat abgibst?|Euro|99999
-Wie viele Stücke Pizza schaffst du, wenn du richtig Hunger hast?|Wie viele Stücke Pizza isst du, wenn du höflich sein willst?|Stücke|50
-Wie viele Pullover und Jacken besitzt du zusammen?|Wie viele T-Shirts besitzt du?|Teile|300
-Wie viele Tage kann man eine Jeans tragen, bevor sie in die Wäsche muss?|Wie viele Tage kann man Bettwäsche benutzen, bevor sie in die Wäsche muss?|Tage|365
-Wie viele Apps auf deinem Handy benutzt du wirklich?|Wie viele Apps auf deinem Handy könntest du sofort löschen?|Apps|300
-Wie viele ungelesene Nachrichten hast du gerade ungefähr?|Wie viele Nachrichten verschickst du ungefähr am Tag?|Nachrichten|9999
-Wie viele Fotos machst du in einem normalen Urlaub?|Wie viele Fotos machst du in einem normalen Monat?|Fotos|9999
-Wie viele Bücher hast du in deinem Leben freiwillig gelesen?|Wie viele Bücher hast du in deinem Leben angefangen und nie beendet?|Bücher|999
-Wie viele Folgen einer Serie schaffst du an einem Tag?|Nach wie vielen Folgen gibst du eine langweilige Serie auf?|Folgen|50
-Wie viele Tassen Kaffee oder Tee trinkst du an einem Tag?|Wie viele Gläser Wasser trinkst du an einem Tag?|Stück|30
-Wie viele Stunden Autofahrt am Stück sind okay?|Wie viele Stunden Wandern am Stück sind okay?|Stunden|24
-Wie viele Haustiere wären für dich perfekt?|Wie viele Haustiere sind für eine Wohnung zu viele?|Tiere|50
-Wie viele Leute kommen zu deiner perfekten Geburtstagsfeier?|Bei wie vielen Leuten wird dir eine Feier zu voll?|Leute|500
-Wie viele Telefonnummern kannst du auswendig?|Wie viele Geburtstage kannst du auswendig?|Stück|100
-Wie viele Sekunden kannst du die Luft anhalten?|Wie viele Sekunden kannst du auf einem Bein stehen, ohne zu wackeln?|Sekunden|600
-Wie viele Stunden würdest du für ein Konzert anstehen?|Wie viele Stunden würdest du für ein kostenloses Handy anstehen?|Stunden|72
-Wie alt wärst du gern für immer?|In welchem Alter ist man deiner Meinung nach richtig erwachsen?|Jahre|120
-Bis zu welchem Alter darf man Kuscheltiere im Bett haben?|Bis zu welchem Alter darf man an Halloween um Süßes betteln?|Jahre|120
-Wie viele Löffel Zucker verträgt ein guter Kakao?|Wie viele Scheiben Käse verträgt ein gutes Käsebrot?|Stück|30
-Wie viele Kissen liegen in deinem Bett?|Wie viele Kissen gehören in ein perfektes Bett?|Kissen|50
-Wie viele Gummibärchen isst du auf einmal?|Wie viele Chips isst du auf einmal?|Stück|500
-Wie viel Euro liegen gerade in deinem Portemonnaie?|Wie viel Euro hast du diese Woche unnötig ausgegeben?|Euro|9999
-Wie viel Euro darf ein T-Shirt höchstens kosten?|Wie viel Euro darf ein Wichtelgeschenk höchstens kosten?|Euro|500
-Wie viel Euro würdest du für ein Paar Traumschuhe ausgeben?|Wie viel Euro würdest du für eine Traumkarte im Stadion oder Konzert ausgeben?|Euro|5000
-Wie viele Tage nach Ablauf isst du noch einen Joghurt?|Wie viele Tage nach dem Kochen isst du noch die Reste?|Tage|100
-Wie viele Minuten kannst du über dein Lieblingsthema reden?|Wie viele Minuten kannst du ruhig dasitzen, ohne etwas zu sagen?|Minuten|600
-Wie viele Steckdosen braucht ein perfektes Zimmer?|Wie viele Lampen braucht ein perfektes Zimmer?|Stück|50
-Wie viele Tage dauert der perfekte Urlaub?|Nach wie vielen Tagen Urlaub willst du wieder nach Hause?|Tage|365
-Wie viele Koffer und Taschen nimmst du für eine Woche Urlaub mit?|Wie viele Paar Schuhe nimmst du für eine Woche Urlaub mit?|Stück|20
-Wie viele Tauben könntest du gleichzeitig verjagen?|Wie viele Gänse könntest du gleichzeitig verjagen?|Tiere|500
-Wie viele Fünfjährige könntest du allein einen Nachmittag lang hüten?|Wie viele Hunde könntest du allein einen Nachmittag lang hüten?|Stück|100
-Wie oft hast du in der letzten Woche gekocht?|Wie oft hast du in der letzten Woche Essen bestellt oder geholt?|Mal|30
-Wie viele Stunden könntest du in einem Fahrstuhl festsitzen, ohne durchzudrehen?|Wie viele Stunden könntest du eine Unterhaltung mit deiner alten Mathelehrkraft führen?|Stunden|48
-Wie viele Sprachen würdest du gern können?|In wie vielen Sprachen kannst du Danke sagen?|Sprachen|50
-Wie viele Länder hast du schon besucht?|Wie viele Länder willst du unbedingt noch sehen?|Länder|195
-Wie oft drückst du die Schlummertaste an einem schlimmen Morgen?|Wie oft gähnst du an einem schlimmen Morgen?|Mal|50
-Wie viele Kilometer würdest du zu Fuß für den besten Döner laufen?|Wie viele Kilometer würdest du mit dem Rad zu einem See fahren?|Kilometer|200
-Wie viele Stockwerke gehst du freiwillig zu Fuß?|Ab welchem Stockwerk wird dir beim Runterschauen mulmig?|Stockwerke|100
-Wie viele Minuten vor Abfahrt bist du am Bahnhof?|Wie viele Minuten vor Beginn bist du im Kino?|Minuten|180
-Wie viele Stunden vor dem Flug bist du am Flughafen?|Wie viele Stunden brauchst du zum Kofferpacken?|Stunden|24
-Wie viele verschiedene Passwörter benutzt du?|Wie viele Passwörter hast du schon vergessen?|Passwörter|200
-Wie viele Fische sollte ein Aquarium haben?|Wie viele Pflanzen sollte eine Wohnung haben?|Stück|200
-Wie viele Sekunden brauchst du, um eine Banane zu essen?|Wie viele Sekunden brauchst du, um ein Glas Wasser auszutrinken?|Sekunden|300
-Wie viele Witze kannst du auswendig erzählen?|Wie viele Lieder kannst du komplett mitsingen?|Stück|500
-Wie viele Spiegel hängen bei dir zu Hause?|Wie viele Uhren gibt es bei dir zu Hause?|Stück|50
-Wie viele Tage würdest du auf einer einsamen Insel überleben?|Wie viele Tage würdest du allein in einer Berghütte aushalten?|Tage|999
-Wie viele Minuten Smalltalk schaffst du mit Fremden?|Wie viele Minuten Smalltalk schaffst du mit entfernter Verwandtschaft?|Minuten|300
-Wie viele Knoblauchzehen gehören in eine Pfanne für vier Leute?|Wie viele Zwiebeln gehören in eine Pfanne für vier Leute?|Stück|50
-Wie viele Pfannkuchen schaffst du?|Wie viele Pfannkuchen sind eine normale Portion?|Stück|50
-Wie viele Tabs hast du gerade im Browser offen?|Ab wie vielen offenen Tabs wird es peinlich?|Tabs|500
-Wie viele Wochen vorher planst du deinen Geburtstag?|Wie viele Wochen vor Weihnachten kaufst du Geschenke?|Wochen|52
-Wie viele Selfies hast du auf deinem Handy?|Wie viele Tierfotos hast du auf deinem Handy?|Fotos|9999
-Wie viele Stunden nach dem Aufstehen bist du wirklich wach?|Wie viele Stunden vor dem Schlafen legst du das Handy weg?|Stunden|24
-Wie viele Socken ohne Partner liegen bei dir herum?|Wie viele Socken mit Loch liegen bei dir herum?|Socken|100
-Wie viele Minuten suchst du pro Woche nach Schlüssel, Handy oder Brille?|Wie viele Minuten räumst du pro Woche auf?|Minuten|999
-Wie viele Leute hier könntest du im Armdrücken schlagen?|Wie viele Leute hier könntest du im Wettessen schlagen?|Leute|20
-Wie viele Tage könntest du komplett schweigen?|Wie viele Tage könntest du nur die Wahrheit sagen?|Tage|365
-Wie viele Burger schaffst du?|Wie viele Burger isst du im Monat?|Stück|50
-Wie viele Ketchup-Portionen brauchst du für eine Tüte Pommes?|Wie viele Servietten brauchst du für einen Döner?|Stück|30
-Wie viele Prozent Akku machen dich nervös?|Mit wie viel Prozent Akku gehst du aus dem Haus?|Prozent|100
-Wie viele Prozent deiner guten Vorsätze ziehst du durch?|Wie viele Prozent deiner Träume weißt du morgens noch?|Prozent|100
-Wie viele Prozent von dem, was du erzählst, ist leicht übertrieben?|Wie viele Prozent von dem, was andere erzählen, glaubst du?|Prozent|100
-Wie viele Grad sollte es im Schlafzimmer haben?|Wie viele Grad sind perfekt für einen Spaziergang?|Grad|45
-Ab wie vielen Grad gehst du in kurzer Hose raus?|Ab wie vielen Grad gehst du in den See?|Grad|45
+Wie alt darf dein Date höchstens sein?|In welchem Alter sollte man spätestens aufhören, in Clubs zu gehen?|Jahre|120
+Wie viele Leute hast du schon geküsst?|Wie viele Unterhosen nimmst du für eine Woche Urlaub mit?||500
+Nach wie vielen Dates sollte man sich küssen?|Nach wie vielen Tagen wechselst du deine Bettwäsche?||365
+Wie viele Tage wartest du, bis du nach einem Date schreibst?|Wie viele Tage kann man kalte Pizza noch essen?|Tage|100
+Wie viele Minuten dauert der perfekte Kuss?|Wie viele Minuten sitzt du normalerweise auf dem Klo?|Minuten|180
+Wie viele Beziehungen sollte man vor der Hochzeit gehabt haben?|Wie viele Stücke Pizza schaffst du am Stück?||50
+Wie viel Euro darf ein erstes Date kosten?|Für wie viel Euro würdest du an fremden Füßen riechen?|Euro|99999
+Wie viele Stunden am Tag denkst du an deinen Schwarm?|Wie viele Stunden am Tag hängst du am Handy?|Stunden|24
+Wie oft im Monat spionierst du jemandem im Netz hinterher?|Wie oft im Monat putzt du dein Bad?|Mal|999
+Wie viele Ex-Beziehungen darf dein Date haben?|Wie viele Chicken Nuggets schaffst du?||200
+Wie viele Nachrichten ohne Antwort darf man hintereinander schicken?|Wie viele Kissen liegen in deinem Bett?||100
+Wie viel Prozent Chance hat jemand aus dieser Runde bei dir?|Wie viel Prozent Akku hat dein Handy gerade?|Prozent|100
+Wie viele Kinder willst du mal haben?|Wie viele Löffel Nutella schaffst du pur?||50
+Wie viele Jahre Altersunterschied sind in einer Beziehung okay?|Wie viele Jahre würdest du für zehn Millionen Euro ins Gefängnis gehen?|Jahre|60
+Für wie viel Euro dürfte die Runde eine Stunde lang dein Handy durchlesen?|Wie viel Euro hat dein teuerstes Kleidungsstück gekostet?|Euro|99999
+Für wie viel Euro würdest du jetzt deine letzte Liebe anrufen?|Wie viel Euro darf ein Geschenk für deine Mutter kosten?|Euro|99999
+Für wie viel Euro würdest du nackt durch die Fußgängerzone rennen?|Wie viel Euro gibst du im Monat für Essen aus?|Euro|99999
+Für wie viel Euro würdest du das größte Geheimnis deiner Freunde verraten?|Wie viel Euro kostet dein Traumurlaub?|Euro|99999
+Für wie viel Euro würdest du eine Haltestange in der U-Bahn ablecken?|Wie viel Euro hast du beim letzten Einkauf ausgegeben?|Euro|99999
+Für wie viel Euro würdest du dir das Gesicht deines Chefs oder Lehrers tätowieren lassen?|Wie viel Euro bekäme man auf dem Flohmarkt für alles, was du besitzt?|Euro|99999
+Für wie viel Euro würdest du eine Nacht allein auf dem Friedhof schlafen?|Wie viel Euro sollte ein Abendessen mit dir kosten?|Euro|99999
+Für wie viel Euro würdest du dein Leben lang Horst heißen?|Wie viel Euro hättest du gern jeden Monat als Taschengeld?|Euro|99999
+Wie viele Lügen erzählst du am Tag?|Wie viele Gläser Wasser trinkst du am Tag?||100
+Wie viele Minuten könntest du jemandem tief in die Augen sehen?|Wie viele Minuten stehst du unter der Dusche?|Minuten|180
+Wie oft hast du schon in die Dusche gepinkelt?|Wie oft hast du schon Schule oder Arbeit geschwänzt?|Mal|999
+Wie oft pupst du am Tag?|Wie oft sagst du am Tag Danke?|Mal|100
+Wie viele Tage ohne Dusche merkt bei dir keiner?|Wie viele Tage Urlaub brauchst du, um dich zu erholen?|Tage|100
+Wie viele aus der Runde würden dir helfen, eine Leiche zu verstecken?|Wie viele aus der Runde hast du schon weinen sehen?|Leute|20
+Wie viele aus der Runde würdest du küssen, wenn du müsstest?|Wie viele aus der Runde schlägst du im Armdrücken?|Leute|20
+Wie viele aus der Runde sind klüger als du?|Wie viele aus der Runde hast du schon angelogen?|Leute|20
+Wie viele aus der Runde sind heimlich verknallt?|Wie viele aus der Runde würden auf einer einsamen Insel sterben?|Leute|20
+Wie oft bist du schon irgendwo rausgeflogen?|Wie oft warst du schon richtig verliebt?|Mal|100
+Wie viele Körbe hast du schon bekommen?|Wie viele Haustiere hattest du schon?||200
+Wie viele Selfies machst du, bis eins gut genug ist?|Wie viele Kniebeugen schaffst du am Stück?||500
+In welchem Alter sollte man spätestens bei Mama ausziehen?|Auf welches Alter schätzen dich Fremde?|Jahre|120
+Ab welchem Alter ist man alt?|Wie alt darf jemand sein, der sich noch die Wäsche waschen lässt?|Jahre|120
+Wie viele Stunden nach einer Trennung würdest du wieder flirten?|Wie viele Stunden schläfst du an einem freien Tag?|Stunden|999
+Wie viele Tage dauert dein Liebeskummer?|Wie viele Tage hältst du ohne Süßigkeiten aus?|Tage|999
+Wie viele Sekunden starrst du jemanden an, den du heiß findest?|Wie viele Sekunden brauchst du, um ein Glas auf ex zu leeren?|Sekunden|300
+Wie viele Sekunden dauert die perfekte Umarmung?|Wie viele Sekunden darf Essen auf dem Boden liegen?|Sekunden|300
+Wie viel Prozent deiner Freunde lästern über dich?|Wie viel Prozent deiner Klamotten ziehst du nie an?|Prozent|100
+Wie viel Prozent von dir sind böse?|Wie viel Prozent deines Geldes gehen für Essen drauf?|Prozent|100
+Zu wie viel Prozent bist du der schönste Mensch im Raum?|Zu wie viel Prozent glaubst du an Geister?|Prozent|100
+Wie viel Prozent deiner Suchanfragen sind dir peinlich?|Zu wie viel Prozent hast du dein Leben im Griff?|Prozent|100
+Zu wie viel Prozent würdest du fremdflirten, wenn es keiner merkt?|Wie viel Prozent der Serien schaust du bis zum Ende?|Prozent|100
+Wie oft schaust du am Tag in den Spiegel?|Wie oft hast du dieses Jahr geweint?|Mal|365
+Wie viele Geheimnisse nimmst du mit ins Grab?|Wie viele Eier isst du in der Woche?||200
+Wie viele Feinde hast du?|Wie viele Zimmerpflanzen hast du schon getötet?||200
+Wie viele Leute braucht eine richtig gute Party?|Wie viele Gänse könntest du im Kampf besiegen?||500
+Wie viele Leute kommen zu deiner Beerdigung?|Wie viele Nummern in deinem Handy kannst du niemandem mehr zuordnen?||999
+Wie viele Stunden hältst du auf einer Party durch?|Wie viele Stunden könntest du mit deinen Eltern im Auto sitzen?|Stunden|72
+Wie viele Kilo kannst du hochheben?|Wie viele Kilo Schokolade isst du im Jahr?|Kilo|500
+Wie viele Kilometer würdest du für ein Date fahren?|Wie viele Kilometer kannst du am Stück rennen?|Kilometer|9999
+Wie viele Tattoos sind zu viele?|Wie viele Gummibärchen passen gleichzeitig in deinen Mund?||500
+Wie oft hast du schon über jemanden gelästert und es ihm dann selbst geschickt?|Wie oft gehst du im Monat feiern?|Mal|100
+Wie oft hast du dich schon krank gestellt?|Wie oft bist du schon bei Rot über die Ampel gegangen?|Mal|999
+Wie viele Tage überlebst du eingesperrt mit deiner letzten Liebe?|Wie viele Tage hältst du es ohne Handy aus?|Tage|999
+Wie viele Leute passen gemütlich in dein Bett?|Wie viele Burger schaffst du?||50
+Nach wie vielen Monaten darf man zusammenziehen?|Nach wie vielen Monaten wechselst du deine Zahnbürste?|Monate|120
+Nach wie vielen Monaten sagt man „Ich liebe dich“?|Wie viele Monate könntest du ohne Einkommen überleben?|Monate|120
+Wie viele Jahre hält deine nächste Beziehung?|Wie viele Jahre hat deine älteste Unterhose auf dem Buckel?|Jahre|80
+Wie viele Stunden würdest du vor dem Hotel deines Lieblingsstars warten?|Wie viele Stunden hast du höchstens am Stück gezockt oder geglotzt?|Stunden|99
+Wie viele Minuten darf dein Date nur über sich selbst reden?|Wie viele Minuten brauchst du zum Einschlafen?|Minuten|300
+Wie vielen Leuten hast du schon das Herz gebrochen?|Wie oft hintereinander kannst du Achterbahn fahren?||100
+Wie viele Leute hast du schon blockiert?|Wie viele Liter Cola könntest du in einer Woche trinken?||300
+Wie viele Gäste kommen auf deine Hochzeit?|Wie viele Käsesorten kennst du?||999
+Wie oft im Jahr suchst du im Netz nach dir selbst?|Wie oft im Jahr gehst du zum Friseur?|Mal|365
+Wie viele Minuten brauchst du, um dich für ein Date fertig zu machen?|Wie viele Minuten kannst du beleidigt sein?|Minuten|999
+Wie viele peinliche Fotos von anderen hast du auf dem Handy?|Wie viele Paar Socken besitzt du?||999
+Wie viele Punkte von 100 gibst du deinem Flirttalent?|Wie viele Punkte von 100 gibst du deinen Kochkünsten?|Punkte|100
+Wie viele Leute wissen, in wen du verknallt bist oder warst?|Wie viele Tassen Kaffee machen dich verrückt?||100
+Wie viele Tage könntest du nur die Wahrheit sagen, bis alle Freunde weg sind?|Wie viele Tage trägst du dieselbe Hose?|Tage|100
+Wie viele Stunden würdest du mit Handschellen an die Person links von dir gekettet aushalten?|Wie viele Stunden könntest du auf einem Pferd sitzen?|Stunden|99
+Wie oft hast du schon jemandem ein Geschenk gemacht, das du selbst geschenkt bekommen hast?|Wie oft bist du schon nachts heimlich an den Kühlschrank gegangen?|Mal|999
+Mit wie vielen Leuten schreibst du gerade ein bisschen zu nett?|Wie viele Fernbedienungen gibt es bei dir zu Hause?||50
 `);
 // Personen aus der Runde
 const PER=split(`
-Wer aus der Runde würde eine Woche ohne Handy durchhalten?|Wer aus der Runde wäre ohne Handy völlig verloren?
-Wer käme allein im Wald am besten klar?|Wer würde im Wald als Erstes Freundschaft mit einem Tier schließen?
-Wer würde einen Bankraub am besten planen?|Wer würde bei einem Bankraub als Erstes auffliegen?
-Wen würdest du nachts um drei anrufen, wenn du Hilfe brauchst?|Wer ist nachts um drei garantiert noch wach?
-Wer kann am besten ein Geheimnis bewahren?|Wer hat vermutlich die meisten Geheimnisse?
-Wer wäre die beste Lehrkraft?|Wer hat früher die Lehrkräfte am meisten genervt?
-Wer würde bei einer Kochshow gewinnen?|Wer würde bei einer Kochshow die Küche abfackeln?
-Wem würdest du deine Pflanzen im Urlaub anvertrauen?|Wem würdest du dein Auto oder Fahrrad anvertrauen?
-Wer wird irgendwann berühmt?|Wer wird irgendwann reich?
-Wer wäre der beste Superheld?|Wer wäre der beste Bösewicht?
-Wer lacht am lautesten?|Wer lacht am häufigsten im falschen Moment?
-Wer würde in einem Horrorfilm am längsten überleben?|Wer würde in einem Horrorfilm nachsehen, was im Keller poltert?
-Wer kommt immer zu spät?|Wer braucht am längsten, um sich fertig zu machen?
-Wer würde einen Marathon schaffen?|Wer würde sich für einen Marathon anmelden und nie trainieren?
-Wer redet sich aus jedem Ärger raus?|Wer gerät ständig in Ärger?
-Wer schummelt bei Brettspielen?|Wer kann bei Brettspielen nicht verlieren?
-Wer hat das ordentlichste Zimmer?|Wer räumt nur auf, wenn Besuch kommt?
-Wer gibt die besten Ratschläge?|Wer gibt am häufigsten ungefragt Ratschläge?
-Mit wem würdest du eine Weltreise machen?|Mit wem würdest du eine Wohnung teilen?
-Wer würde im Zoo verloren gehen?|Wer würde aus dem Zoo ein Tier mitnehmen wollen?
-Wer weint bei Filmen am ehesten?|Wer redet bei Filmen ständig dazwischen?
-Wer schläft bei Filmen immer ein?|Wer verrät bei Filmen immer das Ende?
-Wer könnte einen Tag lang König oder Königin spielen?|Wer könnte einen Tag lang komplett schweigen?
-Wer würde am ehesten mit einem Fremden ins Gespräch kommen?|Wer würde am ehesten vor einem Bekannten um die Ecke flüchten?
-Wer würde im Restaurant das Seltsamste bestellen?|Wer würde im Restaurant immer dasselbe bestellen?
-Wer isst anderen am ehesten vom Teller?|Wer teilt sein Essen am ungernsten?
-Wer wäre ein guter Detektiv?|Wer wäre ein guter Spion?
-Wer verläuft sich trotz Navi?|Wer fragt nie nach dem Weg?
-Wer singt unter der Dusche?|Wer sollte auf eine große Bühne?
-Wer hat den besten Musikgeschmack?|Wer singt am lautesten falsch mit?
-Wer würde ein Leben auf dem Bauernhof lieben?|Wer würde ein Leben auf dem Bauernhof keine zwei Tage aushalten?
-Wer antwortet auf Nachrichten sofort?|Wer liest Nachrichten und vergisst zu antworten?
-Wer schickt die längsten Sprachnachrichten?|Wer schickt die lustigsten Nachrichten?
-Wer kauft Dinge, die niemand braucht?|Wer findet immer das beste Schnäppchen?
-Wer wäre der beste Partner in einem Tanzwettbewerb?|Wer wäre der lustigste Partner in einem Tanzwettbewerb?
-Wer würde bei Zombiealarm die Gruppe anführen?|Wer würde bei Zombiealarm erst mal Snacks einpacken?
-Wer würde sich ein peinliches Tattoo stechen lassen?|Wer würde am ehesten Fallschirm springen?
-Wer hat als Kind am meisten angestellt?|Wer war als Kind bestimmt ganz brav?
-Wer kann am besten lügen?|Wer wird beim Lügen sofort rot?
-Wer ist morgens am schlimmsten gelaunt?|Wer ist morgens unerträglich gut gelaunt?
-Wer könnte Politik machen?|Wer könnte aus Versehen eine Sekte gründen?
-Wer hat die besten Ausreden?|Wer entschuldigt sich zu oft?
-Wer ist heute am besten angezogen?|Wer hat heute am längsten vor dem Spiegel gestanden?
-Wer hätte im Mittelalter überlebt?|Wer wäre im Mittelalter am Hof der Hofnarr gewesen?
-Wer würde einen Streit am schnellsten schlichten?|Wer würde einen Streit aus Spaß anfangen?
-Wer hat die meisten angefangenen Hobbys?|Wer ist von einem einzigen Hobby besessen?
-Wer würde bei einer Quizshow am weitesten kommen?|Wer würde bei einer Quizshow vor Aufregung alles vergessen?
-Wer würde einen Hundewelpen sofort adoptieren?|Wer würde seinem Hund einen Pullover anziehen?
-Wer hat die meisten Fotos von sich selbst?|Wer macht die besten Fotos von anderen?
-Wer würde bei Regen trotzdem zelten?|Wer würde beim Zelten nach zehn Minuten ein Hotel buchen?
-Wer kann am besten andere nachmachen?|Wer wird am häufigsten nachgemacht?
-Wer packt für ein Wochenende drei Koffer?|Wer fährt ins Wochenende und vergisst die Zahnbürste?
-Wer erzählt dieselbe Geschichte immer wieder?|Wer erzählt Geschichten mit den meisten Übertreibungen?
-Wer würde eine Wette bis zum bitteren Ende durchziehen?|Wer würde jede noch so dumme Wette annehmen?
-Wer wäre die beste Chefin oder der beste Chef?|Wer wäre die strengste Chefin oder der strengste Chef?
-Wer würde ein Klavier allein in den fünften Stock tragen wollen?|Wer würde beim Umzug plötzlich Rückenschmerzen haben?
-Wer erschrickt am leichtesten?|Wer erschreckt andere am liebsten?
-Wer hat die schönste Handschrift?|Wessen Handschrift kann niemand lesen?
-Wer würde mit Tieren sprechen, wenn niemand zusieht?|Wer spricht mit sich selbst, wenn niemand zusieht?
-Wer plant alles bis ins Detail?|Wer entscheidet alles in letzter Sekunde?
-Wer würde bei einer Schatzsuche den Schatz finden?|Wer würde bei einer Schatzsuche die Karte verlieren?
-Wer darf bei einem Roadtrip die Musik aussuchen?|Wer darf bei einem Roadtrip ans Steuer?
-Wer hat den ausgefallensten Geschmack bei Snacks?|Wer hat immer Snacks dabei?
-Wer würde in einem Märchen den Drachen besiegen?|Wer würde in einem Märchen den Drachen als Haustier halten?
-Wer kann am besten zuhören?|Wer nickt nur und denkt an etwas anderes?
-Wer wäre als Geist am lustigsten?|Wer würde als Geist alle in den Wahnsinn treiben?
-Wer hat die verrücktesten Träume?|Wer erzählt morgens am längsten von seinen Träumen?
-Wer würde ein Baumhaus selbst bauen?|Wer würde ein Regal ohne Anleitung aufbauen und scheitern?
-Wer würde im Lotto gewinnen und niemandem etwas sagen?|Wer würde im Lotto gewinnen und alles in einer Woche ausgeben?
-Mit wem würdest du in einem Fluchtraum gewinnen?|Mit wem würdest du in einem Fluchtraum am meisten lachen?
+Wen würdest du am ehesten daten?|Wer könnte einen Mord am besten vertuschen?
+Mit wem würdest du nackt in die Sauna gehen?|Wen würdest du bei einem Zombieangriff als Erstes opfern?
+Wer küsst bestimmt am besten?|Wer würde für Geld alles tun?
+Wer hat die meisten Geheimnisse?|Wer hat den schlimmsten Musikgeschmack?
+Wer landet irgendwann im Gefängnis?|Wer wird mal richtig reich?
+Wer hat schon mal betrunken seine Ex-Liebe angerufen?|Wer schnarcht am lautesten?
+Wer flirtet, ohne es zu merken?|Wer würde sich im eigenen Viertel verlaufen?
+Wer hat das meiste Liebeschaos?|Wer hat das unordentlichste Zimmer?
+Wen würdest du heiraten, wenn ihr mit 40 beide allein seid?|Wen würdest du als Trainer für einen Boxkampf nehmen?
+Wer würde die eigene Hochzeit verschlafen?|Wer sieht heute am besten aus?
+Wer würde nackt baden gehen, ohne zu überlegen?|Wer würde ein Baby aus Versehen im Supermarkt vergessen?
+Wer hat die dunkelste Vergangenheit?|Wer hat die schönsten Augen?
+Wer lästert am meisten?|Wer hat das größte Herz?
+Wem würdest du niemals dein Handy geben?|Wer würde im Dschungel zuerst Würmer essen?
+Wer würde sofort bei einer Datingshow mitmachen?|Wer weint heimlich auf dem Klo?
+Wer hat den stärksten Körpergeruch nach dem Sport?|Wer hat das ansteckendste Lachen?
+Wer führt ein Doppelleben?|Wer isst anderen immer die Pommes weg?
+Mit wem würdest du eine Bank ausrauben?|Mit wem würdest du am liebsten kuscheln?
+Wer hat die peinlichsten Fotos auf dem Handy?|Wer hat den besten Kleidungsstil?
+Wer würde für die Liebe ans andere Ende der Welt ziehen?|Wer würde im Restaurant die Zeche prellen?
+Wer war schon in jemanden aus dieser Runde verknallt?|Wer kann am schlechtesten verlieren?
+Wer wäre ein furchtbarer Mitbewohner?|Wer wäre ein toller Star?
+Wer würde eine Sekte gründen?|Wer würde einen Marathon gewinnen?
+Wer hat den besten Po?|Wer hat die nervigste Stimme am frühen Morgen?
+Wen würdest du auf eine einsame Insel mitnehmen?|Wer ist hier der größte Tollpatsch?
+Wer hat am meisten auf dem Kerbholz?|Wer ist Mamas Liebling?
+Wer bekommt auf einer Party den ersten Kuss?|Wer schläft auf einer Party zuerst ein?
+Wer datet am ehesten zwei Leute gleichzeitig?|Wer vergisst am ehesten deinen Geburtstag?
+Wer hat am wenigsten Ahnung vom Flirten?|Wer hat am wenigsten Geld auf dem Konto?
+Wessen Suchverlauf würdest du gern lesen?|Wessen Klamotten würdest du gern klauen?
+Wer würde nach drei Tagen heiraten?|Wer würde nach drei Tagen einen neuen Job kündigen?
+Wer tanzt am heißesten?|Wer würde bei einer Schlägerei zuerst wegrennen?
+Wer erzählt im Bett bestimmt nur Quatsch?|Wer wäre der beste Politiker?
+Wer kriegt mit einem Lächeln alles?|Wer hat noch nie selbst Wäsche gewaschen?
+Wer hat heute etwas zu verbergen?|Wer hat heute Hunger?
+Wer würde seinen Partner heimlich überwachen?|Wer würde mit seinem Hund in einem Bett schlafen?
+Vor wessen Eltern hättest du beim ersten Treffen Angst?|Wessen Leben würdest du gern einen Tag lang tauschen?
+Wer ist die gefährlichste Person hier?|Wer ist die süßeste Person hier?
+Wer würde im Horrorfilm zuerst sterben?|Wer wird zuerst heiraten?
+Wen würdest du nachts um drei anrufen, wenn du verhaftet wirst?|Mit wem würdest du nie im Leben eine Wohnung teilen?
+Wer hat schon mal etwas geklaut?|Wer hat das hübscheste Lächeln?
+Wer würde bei einem Verhör alle verraten?|Wer macht die besten Massagen?
+Wer bekommt die meisten Liebesnachrichten?|Wer bekommt die meisten Mahnungen?
+Wer ist heimlich in seinen Nachbarn verliebt?|Wer redet heimlich mit seinen Pflanzen?
+Wer hätte im Mittelalter keine Woche überlebt?|Wer hätte im Mittelalter alle Herzen gebrochen?
+Wer würde sich für eine Wette die Haare abrasieren?|Wer würde sich nie im Bikini oder in Badehose zeigen?
+Wer hat heimliche Verehrer?|Wer singt vor dem Spiegel?
+Wer hat die schärfste Zunge?|Wer hat die sauberste Wohnung?
+Mit wem würdest du beim Flaschendrehen gern landen?|Mit wem würdest du nie in den Urlaub fahren?
+Wen findest du manchmal ein bisschen unheimlich?|Wen würdest du als Babysitter nehmen?
+Wer übertreibt bei jeder Geschichte?|Wer ist beim Küssen bestimmt schüchtern?
+Wer könnte als Model arbeiten?|Wer könnte als Clown arbeiten?
+Wer würde auf einen Liebesbetrüger im Netz reinfallen?|Wer würde einen Bären streicheln?
+Wer würde dem Schwarm vor allen Leuten die Liebe gestehen?|Wer würde sich vor der Polizei im Gebüsch verstecken?
+Wen würdest du am liebsten mal so richtig anschreien?|Wen würdest du am liebsten mal so richtig umarmen?
+Wer ist heute am schlechtesten gelaunt?|Wer ist gerade verliebt?
 `);
 // Skala 1 bis 10 (1 = gar nicht, 10 = total)
 const SKA=split(`
-Wie gut kannst du kochen?|Wie gern lässt du dich bekochen?
-Wie ordentlich ist dein Zimmer gerade?|Wie ordentlich wirkst du auf andere?
-Wie mutig bist du?|Wie gern fährst du Achterbahn?
-Wie gut kannst du singen?|Wie gern singst du vor anderen?
-Wie schlimm findest du Spinnen?|Wie schlimm findest du Zahnarzttermine?
-Wie sehr magst du Montage?|Wie sehr magst du Sonntagabende?
-Wie gut kannst du verlieren?|Wie sehr feierst du, wenn du gewinnst?
-Wie geduldig bist du in einer langen Schlange?|Wie geduldig bist du bei langsamem Internet?
-Wie sehr magst du Ananas auf Pizza?|Wie sehr magst du Rosinen im Kuchen?
-Wie wichtig ist dir ein pünktlicher Start?|Wie pünktlich bist du selbst?
-Wie eitel bist du?|Wie wichtig ist dir gute Kleidung?
-Wie gut kannst du tanzen?|Wie wohl fühlst du dich auf einer Tanzfläche?
-Wie abergläubisch bist du?|Wie sehr glaubst du an Sternzeichen?
-Wie gut würdest du in einer Zombieapokalypse klarkommen?|Wie gut würdest du beim Camping klarkommen?
-Wie neugierig bist du?|Wie gern hörst du Klatsch und Tratsch?
-Wie gut kannst du lügen?|Wie gut erkennst du, wenn jemand lügt?
-Wie sehr nervt dich lautes Kauen?|Wie laut kaust du selbst?
-Wie sportlich bist du?|Wie gern schaust du anderen beim Sport zu?
-Wie gern stehst du früh auf?|Wie gern gehst du früh ins Bett?
-Wie sehr freust du dich auf Weihnachten?|Wie sehr freust du dich auf deinen Geburtstag?
-Wie gut kannst du Karten lesen?|Wie gut findest du dich in einer fremden Stadt zurecht?
-Wie stur bist du?|Wie oft hast du am Ende recht?
-Wie gern telefonierst du?|Wie gern verschickst du Sprachnachrichten?
-Wie gut bist du in Mathe?|Wie gern hattest du Mathe in der Schule?
-Wie romantisch bist du?|Wie gern schaust du Liebesfilme?
-Wie sehr magst du scharfes Essen?|Wie viel Schärfe hältst du aus?
-Wie schnell bist du genervt?|Wie nervig bist du manchmal selbst?
-Wie sehr magst du Regen?|Wie sehr magst du Schnee?
-Wie gern bist du allein?|Wie gern bist du unter vielen Leuten?
-Wie gut kannst du Geschenke aussuchen?|Wie gut kannst du Freude über ein doofes Geschenk spielen?
-Wie gut ist dein Gedächtnis für Namen?|Wie gut ist dein Gedächtnis für Gesichter?
-Wie chaotisch bist du?|Wie spontan bist du?
-Wie gern stehst du im Mittelpunkt?|Wie gern hältst du einen Vortrag?
-Wie gut kannst du Witze erzählen?|Wie lustig findest du dich selbst?
-Wie sehr hängst du an deinem Handy?|Wie sehr hängst du an deinem Bett?
-Wie gern würdest du ins Weltall fliegen?|Wie gern würdest du auf den Meeresgrund tauchen?
-Wie sehr magst du Hunde?|Wie sehr magst du Katzen?
-Wie gut kannst du handwerklich etwas reparieren?|Wie gut kannst du Möbel nach Anleitung aufbauen?
-Wie sehr magst du Kaffee?|Wie sehr magst du Tee?
-Wie schwer fällt es dir, Nein zu sagen?|Wie schwer fällt es dir, um Hilfe zu bitten?
-Wie gern probierst du fremdes Essen?|Wie gern teilst du dein eigenes Essen?
-Wie glaubwürdig wärst du als Anwalt oder Anwältin?|Wie glaubwürdig wärst du als Arzt oder Ärztin?
-Wie gut könntest du ein Flugzeug mit Anweisungen vom Tower landen?|Wie gut könntest du ein Schiff im Hafen einparken?
-Wie gern spielst du Brettspiele?|Wie ernst nimmst du Brettspiele?
-Wie sehr glaubst du an Außerirdische?|Wie sehr glaubst du an Geister?
-Wie peinlich ist dir dein altes Ich von vor zehn Jahren?|Wie sehr vermisst du die Zeit vor zehn Jahren?
-Wie gut kannst du früh am Morgen freundlich sein?|Wie gut kannst du spät am Abend noch denken?
-Wie gern gehst du einkaufen?|Wie gern gehst du auf Flohmärkte?
-Wie gut kannst du ein Pokerface halten?|Wie gut kannst du bei einem Lachanfall aufhören?
-Wie sehr magst du Überraschungen?|Wie gern überraschst du andere?
-Wie gut kommst du mit Kindern klar?|Wie kindisch bist du manchmal?
-Wie sehr magst du Musicals?|Wie sehr magst du Zirkus?
+Wie heiß findest du dich selbst?|Wie sehr magst du scharfes Essen?
+Wie gut küsst du?|Wie gut fährst du Auto oder Rad?
+Wie eifersüchtig bist du?|Wie kitzlig bist du?
+Wie treu bist du?|Wie pünktlich bist du?
+Wie schlimm wäre es, wenn alle deine Chats lesen?|Wie schlimm findest du Spinnen?
+Wie gut kannst du flirten?|Wie gut kannst du kochen?
+Wie sehr stehst du auf Tattoos?|Wie sehr stehst du auf Ananas auf Pizza?
+Wie oft denkst du an deine letzte Liebe?|Wie oft isst du Fast Food?
+Wie skrupellos bist du für Geld?|Wie sportlich bist du?
+Wie gern würdest du nackt baden?|Wie gern würdest du ins Weltall fliegen?
+Wie laut bist du beim Streiten?|Wie laut schnarchst du?
+Wie leicht bist du rumzukriegen?|Wie leicht fällt dir das Aufstehen?
+Wie gern hättest du gerade ein Date?|Wie gern hättest du gerade eine Pizza?
+Wie verknallt bist du im Moment?|Wie müde bist du im Moment?
+Wie sehr magst du die Person rechts von dir?|Wie sehr magst du Regen?
+Wie gefährlich bist du, wenn du wütend bist?|Wie gefährlich bist du am Steuer oder auf dem Rad?
+Wie gern lästerst du?|Wie gern gehst du in den Zoo?
+Wie viel Mist hast du als Teenager gebaut?|Wie viel Glück hattest du dieses Jahr?
+Wie sexy klingt deine Stimme am Telefon?|Wie gut kannst du singen?
+Wie gut riechst du gerade?|Wie gut hast du letzte Nacht geschlafen?
+Wie wichtig ist dir Geld bei einem Date?|Wie wichtig ist dir ein gutes Frühstück?
+Wie sehr würdest du für die Liebe dein Leben ändern?|Wie sehr freust du dich auf Weihnachten?
+Wie leicht kann man dich betrügen?|Wie leicht kann man dich zum Lachen bringen?
+Wie gern spielst du Wahrheit oder Pflicht?|Wie gern gehst du zum Zahnarzt?
+Wie schüchtern bist du beim ersten Date?|Wie ordentlich ist dein Zimmer?
+Wie sehr nervt dich jemand aus dieser Runde?|Wie sehr nervt dich lautes Kauen?
+Wie gern wärst du berühmt?|Wie gern hättest du ein Schwein als Haustier?
+Wie viel hast du heute schon geflunkert?|Wie viel hast du heute schon gegessen?
+Wie gut würdest du bei einer Datingshow ankommen?|Wie gut würdest du im Wald überleben?
+Wie nah am Wasser bist du gebaut?|Wie nah stehst du deinen Nachbarn?
+Wie sehr glaubst du an die Liebe auf den ersten Blick?|Wie sehr glaubst du an Außerirdische?
+Wie nachtragend bist du?|Wie abergläubisch bist du?
+Wie peinlich sind dir deine Eltern?|Wie peinlich war deine letzte Frisur?
+Wie gut kannst du ein Geheimnis für dich behalten?|Wie gut kannst du Mathe?
+Wie gern würdest du mal jemanden aus der Runde küssen?|Wie gern würdest du mal Fallschirm springen?
+Wie schnell verliebst du dich?|Wie schnell isst du?
+Wie sehr magst du Kuscheln?|Wie sehr magst du Horrorfilme?
+Wie wild waren deine letzten Ferien?|Wie wild sehen deine Haare morgens aus?
+Wie gern hättest du mehr Macht über andere?|Wie gern hättest du mehr Schlaf?
+Wie gut bist du im Bett, also beim Liegenbleiben?|Wie gut bist du im Tischtennis?
+Wie arrogant wirkst du auf Fremde?|Wie groß ist dein Hunger gerade?
+Wie oft tust du nur so, als würdest du zuhören?|Wie oft singst du unter der Dusche?
+Wie eklig ist dein Kühlschrank gerade?|Wie eklig findest du Oliven?
+Wie sehr würdest du dich über einen Heiratsantrag vor Publikum freuen?|Wie sehr freust du dich über Schnee?
+Wie sehr hängst du noch an jemandem von früher?|Wie sehr hängst du an deinem Handy?
+Wie gern zeigst du dich am Strand?|Wie gern hältst du eine Rede?
+Wie viel verschweigst du deinen Eltern?|Wie viel Kaffee oder Cola brauchst du am Tag?
+Wie gut wärst du als Auftragskiller?|Wie gut wärst du als Kindergärtner oder Kindergärtnerin?
+Wie heftig war dein schlimmster Absturz?|Wie heftig war dein letzter Muskelkater?
+Wie gut stehen deine Chancen, diese Runde zu überleben?|Wie gut kannst du tanzen?
 `);
 // Kurztexte
 const TXT=split(`
-Nenne ein Tier, das du gern als Haustier hättest.|Nenne ein Tier, das du gern einen Tag lang wärst.
-Nenne ein Essen, das du jeden Tag essen könntest.|Nenne ein Essen, das dich nach einem miesen Tag tröstet.
-Nenne ein Land, in dem du gern leben würdest.|Nenne ein Land, das du nur im Urlaub sehen willst.
-Nenne einen Gegenstand, den du aus einem brennenden Haus retten würdest.|Nenne einen Gegenstand, den du auf eine einsame Insel mitnimmst.
-Nenne etwas, das immer in deiner Tasche ist.|Nenne etwas, das du ständig verlierst.
-Nenne einen Beruf, den du gern einen Tag ausprobieren würdest.|Nenne einen Beruf, für den du viel zu ungeduldig wärst.
-Nenne ein Geräusch, das du liebst.|Nenne ein Geräusch, das dich sofort weckt.
-Nenne etwas, das man nie zu einem ersten Treffen mitbringen sollte.|Nenne etwas, das man nie verschenken sollte.
-Nenne eine Superkraft, die du gern hättest.|Nenne eine Superkraft, die im Alltag am meisten nerven würde.
-Nenne einen Belag, der auf jede Pizza gehört.|Nenne einen Belag, der auf ein gutes Brot gehört.
-Nenne etwas, das in jeden Kühlschrank gehört.|Nenne etwas, das man nachts um zwei isst.
-Nenne einen guten Namen für einen Hund.|Nenne einen guten Namen für ein Boot.
-Nenne etwas, wovor viele Kinder Angst haben.|Nenne etwas, wovor viele Erwachsene Angst haben.
-Nenne einen Ort, an dem man gut nachdenken kann.|Nenne einen Ort, an dem man sich gut verstecken kann.
-Nenne etwas, das gut riecht.|Nenne etwas, das viel zu teuer ist.
-Nenne eine Sache, die man im Bus nicht tun sollte.|Nenne eine Sache, die man im Kino nicht tun sollte.
-Nenne etwas, das du bei Regen gern machst.|Nenne etwas, das du bei Langeweile immer machst.
-Nenne ein Wort, das nach Urlaub klingt.|Nenne ein Wort, das nach Sommer in der Kindheit klingt.
-Nenne ein Schulfach, das du gern gehabt hast.|Nenne ein Schulfach, das man im Leben wirklich braucht.
-Nenne etwas, das in zehn Jahren niemand mehr benutzt.|Nenne etwas, das deine Großeltern besser konnten oder hatten.
-Nenne eine Farbe, in der du nie ein Auto kaufen würdest.|Nenne eine Farbe, in der du nie ein Zimmer streichen würdest.
-Nenne etwas, das morgens unbedingt sein muss.|Nenne etwas, das abends unbedingt sein muss.
-Nenne eine Eissorte, die alle mögen.|Nenne eine Eissorte, die es noch geben müsste.
-Nenne eine Ausrede fürs Zuspätkommen.|Nenne eine Ausrede, um früher zu gehen.
-Nenne ein Tier, das heimlich die Welt regieren könnte.|Nenne ein Tier, das richtig schlechte Laune ausstrahlt.
-Nenne ein Lied, das alle mitsingen können.|Nenne ein Lied, das dir tagelang im Kopf bleibt.
+Nenne einen Ort, an dem du gern jemanden küssen würdest.|Nenne einen Ort, an dem man eine Leiche verstecken könnte.
+Nenne etwas, das dich an jemandem sofort anmacht.|Nenne etwas, das in jeden Kühlschrank gehört.
+Nenne einen Grund, sofort Schluss zu machen.|Nenne einen Grund, nicht zur Arbeit oder Schule zu gehen.
+Nenne einen Promi, den du daten würdest.|Nenne einen Promi, der dich zur Weißglut bringt.
+Nenne etwas, das du nackt tust.|Nenne etwas, das du bei Langeweile tust.
+Nenne etwas unter deinem Bett, das keiner finden soll.|Nenne etwas, das du zu einem Picknick mitbringst.
+Nenne einen Kosenamen für deinen Schwarm.|Nenne einen guten Namen für ein Meerschweinchen.
+Nenne das schlimmste Geschenk zum Jahrestag.|Nenne etwas, das du im Baumarkt kaufen würdest.
+Nenne ein Tier, das du im Kampf besiegen könntest.|Nenne ein Tier, das dir beim Flirten ähnelt.
+Nenne einen Satz, den man beim ersten Date nie sagen darf.|Nenne einen Satz, den deine Mutter ständig sagt.
+Nenne etwas, wofür du dich heimlich schämst.|Nenne etwas, das du gestern gemacht hast.
+Nenne einen Beruf, den dein Date nicht haben sollte.|Nenne einen Beruf, den du als Kind haben wolltest.
+Nenne etwas, das nachts um drei plötzlich eine gute Idee ist.|Nenne etwas, das man im Flugzeug nicht tun sollte.
+Nenne einen Spitznamen, den du dir im Knast geben würdest.|Nenne einen guten Namen für ein Boot.
+Nenne etwas, das du aus einem Hotel mitgehen lassen würdest.|Nenne etwas, das man auf der Toilette braucht.
+Nenne ein Essen, das beim ersten Date verboten ist.|Nenne ein Essen, das du jeden Tag essen könntest.
+Nenne ein Körperteil, auf das du zuerst schaust.|Nenne ein Körperteil, das bei dir am häufigsten wehtut.
+Nenne eine Ausrede, wenn du beim Fremdflirten erwischt wirst.|Nenne eine Ausrede fürs Zuspätkommen.
+Nenne ein Lied für eine heiße Nacht.|Nenne ein Lied für deine Beerdigung.
+Nenne etwas, wofür du ins Gefängnis kommen könntest.|Nenne ein Hobby, das du gern anfangen würdest.
+Nenne etwas, das du niemals mit jemandem teilen würdest.|Nenne etwas, das du ständig verlierst.
+Nenne etwas, das deine Eltern nie erfahren dürfen.|Nenne etwas, das du als Kind geliebt hast.
+Nenne etwas Klebriges.|Nenne etwas Romantisches.
+Nenne eine Waffe gegen Zombies.|Nenne etwas, das auf deinem Nachttisch liegt.
+Nenne einen Ort, an dem du schon mal eingeschlafen bist.|Nenne einen Ort, an dem man sich trennen sollte.
+Nenne etwas, das du nach einem miesen Tag brauchst.|Nenne etwas, das man nie ablecken sollte.
+Nenne etwas, das bei anderen eklig ist, bei dir aber nicht.|Nenne etwas, das du richtig gut kannst.
+Nenne ein Wort, das deine letzte Beziehung oder Schwärmerei beschreibt.|Nenne ein Wort, das deinen letzten Urlaub beschreibt.
+Nenne eine Superkraft, mit der du nur Unsinn machen würdest.|Nenne etwas, das dich an deinem Chef oder Lehrer stört.
+Nenne etwas, das auf deinem Grabstein stehen soll.|Nenne etwas, das auf deinem T-Shirt stehen könnte.
+Nenne etwas, das man nie googeln sollte.|Nenne etwas, das man zum Camping mitnimmt.
+Nenne etwas, das du mit verbundenen Augen erkennen würdest.|Nenne etwas, das du nie anfassen würdest.
+Nenne den peinlichsten Moment beim Kennenlernen der Schwiegereltern.|Nenne etwas, das in der Schule ständig passiert ist.
+Nenne etwas, das du mit einer Million Euro als Erstes tust.|Nenne etwas, das du tust, wenn niemand zu Hause ist.
+Nenne ein Tier, das im Bett liegen darf.|Nenne ein Tier, das gut schmeckt.
 `);
 const DECK={n:NUM,p:PER,s:SKA,t:TXT};
 // Anregungen für „Zwei Wahrheiten, eine Lüge“
@@ -294,7 +287,7 @@ Ein Nachbar, den du nie vergisst
 Etwas, das du gebaut oder gebastelt hast
 Ein Moment, in dem du richtig Glück hattest
 `).map(x=>x[0]);
-const ONE={Stunden:'Stunde',Minuten:'Minute',Sekunden:'Sekunde',Tage:'Tag',Wochen:'Woche',Jahre:'Jahr',Kugeln:'Kugel',Stücke:'Stück',Teile:'Teil',Apps:'App',Nachrichten:'Nachricht',Fotos:'Foto',Bücher:'Buch',Folgen:'Folge',Tiere:'Tier',Sprachen:'Sprache',Länder:'Land',Stockwerke:'Stockwerk',Passwörter:'Passwort',Tabs:'Tab',Socken:'Socke',Leute:'Person'};
+const ONE={Stunden:'Stunde',Minuten:'Minute',Sekunden:'Sekunde',Tage:'Tag',Wochen:'Woche',Jahre:'Jahr',Monate:'Monat',Punkte:'Punkt',Kugeln:'Kugel',Stücke:'Stück',Teile:'Teil',Apps:'App',Nachrichten:'Nachricht',Fotos:'Foto',Bücher:'Buch',Folgen:'Folge',Tiere:'Tier',Sprachen:'Sprache',Länder:'Land',Stockwerke:'Stockwerk',Passwörter:'Passwort',Tabs:'Tab',Socken:'Socke',Leute:'Person'};
 const unit=(v,u)=>+v===1&&ONE[u]||u;
 
 // Figur: die Nase wächst mit n
@@ -322,12 +315,14 @@ if(!document.getElementById('css-luegt')){const st=document.createElement('style
 .g-luegt .opt button{background:var(--soft);color:#1c0a12;text-align:left;padding:12px 14px;font-weight:500;font-size:15px;line-height:1.3;display:flex;flex-direction:column;gap:4px;hyphens:auto}
 .g-luegt .opt b{font:400 21px/1.15 Anton,Impact,sans-serif}
 .g-luegt .opt [aria-pressed=true]{background:#1c0a12;color:#fff}
-@media(max-height:600px){.g-luegt .rank{gap:2px}}.g-luegt .sticky{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2;margin-top:auto}
+@media(max-height:600px){.g-luegt .rank{gap:2px}}@media(max-height:600px){.g-luegt .q:has(~.pad){min-height:0;padding:8px 14px}.g-luegt .q:has(~.pad) p{font-size:20px}.g-luegt .pad~.hint{display:none}.g-luegt .pad{gap:6px}}.g-luegt .sticky{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2;margin-top:auto}
 .g-luegt .disp{background:#1c0a12;color:#ffe14d;border-radius:14px;min-height:64px;display:flex;align-items:baseline;justify-content:center;gap:10px;padding:8px;font:400 40px/1.2 Anton,Impact,sans-serif}
 @media(max-height:680px){.g-luegt .figr{display:none}}
 .g-luegt .disp small{font:700 18px Barlow,Arial,sans-serif;color:#fff}
 .g-luegt .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .g-luegt .pad button{background:#fff;color:#1c0a12;font:400 27px Anton,Impact,sans-serif;min-height:54px;padding:4px}
+.g-luegt .pad .aux{background:var(--soft);font:700 16px Barlow,Arial,sans-serif}
+@media(max-height:600px){.g-luegt .pad button{min-height:44px;font-size:23px}.g-luegt .disp{min-height:50px;padding:2px;font-size:32px}}
 .g-luegt .pad .aux{background:var(--soft);font:700 16px Barlow,Arial,sans-serif}
 .g-luegt .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .g-luegt .scale button{background:#fff;color:#1c0a12;font:400 28px Anton,Impact,sans-serif;min-height:68px;padding:0}
@@ -374,7 +369,7 @@ if(!document.getElementById('css-luegt')){const st=document.createElement('style
 `;document.head.append(st)}
 
 Rabatz.register({id:'luegt',daten:()=>[['Fragenpaare',Object.keys(DECK).map(k=>['luegt.'+k,DECK[k]])],['Ideen für Lügen',[['luegt.idee',IDEAS]]]],title:'Wer lügt?',tag:'Einer hatte heimlich eine andere Frage.',min:3,max:12,color:'#5b2bd9',ink:'#ffffff',accent:'#ffe14d',on:'#1c0a12',words:'lügner finden geheim frage bluff lügen lüge zwei wahrheiten eine lüge spion',art:ART,
-rules:['Das Handy geht reihum. Jeder beantwortet heimlich eine Frage.','Eine Person bekommt unbemerkt eine leicht andere Frage.','Alle Antworten und die echte Frage werden gezeigt. Jetzt redet sich jeder raus.','Auf drei zeigt ihr auf eine Person. Wer hat gelogen?','Lügner entkommt: 2 Punkte. Lügner erwischt: 1 Punkt für alle anderen.'],
+rules:['Das Handy geht reihum. Jeder beantwortet heimlich eine Frage.','Eine Person bekommt unbemerkt eine ganz andere Frage.','Alle Antworten und die echte Frage werden gezeigt. Passt deine nicht dazu? Dann erklär dich.','Auf drei zeigt ihr auf eine Person. Wer hat gelogen?','Lügner entkommt: 2 Punkte. Lügner erwischt: 1 Punkt für alle anderen.'],
 start(ctx){
  const R=ctx.root,P=ctx.players,N=P.length,rnd=n=>Math.floor(Math.random()*n);
  let S=ctx.saved,T=null,inp='';
