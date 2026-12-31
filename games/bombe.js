@@ -154,7 +154,7 @@ Brettspiele und Kartenspiele
 Spiele, die man draußen spielt
 Videospiele
 Apps, die auf fast jedem Handy sind
-Dinge, die das Handy kann und früher ein Extragerät brauchten
+Dinge, für die man vor dem Handy ein eigenes Gerät brauchte
 Automarken
 Teile eines Autos
 Teile eines Fahrrads
@@ -272,7 +272,7 @@ const SILB=`*SCH *ACH *ICH *EIN *AUS *BER *TER *GEN *LEN *BAU *STA *STR *SPR *PF
 const WO={'*':'irgendwo im Wort','>':'am Anfang vom Wort','<':'am Ende vom Wort'};
 
 // Je Wort eine eigene Reimfamilie
-const REIM=`Haus Hose Nase Tisch Hand Kopf Bein Hut Nacht Katze Tasche Kasse Butter Sonne Reise Tanz Socke Bett Kuchen Schnecke Bier Geld Licht Regen Wagen Leiter Bahn Schuh Tee Zeit Baum Ball Wind Herz Buch Brot Keller Pause Suppe Kissen Gabel Messer Stunde Spiel Stück Kette Stern Tor Meer Dieb Ring Bank Sack Rock Speck Trick Rücken Maschine Banane Zitrone Marmelade Nudel Pfanne Leben laufen singen lachen kochen vergessen trinken fliegen träumen rennen schwitzen kalt Eis Frau dumm Hund laut Platz Brille Rolle Hammer Feuer Mauer Wetter Kuss Fest Affe Ende Wiese Salat Lust Frost danke Dose Kanne Nuss Flasche Brücke Wecker Traum`.split(' ');
+const REIM=`Haus Hose Nase Tisch Hand Kopf Bein Hut Nacht Katze Tasche Kasse Butter Sonne Reise Tanz Socke Bett Kuchen Schnecke Bier Geld Licht Regen Wagen Leiter Bahn Schuh Tee Zeit Baum Ball Wind Herz Buch Brot Keller Pause Suppe Kissen Gabel Messer Stunde Spiel Stück Kette Stern Tor Meer Dieb Ring Bank Sack Rock Speck Trick Rücken Maschine Banane Zitrone Marmelade Nudel Pfanne Leben laufen singen lachen kochen vergessen trinken fliegen träumen rennen schwitzen kalt Eis Frau dumm Hund laut Platz Brille Rolle Hammer Feuer Mauer Wetter Kuss Fest Affe Ende Wiese Salat Lust Frost danke Brücke Wecker`.split(' ');
 
 const ART={kat:'Kategorie',sil:'Silbe',reim:'Reim'};
 const DAUER={kurz:[10,35],mittel:[20,70],lang:[40,120]};
@@ -368,7 +368,7 @@ rules:['Das Handy ist die Bombe. Sag laut eine Antwort, die zur Aufgabe passt.',
 start(ctx){
  const P=ctx.players,R=ctx.root,name=i=>esc(P[i].name),save=()=>ctx.save(S);
  const alt=store.get('bombe.cfg',null)||{};
- let S=ctx.saved||{phase:'setup',modi:Array.isArray(alt.modi)&&alt.modi.length?alt.modi.filter(m=>ART[m]):['kat','sil','reim'],dauer:DAUER[alt.dauer]?alt.dauer:'mittel',leben:[0,1,3].includes(alt.leben)?alt.leben:ctx.players.length>5?1:3};
+ let S=ctx.saved||{phase:'setup',modi:Array.isArray(alt.modi)&&alt.modi.length?alt.modi.filter(m=>ART[m]):['kat','sil','reim'],dauer:DAUER[alt.dauer]?alt.dauer:'mittel',leben:[0,1,2,3].includes(alt.leben)?alt.leben:ctx.players.length>5?1:ctx.players.length>3?2:3};
  if(!S.modi.length)S.modi=['kat'];
  S.wirbel??=alt.wirbel!==false;S.dran??=Math.floor(Math.random()*P.length);S.richt=S.richt===-1?-1:1;S.siege??=P.map(()=>0);
  const DUO=P.length===2;
@@ -391,7 +391,7 @@ start(ctx){
 <div class="fill" style="justify-content:end;flex:1 0 auto"><button class="btn" data-a="los">Lunte anzünden</button></div>
 <details class="more"${offen?' open':''}><summary>Mehr Einstellungen</summary>
 <div class="opt"><h3>Zündschnur</h3><div class="chips">${Object.keys(DAUER).map(k=>b('dauer',k,k[0].toUpperCase()+k.slice(1),S.dauer===k)).join('')}</div></div>
-<div class="opt"><h3>Leben</h3><div class="chips">${[[3,'3 Leben'],[1,'1 Leben'],[0,'Endlos']].map(([v,t])=>b('leben',v,t,S.leben===v)).join('')}</div><p class="hint">${S.leben?'Wer keins mehr hat, ist raus.':'Niemand fliegt raus, ihr führt eine Strichliste.'}</p></div>
+<div class="opt"><h3>Leben</h3><div class="chips">${[[3,'3 Leben'],[2,'2 Leben'],[1,'1 Leben'],[0,'Endlos']].map(([v,t])=>b('leben',v,t,S.leben===v)).join('')}</div><p class="hint">${S.leben?'Wer keins mehr hat, ist raus.':'Niemand fliegt raus, ihr führt eine Strichliste.'}</p></div>
 <div class="opt"><h3>Überraschungen</h3><div class="chips">${b('wirbel',1,'An',S.wirbel)}${b('wirbel',0,'Aus',!S.wirbel)}</div><p class="hint">Ab und zu ändert sich mitten in der Runde eine Regel.</p></div></details>`)}
 
  function bereit(){setz(`<div class="fill center"><p class="art">Runde ${S.runde}</p><div class="ruhe">${bombe(false)}</div><h2>${name(S.dran)} fängt an</h2><p>${start0()}</p></div><button class="btn" data-a="zuend">Lunte anzünden</button>`)}
@@ -480,6 +480,7 @@ start(ctx){
   const u=!S.leben?'Rußiges Gesicht, sonst alles gut.':raus?'Ab jetzt Schiedsrichter und Störgeräusch.':r===1?'Eins bleibt noch. Finger warm halten.':'Zwei bleiben noch. Kein Grund zur Panik.';
   setz(`<div class="center"><div style="height:min(19vh,140px);margin-bottom:8px">${russ(P[l].color)}</div><h2>${t}</h2><p>${u}</p></div>${liste(P.map(p=>p.i))}<div style="flex:1"></div><div class="fuss"><button class="btn" data-a="${fin?'ende':'naechst'}">${fin?'Und gewonnen hat …':`Weiter mit ${name(ab(l))}`}</button><div class="row"><button class="link" data-a="doch">${DUO?`Falsch, es war ${name(1-l)}`:'War jemand anders'}</button>${S.leben?'':'<button class="link" data-a="ende">Spiel beenden</button>'}</div></div>`)}
 
+ ctx.beimBeenden(()=>{if(S.phase==='setup'||S.phase==='ende'||S.leben||!S.fehl?.some(Boolean))return false;stop();S.phase='ende';save();ende();return true});
  function ende(){let o,kopf;
   if(S.leben){const w=alive()[0];o=[w,...[...S.raus].reverse()];kopf=`<h1>${name(w)}</h1><p>gewinnt und hat noch alle Finger.</p>`}
   else{o=P.map(p=>p.i).sort((a,b)=>S.fehl[a]-S.fehl[b]);const w=o.filter(i=>S.fehl[i]===S.fehl[o[0]]);kopf=w.length===P.length?'<h1>Gleichstand</h1><p>Alle gleich rußig.</p>':`<h1 style="${w.length>1?'font-size:clamp(32px,9vw,46px)':''}">${w.length>3?w.length+' Leute vorn':w.map(name).join(', ')}</h1><p>${w.length>1?'gewinnen':'gewinnt'} mit den wenigsten Strichen.</p>`}

@@ -557,6 +557,6 @@ ${S.shown?'<p class="center"><b>Richtig geraten?</b></p><div class="row"><button
   author=(author+1)%n;ownView();root.querySelector('#im-m').textContent=`Liegt im Stapel. Jetzt ist ${pl[author].name} dran, oder ihr geht zurück.`});
  render();
 }
-Rabatz.register({id:'imposter',daten:()=>[['Wörter mit Hinweis',Object.keys(P).map(k=>['imposter.'+k,L[k]])],['Wortpaare',Object.keys(P).map(k=>['imposter.zwei.'+k,Z[k]])]],title:'Imposter',tag:'Alle kennen das Wort. Einer tut nur so.',words:'spion undercover lügen bluffen verräter geheimes wort agent wer lügt',min:3,max:16,color:'#17171f',ink:'#ffffff',accent:'#ff3b30',on:'#1c0a12',art,
+Rabatz.register({id:'imposter',daten:()=>[['Wörter mit Hinweis',Object.keys(P).map(k=>['imposter.'+k,L[k]])],['Wortpaare',Object.keys(P).map(k=>['imposter.zwei.'+k,Z[k]])]],title:'Imposter',tag:'Alle kennen das Wort. Einer tut nur so.',words:'among us spion undercover lügen bluffen verräter geheimes wort agent wer lügt',min:3,max:16,color:'#17171f',ink:'#ffffff',accent:'#ff3b30',on:'#1c0a12',art,
 rules:['Alle sehen heimlich dasselbe Wort. Nur der Imposter nicht.','Reihum sagt jeder ein Wort dazu. Der Imposter blufft mit.','Dann stimmt ihr ab. Wer erwischt wird, darf das Wort noch raten. Wer auf den Imposter gezeigt hat, bekommt 1 Punkt extra.','Für Profis: Im Modus „Fast gleiches Wort“ weiß der Imposter selbst nicht, dass er es ist.'],start});
 })();

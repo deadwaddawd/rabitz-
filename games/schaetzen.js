@@ -177,7 +177,6 @@ In welchem Jahr verschickte Ray Tomlinson die erste E-Mail zwischen zwei Compute
 In welchem Jahr kam das erste iPhone auf den Markt?|2007|Jahr|Einen App Store hatte es noch nicht, der kam ein Jahr später.
 Wie viele Dollar kostete Motorolas erstes Handy DynaTAC zum Verkaufsstart?|3995|Dollar|Dafür gab es rund 30 Minuten Gesprächszeit und etwa zehn Stunden Ladezeit.
 In welchem Jahr ging die erste Website der Welt online?|1991|Jahr|Sie erklärte, was das World Wide Web überhaupt ist.
-Wie viele Kilobyte passten laut Aufdruck auf eine 1,44-MB-Diskette?|1440|Kilobyte|Ein einziges Handyfoto bräuchte heute gleich mehrere davon.
 Wie viele Sekunden dauert das erste YouTube-Video?|19|Sekunden|Ein Gründer steht 2005 im Zoo und findet, dass Elefanten sehr lange Rüssel haben.
 In welchem Jahr wurde der Panamakanal eröffnet?|1914|Jahr|Er erspart Schiffen die lange Reise um ganz Südamerika.
 Wie hoch ist die Freiheitsstatue samt Sockel?|93|Meter|Die Figur selbst ist nur etwa halb so hoch.

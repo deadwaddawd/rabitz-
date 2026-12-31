@@ -130,4 +130,7 @@ html:has(.gib) #top{position:relative;z-index:1;color:#fff}
 @media(max-height:600px){.ehre{gap:6px}.ehre svg{width:50px}.ehre p b{font-size:19px}.ehre p{padding-bottom:3px}.ehre small,.ehre strong{font-size:14px;line-height:1.15}.party h1{font-size:34px;margin:0}#app.party{gap:10px}}
 @media(max-height:600px){.stufe svg{width:58px}.sieg h1{font-size:32px}.platz{padding:8px 16px;gap:6px}}
 
+/* Fuß am Spielende: Nochmal und das nächste Spiel, immer im Bild */
+.ende{gap:8px}#app .ende>.btn{flex:1 1 0;min-width:0;padding:6px 8px;min-height:62px;font-size:19px;line-height:1.1;hyphens:auto;overflow-wrap:anywhere}#app .ende>.leise{background:#fff;color:#1c0a12}.ende .dann small{display:block;font:700 13px/1.2 Barlow,sans-serif;opacity:.85;margin-bottom:2px}.ende .zahn{width:52px}
+
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#1c0a12;z-index:60}

@@ -64,7 +64,7 @@ Wie viele Spiegel hängen bei dir zu Hause?|Wie viele Uhren gibt es bei dir zu H
 Wie viele Tage würdest du auf einer einsamen Insel überleben?|Wie viele Tage würdest du allein in einer Berghütte aushalten?|Tage|999
 Wie viele Minuten Smalltalk schaffst du mit Fremden?|Wie viele Minuten Smalltalk schaffst du mit entfernter Verwandtschaft?|Minuten|300
 Wie viele Knoblauchzehen gehören in eine Pfanne für vier Leute?|Wie viele Zwiebeln gehören in eine Pfanne für vier Leute?|Stück|50
-Wie viele Pfannkuchen schaffst du?|Wie viele Kartoffelpuffer schaffst du?|Stück|50
+Wie viele Pfannkuchen schaffst du?|Wie viele Pfannkuchen sind eine normale Portion?|Stück|50
 Wie viele Tabs hast du gerade im Browser offen?|Ab wie vielen offenen Tabs wird es peinlich?|Tabs|500
 Wie viele Wochen vorher planst du deinen Geburtstag?|Wie viele Wochen vor Weihnachten kaufst du Geschenke?|Wochen|52
 Wie viele Selfies hast du auf deinem Handy?|Wie viele Tierfotos hast du auf deinem Handy?|Fotos|9999
@@ -73,7 +73,7 @@ Wie viele Socken ohne Partner liegen bei dir herum?|Wie viele Socken mit Loch li
 Wie viele Minuten suchst du pro Woche nach Schlüssel, Handy oder Brille?|Wie viele Minuten räumst du pro Woche auf?|Minuten|999
 Wie viele Leute hier könntest du im Armdrücken schlagen?|Wie viele Leute hier könntest du im Wettessen schlagen?|Leute|20
 Wie viele Tage könntest du komplett schweigen?|Wie viele Tage könntest du nur die Wahrheit sagen?|Tage|365
-Wie viele Burger schaffst du?|Wie viele Tacos schaffst du?|Stück|50
+Wie viele Burger schaffst du?|Wie viele Burger isst du im Jahr?|Stück|50
 Wie viele Ketchup-Portionen brauchst du für eine Tüte Pommes?|Wie viele Servietten brauchst du für einen Döner?|Stück|30
 Wie viele Prozent Akku machen dich nervös?|Mit wie viel Prozent Akku gehst du aus dem Haus?|Prozent|100
 Wie viele Prozent deiner guten Vorsätze ziehst du durch?|Wie viele Prozent deiner Träume weißt du morgens noch?|Prozent|100
@@ -391,7 +391,7 @@ start(ctx){
  const pass=(i,cb,text)=>{ctx.pass(P[i].name,cb,text);const b=R.querySelector('[data-pass]');b.disabled=true;setTimeout(()=>b.disabled=false,450)};// schützt vor Doppeltipp
 
  function begin(){ctx.neu();store.set('luegt.opt',{mode:S.mode,rounds:S.rounds,sec:S.sec});S={mode:S.mode,rounds:S.rounds,sec:S.sec,r:-1,pts:P.map(()=>0),off:rnd(N)};next()}
- ctx.beimBeenden(()=>{if(['setup','end'].includes(S.ph)||!Math.max(0,...S.pts||[]))return false;if(S.ph!=='res'){if(S.r<1)return false;S.r--}go('end');return true});
+ ctx.beimBeenden(()=>{if(['setup','end'].includes(S.ph)||!Math.max(0,...S.pts||[]))return false;if(!['res','wscore'].includes(S.ph)){if(S.r<1)return false;S.r--}go('end');return true});
  function next(){stop();S.r++;S.gain=null;S.pick=null;S.left=null;
   if(S.mode==='w'){S.i=(S.off+S.r)%N;S.lie=null;S.ideas=ideas();S.right=[];return go('wpick')}
   const ts=Object.keys(DECK).filter(x=>x!==S.q?.t),t=ts[Rabatz.topf(ts.map(x=>['luegt.'+x,DECK[x]]))];
@@ -449,9 +449,9 @@ start(ctx){
   if(ph==='wres'){const show=()=>{set(`<h1 class="center">Nummer ${S.lie}</h1><p class="center">war gelogen. Tippt an, wer richtig lag.</p>${people(S.right,S.i)}<p class="hint center">Richtig: 1 Punkt. ${nm(S.i)} bekommt 1 Punkt für jeden, der reingefallen ist.</p>${btn('wpts','Punkte verteilen')}`);if(anim){fx.stamp(R.querySelector('h1'));sound.good();buzz(200)}};
    if(!anim)return show();set(`<div class="fill center wob">${fig(60)}<h2>Gelogen war …</h2></div>`);const n=R.querySelector('.nose');requestAnimationFrame(()=>n.setAttribute('width',116));sound.drum(1700);return later(1.8,show)}
   if(ph==='wscore')return set(`<h2 class="center">Zwischenstand</h2><p class="center">${S.right.length===0?`${nm(S.i)} hat alle reingelegt!`:S.right.length===N-1?`${nm(S.i)} hat niemanden getäuscht.`:`${N-1-S.right.length} von ${N-1} reingefallen.`}</p>${rank()}${nextBtns()}`);
-  if(ph==='end'){S.gain=null;const fair=S.mode!=='w'||(S.r+1)%N===0;ctx.ergebnis(fair?[...S.pts]:null);const mx=Math.max(...S.pts),w=P.filter((_,i)=>S.pts[i]===mx);
+  if(ph==='end'){S.gain=null;const fair=S.mode!=='w'||(S.r+1)%N===0;ctx.ergebnis(fair?[...S.pts]:S.voll||null);const mx=Math.max(...S.pts),w=P.filter((_,i)=>S.pts[i]===mx);
    const t=!mx?'Unentschieden!':w.length===1?`${esc(w[0].name)} gewinnt!`:w.length>3?'Gleichstand!':w.map(p=>esc(p.name)).join(' und ')+' gewinnen!';
-   return set(`${innerHeight<620&&N>3?'':fig(106)}<h1 class="center" style="font-size:clamp(34px,11vw,54px)">${t}</h1>${fair?'':'<p class="center hint">Nicht alle haben erzählt. Darum gibt es keine Partypunkte.</p>'}${rank()}${btn('re','Nochmal','btn sticky')}${btn('exit','Anderes Spiel','btn2')}`)}
+   return set(`${innerHeight<620&&N>3?'':fig(106)}<h1 class="center" style="font-size:clamp(34px,11vw,54px)">${t}</h1>${fair?'':`<p class="center hint">Nicht alle haben gleich oft erzählt. ${S.voll?'Für die Party zählt die letzte volle Reihe.':'Darum gibt es keine Partypunkte.'}</p>`}${rank()}${btn('re','Nochmal','btn sticky')}${btn('exit','Anderes Spiel','btn2')}`)}
  }
  function pickLie(){let mine=S.lie;const d=()=>{R.innerHTML=`<h2 style="font-size:28px">Denk dir drei Geschichten aus</h2><p>Zwei stimmen, eine ist gelogen. Ideen:</p><div class="panel"><ul class="ideas">${S.ideas.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>${btn('ideas','Andere Anregungen','btn2')}<p><b>Welche ist gelogen?</b> Merk dir die Nummer.</p><div class="n3">${[1,2,3].map(n=>`<button data-l="${n}" aria-pressed="${mine===n}" aria-label="Geschichte ${n}">${n}</button>`).join('')}</div>${btn('tell','Ich bin bereit','btn sticky',mine?'':'disabled')}`};d();
   R._lie=n=>{mine=S.lie=n;save();d()};R._ideas=()=>{S.ideas=ideas();save();d()}}
@@ -460,7 +460,7 @@ start(ctx){
   vote:()=>count(()=>{S.pick=null;go('vote')},'Auf drei zeigt jeder auf eine Person'),again3:()=>A.vote(),none:()=>accuse(-1),acc:()=>S.pick!=null&&accuse(S.pick),
   next:()=>last()?go('end'):next(),end:()=>go('end'),re:begin,exit:()=>ctx.exit(),
   tell:()=>S.lie&&go('wtell'),ideas:()=>R._ideas(),wvote:()=>count(()=>go('wres'),'Auf drei zeigt jeder 1, 2 oder 3 Finger'),
-  wpts:()=>{S.gain=P.map((_,i)=>i===S.i?N-1-S.right.length:S.right.includes(i)?1:0);S.gain.forEach((g,i)=>S.pts[i]+=g);go('wscore')},
+  wpts:()=>{S.gain=P.map((_,i)=>i===S.i?N-1-S.right.length:S.right.includes(i)?1:0);S.gain.forEach((g,i)=>S.pts[i]+=g);if((S.r+1)%N===0)S.voll=[...S.pts];go('wscore')},
   pause:b=>{if(!T)return;S.pz=!S.pz;if(S.pz){T.pause();b.textContent='Weiter'}else{T.resume();b.textContent='Pause'}}};
  R.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!R.contains(b))return;const d=b.dataset;
   if(d.a){if(d.a!=='pause')S.pz=false;return A[d.a](b)}

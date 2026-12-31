@@ -651,6 +651,7 @@ ${t.map(a=>`<div class="panel award" style="--c:${P[a.i].color}">${face(P[a.i].c
   el.querySelectorAll('.half h2').forEach(h=>R.fx.stamp(h));
   if(eins){R.sound.good();if(S.streak%3===0)R.fx.confetti(50)}else{R.sound.bad();R.fx.shake(el.querySelector('.duo'));R.buzz([60,40,60])}}
  const counted=()=>{S.n++;S.used=true};
+ ctx.beimBeenden(()=>{if(!S.n||S.ph==='end'||busy)return false;finish();return true});
  const goOn=()=>over()?finish():next();
  const addOwn=()=>{const i=el.querySelector('#we-own');let t=i.value.trim().replace(/^wer\s+würde\s+(eher|am ehesten)\s*/i,'').replace(/[\s?.!…]+$/,'').replace(/^[\s…,:.]+/,'');
   if(t.length<4){el.querySelector('#we-hint').textContent='Da fehlt noch etwas. Zum Beispiel: im Schlafanzug einkaufen';i.focus();return}
@@ -687,6 +688,6 @@ ${t.map(a=>`<div class="panel award" style="--c:${P[a.i].color}">${face(P[a.i].c
  if(S.ph==='end'&&!S.awards)awards();
  render()}
 
-R.register({id:'wer-eher',daten:()=>[['Fragen',Object.keys(PACKS).map(k=>['wer-eher.'+k,PACKS[k][1]])]],title:'Wer würde eher',tag:'Eine Frage, viele Finger. Und alle zeigen auf dich.',min:2,max:16,words:'zweit duo paar einig finger zeigen trinken trinkspiel most likely to wer würde',color:'#2f6bff',ink:'#ffffff',accent:'#ffe14d',on:'#1c0a12',art,
+R.register({id:'wer-eher',daten:()=>[['Fragen',Object.keys(PACKS).map(k=>['wer-eher.'+k,PACKS[k][1]])]],title:'Wer würde eher',tag:'Eine Frage, viele Finger. Und alle zeigen auf dich.',min:2,max:16,words:'saufen trinkspiele zweit duo paar einig finger zeigen trinken trinkspiel most likely to wer würde',color:'#2f6bff',ink:'#ffffff',accent:'#ffe14d',on:'#1c0a12',art,
 rules:['Lest die Frage laut vor: Wer würde eher?','Zu zweit: Handy flach zwischen euch. Jeder tippt auf seiner Hälfte „Ich“ oder „Du“. Seid ihr euch einig, wächst eure Serie.','Ab drei: Auf drei zeigen alle auf eine Person. Wer die meisten Finger hat, bekommt die Krone.','Lieber geheim? Dann geht das Handy zum Abstimmen rum.','Gleichstand? Dann wird gestochen.'],start});
 })();

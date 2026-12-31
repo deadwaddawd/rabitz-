@@ -53,7 +53,7 @@ Wie bist du, wenn du hungrig bist?|Eine Gefahr für die Allgemeinheit|Ganz still
 Was machst du, wenn du dich blamiert hast?|Mitlachen|Nachts um drei wieder daran denken|So tun, als wäre es Absicht gewesen|Das Land verlassen
 Wie verlierst du bei Spielen?|Mit Würde|Ich verlange sofort Revanche|Die Regeln waren unklar|Das Spielbrett hat mich angegriffen
 Was sammelst du heimlich?|Tüten in Tüten|Bildschirmfotos, die ich nie wieder ansehe|Leere Kartons, die waren gut|Offene Rechnungen im Freundeskreis
-Welche Superkraft hast du im Nerven?|Immer dieselbe Geschichte erzählen|Zu jedem Film Fragen stellen|Lieder halb mitsingen|Recht haben
+Womit nervst du am zuverlässigsten?|Immer dieselbe Geschichte erzählen|Zu jedem Film Fragen stellen|Lieder halb mitsingen|Recht haben
 Wie überprüfst du, ob die Tür zu ist?|Einmal, gut|Dreimal rütteln|Ich gehe zurück und mache ein Foto|Sie fällt ja von selbst zu
 Was sagst du, wenn du jemanden nicht verstanden hast?|„Wie bitte?“, bis es klappt|Dreimal „Was?“, dann einfach lachen|„Ja, genau“|Ich nicke und hoffe, es war keine Frage
 Was ist deine schlimmste Angewohnheit?|Aufschieben|Ins Wort fallen|Zu spät kommen|Alles besser wissen
