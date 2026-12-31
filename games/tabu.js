@@ -442,7 +442,7 @@ start(ctx){
  const meds=lit=>`<div class="meds">${MED.map((m,i)=>`<div class="${i<lit?'':'off'}">${medal(m[1],38)}${m[0]}<br>${need()[i]}</div>`).join('')}</div>`;
  const coBar=()=>`<div class="panel score" style="--t:${TC[0]};--w:${Math.min(100,Math.max(0,S.score[0])/need()[2]*100)}%"><div><p><span>Zusammen</span><b>${S.score[0]<0?'\u2212'+-S.score[0]:S.score[0]}</b></p><i></i></div>${meds(got())}</div>`;
  const whoBox=(t,e)=>`<div class="who" style="--t:${TC[t]}">${S.co?'':`<p>${esc(S.names[t])}</p>`}<h1 style="font-size:clamp(34px,11vw,56px)">${nm(e)}</h1><p>erklärt</p></div>`;
- const others=e=>{const o=S.teams[team()].filter(i=>i!==e).map(nm);return`${o.join(' und ')} ${o.length>1?'raten und schauen':'rät und schaut'} nicht aufs Handy.`};
+ const others=e=>{const o=S.teams[team()].filter(i=>i!==e).map(nm);return`${Rabatz.und(o)} ${o.length>1?'raten und schauen':'rät und schaut'} nicht aufs Handy.`};
  const bars=()=>{if(S.co)return coBar();const max=Math.max(S.goal,...S.score,1);return`<div class="panel score">${[0,1].map(t=>`<div style="--t:${TC[t]};--w:${Math.max(0,S.score[t])/max*100}%"><p><span>${esc(S.names[t])}</span><b>${S.score[t]<0?'\u2212'+-S.score[t]:S.score[t]}</b></p><i></i></div>`).join('')}</div>`};
  const views={
   setup(){const ok=S.co||S.teams.every(t=>t.length>1),y=scrollY,b=S.co&&best(),e=S.co&&expl();
@@ -468,7 +468,7 @@ ${res?`<p><b>Der Zug läuft noch: ${S.left} Sekunden übrig.</b></p>`:''}</div><
    show(`<div class="clock"><b data-t></b><div class="bar"><i></i></div><button data-a="pause">Pause</button></div>
 <div class="slot"><div class="panel card" style="--t:${TC[team()]}">${wl?`<div class="wild"><b>${wl[0]}</b>${wl[1]} Bonus +1</div>`:''}<div class="big word" role="heading" aria-level="2" style="font-size:${Math.min(w.length>18?32:50,Math.floor(560/l))}px"><span>${esc(w)}</span></div><ul aria-label="Verbotene Wörter">${no.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><span class="st yes" aria-hidden="true">Geschafft</span><span class="st skip" aria-hidden="true">Weiter</span><span class="st ban" aria-hidden="true">Verboten!</span></div></div>
 <div class="play3"><button data-c="0">Weiter<small>${free>0?`noch ${free} gratis`:'kostet 1 Punkt'}</small></button><button class="no" data-c="-1">Verboten!</button><button class="yes" data-c="1">Geschafft<small>+${wl?2:1}</small></button></div>`,'play');Rabatz.fx.pop($('.word span'));clock()},
-  pause(){show(`<div class="fill center"><h1>Pause</h1><p>Noch ${S.left} Sekunden. Die Karte ist solange verdeckt.</p></div><button class="btn" data-a="go">Weiterspielen</button>`)},
+  pause(){show(`<div class="fill center"><h1>Pause</h1><p>Noch ${S.left} ${S.left===1?'Sekunde':'Sekunden'}. Die Karte ist solange verdeckt.</p></div><button class="btn" data-a="go">Weiterspielen</button>`)},
   review(){const y=scrollY,s=S.cards.reduce((a,c)=>a+c.r,0);
    show(`<h2>Zeit ist um!</h2><p>${S.co?'Für euch':`Für ${esc(S.names[team()])}`} holt ${nm(expl())} <b>${pts(s)}</b>. Seid ihr euch einig? Sonst hier korrigieren.</p>
 <div class="panel rev">${S.cards.map((c,k)=>`<div${c.w?' class="w"':''}><b lang="de">${esc(CARDS[c.c][0])}${c.n||c.w?`<small>${[c.w?'Verrückte Karte':'',['','Beim Abpfiff offen','Weitergedrückt'][c.n||0]].filter(Boolean).join(', ')}</small>`:''}</b><span>${(c.w?[2,1,0,-1]:[1,0,-1]).map(r=>`<button data-k="${k}" data-r="${r}" aria-pressed="${c.r===r}" aria-label="${esc(CARDS[c.c][0])}: ${r>1?'geschafft mit Bonus':r>0?'geschafft':r<0?'ein Punkt Abzug':'zählt nicht'}">${sg(r)}</button>`).join('')}</span></div>`).join('')}</div>
