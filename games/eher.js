@@ -534,7 +534,7 @@ function dist(live){const k=S.up,m=minor(),pts=S.prize==='punkt',nr=S.r===S.nx?'
  const done=()=>{hs.forEach((h,i)=>{const v=i?N-k:k,f=v/N;if(live)fx.count(ns[i],v,undefined,500);else ns[i].textContent=v;h.style.flexGrow=v?Math.min(.72,Math.max(.28,f)):0;h.classList.toggle('gone',!v);h.classList.toggle('small',f<.5&&v>0);h.classList.toggle('joy',f>.5);h.classList.toggle('sad',f<.5)});
   let t;
   if(!m)t=k%N?`<p class="big stampy">Genau gespalten!</p><p>Kein Punkt, aber jede Seite darf der anderen einmal den Kopf schütteln.</p>`:`<p class="big stampy">Einstimmig!</p><p>Unheimlich. Habt ihr das abgesprochen?</p>`;
-  else if(pts)t=`<p class="big stampy">${m.m===1?'Ganz allein! Wer war das?':`Die ${m.m} Mutigen kriegen je einen Punkt`}</p><div class="chips">${P.map((p,i)=>`<button class="chip" data-who="${i}" aria-pressed="${S.sel.includes(i)}">${esc(p.name)}</button>`).join('')}</div>`;
+  else if(pts)t=`<p class="big stampy">${m.m===1?'Ganz allein! Wer kriegt den Punkt?':`Die ${m.m} Mutigen kriegen je einen Punkt`}</p><div class="chips">${P.map((p,i)=>`<button class="chip" data-who="${i}" aria-pressed="${S.sel.includes(i)}">${esc(p.name)}</button>`).join('')}</div>`;
   else t=`<p class="big stampy">${m.m===1?`Ganz allein ${m.side?'unten':'oben'}! Zur Strafe:`:`Die ${m.m} ${m.side?'unten':'oben'} müssen ran:`}</p><p style="font-size:19px">${esc(S.task)}</p>`;
   bar.innerHTML=t+`<button class="btn" data-a="dnext">${nr}</button>${S.vor?'<button class="link zahl" data-a="zahl">Vertippt? Ändern</button>':''}`;lab();
   if(live){fx.stamp($('.stampy'));sound.good();buzz(60)}};

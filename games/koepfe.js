@@ -543,10 +543,9 @@ ${S.m===0?`<div class="chips">${[{id:'mix',name:'Bunt gemischt'},...PACKS].map(p
 <button class="btn" data-a="o">Und, ${nm(a)}?</button>`,()=>{S.open=true;S.log.push({q:q.q,wa:q.a[A],wt:q.a[T],a,t,ok,re:Math.floor(Math.random()*8)});save();ok?sound.good():sound.bad();buzz(ok?60:[60,50,60]);reveal()});
   const l=S.log[S.log.length-1];
   show(`<div class="k-head"><span>${nm(0)} ${hits(0)} Treffer</span><span>${nm(1)} ${hits(1)} Treffer</span></div>
-<div class="fill"><h2 class="k-q">${esc(q.q)}</h2><div class="k-opts">${q.a.map((x,i)=>i===A?`<div class="k-opt ok"><small>${ok?`${nm(t)} lag richtig:`:`${nm(a)} nahm:`}</small>${esc(x)}</div>`:i===T?`<div class="k-opt no"><small>${nm(t)} dachte:</small>${esc(x)}</div>`:`<div class="k-opt dim">${esc(x)}</div>`).join('')}</div>
-<p class="k-react big" role="status">${fill((ok?HIT:MISS)[l.re],a,t)}</p></div>
+<div class="fill"><h2 class="k-q">${esc(q.q)}</h2><p class="k-react big" role="status">${fill((ok?HIT:MISS)[l.re],a,t)}</p><div class="k-opts">${q.a.map((x,i)=>i===A?`<div class="k-opt ok"><small>${ok?`${nm(t)} lag richtig:`:`${nm(a)} nahm:`}</small>${esc(x)}</div>`:i===T?`<div class="k-opt no"><small>${nm(t)} dachte:</small>${esc(x)}</div>`:`<div class="k-opt dim">${esc(x)}</div>`).join('')}</div></div>
 <button class="chip" data-a="m" aria-pressed="${!!l.mark}">${l.mark?'Gemerkt für den Schluss':'Echt jetzt?! Für den Schluss merken'}</button>
-<button class="btn" data-a="w">${S.r+1<2*N?'Weiter':S.set+1<S.len?'Nächster Durchgang':N>2?'Zur Siegerehrung':'Zur Medaille'}</button>`,(v,b)=>{
+<button class="btn" data-a="w">${S.r+1<2*N?'Weiter':S.set+1<S.len?'Nächster Durchgang':'Zu eurer Verbindung'}</button>`,(v,b)=>{
    if(v==='m'){l.mark=!l.mark;save();b.setAttribute('aria-pressed',l.mark);b.textContent=l.mark?'Gemerkt für den Schluss':'Echt jetzt?! Für den Schluss merken';return}
    S.open=false;S.r++;
    if(S.r<2*N){save();return reveal()}

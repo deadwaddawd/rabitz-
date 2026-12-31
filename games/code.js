@@ -81,6 +81,7 @@ const css=`.g-code{padding-top:8px;gap:10px}
 .g-code .h1,.g-code .h2,.g-code .hs{flex:0 0 22px;height:22px;border-radius:6px;font:700 15px/22px Barlow,"Helvetica Neue",Arial,sans-serif;text-align:center}
 .g-code .h1{background:#4df0a0;color:#0c1a14}.g-code .h2{box-shadow:inset 0 0 0 2px #ffd21f;color:#ffd21f;border-radius:50%}
 .g-code .hs{flex-basis:46px;background:#fff;color:#1c0a12}.g-code .one .hs{margin-left:auto}
+@media(max-height:600px){.g-code .fill .duo{max-width:170px}}
 .g-code .new{animation:gcode-new .45s ease-out}
 .g-code .dock{position:sticky;bottom:env(safe-area-inset-bottom,0px);margin:auto -16px -40px;padding:10px 16px 16px;background:#2a2350;border-top:2px solid #51479a;display:grid;gap:8px}
 .g-code .slots,.g-code .pal{display:grid;gap:6px;justify-content:center}
