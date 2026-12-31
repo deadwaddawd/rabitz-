@@ -516,7 +516,7 @@ ${S.shown?'<p class="center"><b>Richtig geraten?</b></p><div class="row"><button
  function finish(ok){
   const c=caught(),all=c.length===S.imp.length;
   const add=pl.map((_,i)=>S.imp.includes(i)?(c.includes(i)?(ok?2:0):3):all?2:c.length?1:0);
-  add.forEach((x,i)=>S.pts[i]+=x);ok||!all?sound.boom():sound.good();
+  add.forEach((x,i)=>S.pts[i]+=x);S.fr=S.rnd;ok||!all?sound.boom():sound.good();
   go('score',{ok,add});
  }
  const rank=add=>{const o=pl.map((_,i)=>i).sort((a,b)=>S.pts[b]-S.pts[a]);return`<ol class="im-rank">${o.map(i=>`<li style="--c:${pl[i].color}"><i></i><span>${nm(i)}</span>${add&&add[i]?`<em>+${add[i]}</em>`:''}<b>${S.pts[i]}</b></li>`).join('')}</ol>`};
@@ -524,11 +524,12 @@ ${S.shown?'<p class="center"><b>Richtig geraten?</b></p><div class="row"><button
   const c=caught(),k=S.imp.length,all=c.length===k,one=k===1;
   const t=!c.length?(one?'Der Imposter entkommt!':'Die Imposter entkommen!'):!all?'Nur halb geschnappt!':S.ok?'Erwischt, aber schlau!':'Erwischt!';
   html(`<h2>${t}</h2><p>${one?'Imposter war':'Imposter waren'} <b>${list(S.imp)}</b>.${S.tw?'':` Das Wort: <b>${esc(S.w)}</b>.`}</p>${S.tw?`<div class="panel">${words()}</div>`:''}<div class="panel" data-rang>${rank(S.add)}</div><p class="center"><b>Wer hat auf ${one?'den Imposter':'einen Imposter'} gezeigt?</b> Je 1 Punkt extra.</p><div class="chips" style="justify-content:center">${pl.map((p,i)=>S.imp.includes(i)?'':`<button class="chip" data-spur="${i}" aria-pressed="${!!S.spur?.includes(i)}">${nm(i)}</button>`).join('')}</div>
-<div class="im-stick"><button class="btn" data-a="deal">Nächste Runde</button></div><div class="im-links"><button class="link" data-a="set">Einstellungen</button><button class="link" data-a="end">Spiel beenden</button></div>`);
+<div class="im-stick"><button class="btn" data-a="deal">Nächste Runde</button></div><button class="btn2" data-a="end">Zur Siegerehrung</button><div class="im-links"><button class="link" data-a="set">Einstellungen</button></div>`);
  }
+ ctx.beimBeenden(()=>{if(!S.fr||S.ph==='end'||!Math.max(...S.pts))return false;go('end');return true});
  function end(){
   const m=Math.max(...S.pts);if(m)ctx.ergebnis([...S.pts]);
-  ctx.siegerehrung({werte:S.pts,text:i=>S.pts[i]===1?'1 Punkt':S.pts[i]+' Punkte',titel:m?null:'Niemand hat gepunktet',unter:`Nach ${S.rnd} ${S.rnd===1?'Runde':'Runden'}`});
+  ctx.siegerehrung({werte:S.pts,text:i=>S.pts[i]===1?'1 Punkt':S.pts[i]+' Punkte',titel:m?null:'Niemand hat gepunktet',unter:`Nach ${S.fr??S.rnd} ${(S.fr??S.rnd)===1?'Runde':'Runden'}`});
  }
  function render(){stop();micStop();({set:settings,own:ownView,deal:dealView,peek(){html(`<h2>Wer will nachsehen?</h2><div class="im-sus">${pl.map((p,i)=>`<button data-pk="${i}" style="--c:${p.color}">${esc(p.name)}</button>`).join('')}</div><button class="btn btn2" data-a="talk">Zurück</button>`)},talk,disc:()=>disc(false),vote,reveal,guess,score,end}[S.ph]||settings)()}
  const act={deal,own:()=>go('own'),set:()=>go('set'),talk:()=>go('talk'),peek:()=>go('peek'),
@@ -556,6 +557,6 @@ ${S.shown?'<p class="center"><b>Richtig geraten?</b></p><div class="row"><button
   author=(author+1)%n;ownView();root.querySelector('#im-m').textContent=`Liegt im Stapel. Jetzt ist ${pl[author].name} dran, oder ihr geht zurück.`});
  render();
 }
-Rabatz.register({id:'imposter',daten:()=>[['Wörter mit Hinweis',Object.keys(P).map(k=>['imposter.'+k,L[k]])],['Wortpaare',Object.keys(P).map(k=>['imposter.zwei.'+k,Z[k]])]],title:'Imposter',tag:'Alle kennen das Wort. Einer tut nur so.',min:3,max:16,color:'#17171f',ink:'#ffffff',accent:'#ff3b30',on:'#1c0a12',art,
+Rabatz.register({id:'imposter',daten:()=>[['Wörter mit Hinweis',Object.keys(P).map(k=>['imposter.'+k,L[k]])],['Wortpaare',Object.keys(P).map(k=>['imposter.zwei.'+k,Z[k]])]],title:'Imposter',tag:'Alle kennen das Wort. Einer tut nur so.',words:'spion undercover lügen bluffen verräter geheimes wort agent wer lügt',min:3,max:16,color:'#17171f',ink:'#ffffff',accent:'#ff3b30',on:'#1c0a12',art,
 rules:['Alle sehen heimlich dasselbe Wort. Nur der Imposter nicht.','Reihum sagt jeder ein Wort dazu. Der Imposter blufft mit.','Dann stimmt ihr ab. Wer erwischt wird, darf das Wort noch raten. Wer auf den Imposter gezeigt hat, bekommt 1 Punkt extra.','Für Profis: Im Modus „Fast gleiches Wort“ weiß der Imposter selbst nicht, dass er es ist.'],start});
 })();

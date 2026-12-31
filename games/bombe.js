@@ -362,7 +362,7 @@ const striche=n=>{if(n>20)return `<b style="flex:none">${n}</b>`;if(!n)return '<
  for(let i=0;i<n;i++){const x=Math.floor(i/5)*38;d+=i%5<4?`M${x+5+i%5*7} 3v18`:`M${x+1} 18L${x+31} 6`}
  return `<svg viewBox="0 0 ${Math.ceil(n/5)*38} 24" role="img" aria-label="${n} ${n===1?'Strich':'Striche'}"><path d="${d}" stroke="#1c0a12" stroke-width="3" stroke-linecap="round"/></svg>`};
 
-Rabatz.register({id:'bombe',daten:()=>[['Kategorien',[['bombe.kat',KAT]]],['Silben',[['bombe.sil',SILB]]],['Reimwörter',[['bombe.reim',REIM]]]],title:'Bombe',tag:'Antworten, weitergeben und bloß nicht hochgehen lassen.',min:2,max:16,
+Rabatz.register({id:'bombe',daten:()=>[['Kategorien',[['bombe.kat',KAT]]],['Silben',[['bombe.sil',SILB]]],['Reimwörter',[['bombe.reim',REIM]]]],title:'Bombe',tag:'Antworten, weitergeben und bloß nicht hochgehen lassen.',words:'heiße kartoffel zeitbombe tick tack wörter begriffe schnell weitergeben kategorie nenne',min:2,max:16,
 color:'#c6f135',ink:'#12180a',accent:'#12180a',on:'#ffffff',art,
 rules:['Das Handy ist die Bombe. Sag laut eine Antwort, die zur Aufgabe passt.','Tipp irgendwo auf den Bildschirm. Groß steht da, wer die Bombe jetzt bekommt.','Zu zweit liegt das Handy flach zwischen euch, die Bombe rollt hin und her.','Schon Gesagtes zählt nicht. Im Zweifel entscheidet die Runde.','Wer dran ist, wenn es knallt, verliert ein Leben. Wer übrig bleibt, gewinnt.'],
 start(ctx){

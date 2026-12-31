@@ -633,7 +633,7 @@ const iv=setInterval(tick,200);ctx.onEnd(()=>{clearInterval(iv);cd=null;try{lock
 if(valid(ctx.saved)){S=ctx.saved;return show()}
 const old=store.get(KEY,null);if(valid(old)&&old.scr!=='end'&&Date.now()-old.t<KEEP)resume(old);else setup()}
 
-Rabatz.register({id:'bingo',daten:()=>[['Ereignisse',PK.map(k=>[null,PACKS[k].l])],['Belohnungen',[['bingo.voll',FULL],['bingo.auf',TASKS]]]],title:'Party-Bingo',tag:'Läuft nebenbei: Was passiert heute noch alles?',min:2,max:16,words:'silvester abend nebenbei türchen',
+Rabatz.register({id:'bingo',daten:()=>[['Ereignisse',PK.map(k=>[null,PACKS[k].l])],['Belohnungen',[['bingo.voll',FULL],['bingo.auf',TASKS]]]],title:'Party-Bingo',tag:'Läuft nebenbei: Was passiert heute noch alles?',min:2,max:16,words:'silvester abend nebenbei türchen party trinken',
 color:'#111d4a',ink:'#ffffff',accent:'#ffd60a',on:'#1c0a12',
 rules:['Jede Person hat ein Haus mit neun Türchen. Darauf steht, was heute passieren könnte.','Passiert es wirklich, tippst du dein Türchen auf. Steht es in „Anführungszeichen“, muss es jemand sagen. Absichtlich nachhelfen gilt nicht.','Jedes Türchen bringt 1 Punkt. Drei in einer Reihe sind Bingo: 5 Punkte extra und eine Aufgabe für die anderen.','Alle neun offen heißt Haus voll: 10 Punkte extra.','Spielt zwischendurch ruhig etwas anderes. Euer Bingo wartet auf euch.'],
 art:`<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M140 22h22v44h-22z" fill="#fff"/><path d="M16 78L62 26h76l46 52z" fill="#d3142e" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M56 32q4-12 16-10h56q12-2 16 10-8 8-18 1-10 9-20 0-10 8-20 0-12 8-30-1z" fill="#fff"/><path d="M26 78h148v112H26z" fill="#d3142e" stroke="#fff" stroke-width="5"/>

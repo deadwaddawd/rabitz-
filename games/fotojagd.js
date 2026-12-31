@@ -341,7 +341,7 @@ function start(ctx){
    S.res.forEach(r=>{S.sc[r.p]-=r.pts+r.bo});S.hist=S.hist.filter(h=>!h.key.startsWith(S.r+'-'));S.res=[];S.ph='lost'}}
  render()}
 
-Rabatz.register({id:'fotojagd',daten:()=>[['Suchaufträge',[['fotojagd',JOBS]]]],title:'Fotojagd',tag:'Auftrag lesen, losrennen, knipsen, Punkte kassieren.',min:2,max:8,color:'#00c2d1',ink:'#04262a',accent:'#e0104a',on:'#ffffff',words:'kamera foto suchen ki',art,
+Rabatz.register({id:'fotojagd',daten:()=>[['Suchaufträge',[['fotojagd',JOBS]]]],title:'Fotojagd',tag:'Auftrag lesen, losrennen, knipsen, Punkte kassieren.',min:2,max:8,color:'#00c2d1',ink:'#04262a',accent:'#e0104a',on:'#ffffff',words:'kamera foto suchen ki schnitzeljagd draußen fotos',art,
  rules:['Reihum bekommt ihr alle denselben Suchauftrag. Nichts verraten!','Lauf los und fotografier das beste Ding dafür, bevor die Zeit um ist. Bitte keine Leute.','Wer schnell knipst, bekommt bis zu 3 Punkte extra.','Die anderen vergeben 0 bis 10 Punkte pro Foto. Zu zweit wählt ihr zusammen das bessere.'],
  rulesKi:['Reihum bekommt ihr alle denselben Suchauftrag. Nichts verraten!','Lauf los und fotografier das beste Ding dafür, bevor die Zeit um ist. Bitte keine Leute.','Wer schnell knipst, bekommt bis zu 3 Punkte extra.','Claude oder ihr selbst vergebt 0 bis 10 Punkte pro Foto. Zu zweit wählt ihr ohne Claude zusammen das bessere.','Bei Claude gehen die Fotos zur Bewertung an Claude.'],start});
 })();

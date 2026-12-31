@@ -186,7 +186,7 @@ function start(ctx){
   const d=()=>{const n=hits(),y=scrollY;
    el.innerHTML=`<div class="center"><p class="big" style="font-size:24px">${esc(p.name)} holt</p><h1>${pts(n)}</h1></div>
 ${S.words.length?`<p class="hint center">Vertippt? Wort antippen und umschalten.</p><div class="list">${S.words.map((w,i)=>`<button data-w="${i}" aria-pressed="${w.ok}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${w.ok?'#0b7a3b':'#c22414'}" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="${w.ok?'M4 13l5 6L20 5':'M5 5l14 14M19 5L5 19'}"/></svg><b>${esc(w.w)}</b><small>${w.ok?'Geschafft':w.open?'Zeit um':'Weiter'}</small></button>`).join('')}</div>`:'<p class="center">Kein einziges Wort. Das war eher Stirnrunzeln.</p>'}
-<div class="foot"><button class="btn" data-go>${S.turn+1>=N*S.rounds?'Zum Endergebnis':'Stimmt so'}</button></div>`;scrollTo(0,y)};
+<div class="foot"><button class="btn" data-go>${S.turn+1>=N*S.rounds?'Zur Siegerehrung':'Stimmt so'}</button></div>`;scrollTo(0,y)};
   scrollTo(0,0);d();onClick=b=>{const t=b.dataset;if(t.w){const w=S.words[+t.w];w.ok=!w.ok;save();return d()}
    if('go'in t){const n=hits();S.scores[p.i]+=n;if(n&&(!S.best||n>S.best.n))S.best={n,i:p.i};S.words=[];S.left=null;S.turn++;S.phase=S.turn>=N*S.rounds?'end':'ready';save();S.phase==='end'?end(true):ready()}}}
 
@@ -197,6 +197,6 @@ ${S.words.length?`<p class="hint center">Vertippt? Wort antippen und umschalten.
  if(S.phase==='ready'&&S.left===0){S.left=null;S.phase='review'}
  ({setup,ready,review,end}[S.phase]||setup)();
 }
-Rabatz.register({id:'stirnraten',daten:()=>[['Begriffe',PACKS.map(p=>['stirnraten.'+p.id,p.words])]],title:'Stirnraten',tag:'Alle wissen es. Nur du nicht.',min:2,max:16,color:'#00a5a8',ink:'#071c1d',accent:'#ffe14d',on:'#1c0a12',art,
+Rabatz.register({id:'stirnraten',daten:()=>[['Begriffe',PACKS.map(p=>['stirnraten.'+p.id,p.words])]],title:'Stirnraten',tag:'Alle wissen es. Nur du nicht.',words:'heads up scharade begriffe pantomime stirn erklären wer bin ich neigen',min:2,max:16,color:'#00a5a8',ink:'#071c1d',accent:'#ffe14d',on:'#1c0a12',art,
 rules:['Halte dir das Handy quer an die Stirn. Alle sehen das Wort, nur du nicht.','Die anderen erklären, ohne das Wort oder Teile davon zu sagen. Bei Pantomime und Geräuschen steht dabei, was erlaubt ist.','Erraten? Nick nach unten. Zu schwer? Kipp das Handy nach oben. Wo Neigen gesperrt ist, tippst oder wischst du.','Jedes geschaffte Wort bringt einen Punkt, drei in Folge bringen Extrazeit. Wer am Ende die meisten hat, gewinnt.'],start});
 })();

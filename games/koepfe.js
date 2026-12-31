@@ -485,7 +485,7 @@ function start(ctx){
 <button class="k-mode" data-a="m0" aria-pressed="${S.m===0}"><span class="big">Kennst du mich?</span><span>Eine Person antwortet, die andere rät.</span></button>
 <button class="k-mode" data-a="m1" aria-pressed="${S.m===1}"><span class="big">Gleicher Gedanke</span><span>Beide wählen gleichzeitig. ${ROUNDS} schnelle Runden, etwa 3 Minuten.</span></button>
 ${S.m===0?`<div class="chips">${[{id:'mix',name:'Bunt gemischt'},...PACKS].map(p=>`<button class="chip" data-a="p${p.id}" aria-pressed="${S.pack===p.id}">${esc(p.short||p.name)}</button>`).join('')}</div>
-<div class="seg"><span>Fragen pro Kopf</span><button data-a="l1" aria-pressed="${S.len===1}">5</button><button data-a="l2" aria-pressed="${S.len===2}">10</button></div>`:''}
+<div class="seg"><span>Fragen pro Person</span><button data-a="l1" aria-pressed="${S.len===1}">5</button><button data-a="l2" aria-pressed="${S.len===2}">10</button></div>`:''}
 <button class="btn" data-a="go">Los</button>`,a=>{
    if(a==='go')return neu();
    if(a[0]==='m')S.m=+a[1];if(a[0]==='p')S.pack=a.slice(1);if(a[0]==='l')S.len=+a[1];
@@ -546,7 +546,7 @@ ${S.m===0?`<div class="chips">${[{id:'mix',name:'Bunt gemischt'},...PACKS].map(p
 <div class="fill"><h2 class="k-q">${esc(q.q)}</h2><div class="k-opts">${q.a.map((x,i)=>i===A?`<div class="k-opt ok"><small>${ok?`${nm(t)} lag richtig:`:`${nm(a)} nahm:`}</small>${esc(x)}</div>`:i===T?`<div class="k-opt no"><small>${nm(t)} dachte:</small>${esc(x)}</div>`:`<div class="k-opt dim">${esc(x)}</div>`).join('')}</div>
 <p class="k-react big" role="status">${fill((ok?HIT:MISS)[l.re],a,t)}</p></div>
 <button class="chip" data-a="m" aria-pressed="${!!l.mark}">${l.mark?'Gemerkt für den Schluss':'Echt jetzt?! Für den Schluss merken'}</button>
-<button class="btn" data-a="w">${S.r+1<2*N?'Weiter':S.set+1<S.len?'Nächster Durchgang':'Zum Ergebnis'}</button>`,(v,b)=>{
+<button class="btn" data-a="w">${S.r+1<2*N?'Weiter':S.set+1<S.len?'Nächster Durchgang':N>2?'Zur Siegerehrung':'Zur Medaille'}</button>`,(v,b)=>{
    if(v==='m'){l.mark=!l.mark;save();b.setAttribute('aria-pressed',l.mark);b.textContent=l.mark?'Gemerkt für den Schluss':'Echt jetzt?! Für den Schluss merken';return}
    S.open=false;S.r++;
    if(S.r<2*N){save();return reveal()}
@@ -614,7 +614,7 @@ ${top.length?`<div class="panel"><h3>Die überraschendsten Antworten</h3><ul cla
  ({setup,ask:stage,reveal:()=>S.open||S.r?reveal():together(),duell:ready,end:ende}[S.ph]||setup)();
 }
 
-Rabatz.register({id:'koepfe',daten:()=>[['Fragen',PACKS.map(p=>['koepfe.'+p.id,p.list])],['Gedankenworte',[['koepfe.wort',WORT]]],['Entweder oder',[['koepfe.oder',ODER]]]],title:'Zwei Köpfe',tag:'Wie gut kennt ihr euch wirklich? Findet es heraus.',min:2,max:2,
+Rabatz.register({id:'koepfe',daten:()=>[['Fragen',PACKS.map(p=>['koepfe.'+p.id,p.list])],['Gedankenworte',[['koepfe.wort',WORT]]],['Entweder oder',[['koepfe.oder',ODER]]]],title:'Zwei Köpfe',tag:'Wie gut kennt ihr euch wirklich? Findet es heraus.',words:'pärchen paar beziehung freunde kennen quiz zu zweit wie gut kennst du mich',min:2,max:2,
  color:'#f5c2e0',ink:'#3b0a2a',accent:'#3b0a2a',on:'#ffffff',art:ART,
  rules:['„Kennst du mich?“: Du beantwortest heimlich fünf Fragen über dich. Der andere Kopf tippt, was du genommen hast.','Danach löst ihr gemeinsam Frage für Frage auf. Jeder Treffer zählt für euch beide.','„Gleicher Gedanke“: Das Handy liegt zwischen euch, beide wählen gleichzeitig ein Wort. Absprechen verboten.','Gleiche Wahl gibt einen Punkt fürs Team.','Am Ende erfahrt ihr, wie gut eure Verbindung ist.'],
  start});

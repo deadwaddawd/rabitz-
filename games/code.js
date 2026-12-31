@@ -229,12 +229,12 @@ ${board(neu)}<div class="dock"><div class="slots" style="--n:${S.o.len}">${t.g.m
   show(`<div class="fill">${V}<h2 class="center">${head}</h2><p class="center">${sub}</p>
 ${S.o.bo>1?`<div class="score"><span>${N(0)}</span>${S.wins[0]} : ${S.wins[1]}<span>${N(1)}</span></div>${fin?'':`<p class="center hint">Runde ${S.round} von ${S.o.bo}</p>`}`:''}
 <div class="codes">${shared()?`<div><p>Der Code</p><span>${S.codes[0].map(k=>sym(k)).join('')}</span></div>`:[0,1].map(i=>`<div><p>Code von ${N(i)}</p><span>${S.codes[i].map(k=>sym(k)).join('')}</span></div>`).join('')}</div></div>
-<div class="dock">${fin?`<button class="btn" data-a="re">Nochmal</button><button class="btn2" data-a="bye">Anderes Spiel</button>`:`<button class="btn" data-a="nx">Runde ${S.round+1}</button>`}</div>`,
+<div class="dock">${fin?`<button class="btn" data-a="re">Revanche</button><button class="btn2" data-a="bye">Anderes Spiel</button>`:`<button class="btn" data-a="nx">Runde ${S.round+1}</button>`}</div>`,
   {nx(){if(performance.now()>locked)round()},re(){if(performance.now()>locked)match(S.o,1-S.first)},bye:()=>ctx.exit()})}
 
  const go=()=>({code:lay,turn,hint:()=>hint(false),end})[S.ph]();
  if(S?.ph)go();else setup()}
 
-Rabatz.register({id:'code',title:'Codeknacker',tag:'Zwei Tresore, zwei Codes. Wer denkt schneller um die Ecke?',min:2,max:2,color:'#2a2350',ink:'#ffffff',accent:'#4df0a0',on:'#0c1a14',art:ART,
+Rabatz.register({id:'code',title:'Codeknacker',tag:'Zwei Tresore, zwei Codes. Wer denkt schneller um die Ecke?',words:'mastermind knobeln logik tresor duell zu zweit kombination rätsel',min:2,max:2,color:'#2a2350',ink:'#ffffff',accent:'#4df0a0',on:'#0c1a14',art:ART,
 rules:['Jeder legt heimlich einen Code aus Symbolen fest. Danach liegt das Handy offen zwischen euch.','Ihr ratet abwechselnd. Grün zählt Symbole am richtigen Platz, der gelbe Kreis richtige Symbole am falschen Platz.','Beide bekommen gleich viele Versuche. Knackt ihr im selben Durchgang, steht es unentschieden.','Einmal pro Partie: Röntgen zeigt dir eine Stelle, der Störsender verdirbt den nächsten Hinweis der Gegenseite.','Eilig? Bei „Gleicher Tresor“ ratet ihr beide am selben Code.'],start});
 })();

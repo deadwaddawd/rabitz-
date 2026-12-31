@@ -165,7 +165,7 @@ const CSS=`.g-ueberleb .fig{display:block;height:130px;margin:auto;overflow:visi
 @keyframes g-ueberleb-dash{to{transform:translateX(-54px)}}`;
 const clean=(s,n)=>String(s??'').replace(/\s+/g,' ').trim().slice(0,n);
 
-Rabatz.register({id:'ueberleb',daten:()=>[['Gefahren',[['ueberleb',D]]],['Ausgänge ohne KI',[['ueberleb-ja',YES],['ueberleb-nein',NO]]]],title:'Überleb das!',tag:'Absurde Gefahr, wilder Plan. Die KI erzählt, wer es schafft.',min:2,max:8,color:'#a3161f',ink:'#ffffff',accent:'#c6f135',on:'#12180a',words:'ki geschichte katastrophe zombie',art:ART,
+Rabatz.register({id:'ueberleb',daten:()=>[['Gefahren',[['ueberleb',D]]],['Ausgänge ohne KI',[['ueberleb-ja',YES],['ueberleb-nein',NO]]]],title:'Überleb das!',tag:'Absurde Gefahr, wilder Plan. Die KI erzählt, wer es schafft.',min:2,max:8,color:'#a3161f',ink:'#ffffff',accent:'#c6f135',on:'#12180a',words:'ki geschichte katastrophe zombie überleben abenteuer',art:ART,
 rules:['Alle lesen dieselbe absurde Gefahr.','Reihum tippt jeder geheim ein, wie er sich rettet.','Die KI erzählt, was aus jedem Plan wird. Langweilige Pläne gehen schief, verrückte haben Chancen.','Überlebt gibt 2 Punkte, der originellste Plan 1 Punkt extra.'],
 start(ctx){
 if(!document.getElementById('g-ueberleb-css')){const s=document.createElement('style');s.id='g-ueberleb-css';s.textContent=CSS;document.head.append(s)}

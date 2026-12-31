@@ -790,6 +790,7 @@ ${pl.map((p,i)=>{const m=mid(i),a=m-step/2,z=m+step/2,flip=((m%360)+360)%360>=18
 <circle cx="170" cy="170" r="72" fill="#ffe3ef"/>
 <g class="bottle" style="transform:rotate(${rot}deg)"><path d="M161 112h18v22q0 8 8 15 7 7 7 18v52q0 10-10 10h-28q-10 0-10-10v-52q0-11 7-18 8-7 8-15z" fill="#17885a" stroke="#3a0622" stroke-width="3.500"/><rect x="158" y="102" width="24" height="13" rx="4" fill="#ffd23f" stroke="#3a0622" stroke-width="3.500"/><rect x="146" y="176" width="48" height="32" fill="#fff6e4" stroke="#3a0622" stroke-width="3.500"/><path d="M160 190v1M180 190v1M164 199q6 4 12 0" stroke="#3a0622" stroke-width="3.500" stroke-linecap="round" fill="none"/></g></svg>`}
  function fit(){root.querySelectorAll('.wheel text').forEach(t=>{const base=n<=6?26:n<=10?22:18;t.style.fontSize=base+'px';const w=t.getComputedTextLength();if(w>84){const f=Math.max(15,base*84/w);t.style.fontSize=f+'px';let x=t.textContent;while(t.getComputedTextLength()>88&&x.length>1){x=x.slice(0,-1);t.textContent=x+'…'}}})}
+ ctx.beimBeenden(()=>{if(S.o.mode!=='wop'||!S.turns||S.ph==='end'||!Math.max(...S.pts))return false;if(S.ph==='pick')S.turns[S.cur]--;S.ph='end';save();render();return true});
  const total=()=>S.turns.reduce((a,b)=>a+b,0);
  const info=()=>S.o.zuege?`Zug ${Math.min(total()+(S.ph==='spin'?1:0)||1,S.o.zuege*n)} von ${S.o.zuege*n}`:`Zug ${total()+(S.ph==='spin'?1:0)||1}`;
  const ende=()=>total()>(S.ph==='pick'?1:0)?'<button class="link" data-a="ende">Jetzt auswerten</button>':'';
@@ -919,7 +920,7 @@ ${pl.map((p,i)=>{const m=mid(i),a=m-step/2,z=m+step/2,flip=((m%360)+360)%360>=18
    case'raus':ctx.exit();break}});
  save();render()}
 
-R.register({id:'wahrheit',daten:()=>[['Wahrheit',W.map((l,i)=>['wahrheit.w'+i,l,NORM])],['Pflicht',P.map((l,i)=>['wahrheit.p'+i,l,NORM])],['Nur zu zweit',[...W2.map((l,i)=>['wahrheit.wduo'+i,l,NORM]),...P2.map((l,i)=>['wahrheit.pduo'+i,l,NORM])]],['Handyaufgaben',HP.map((l,i)=>['wahrheit.h'+i,l,NORM])],['Ich hab noch nie',N.map((l,i)=>['wahrheit.n'+i,l,NORM])],['Ersatzaufgaben',[['wahrheit.e',E,NORM]]]],title:'Wahrheit oder Pflicht',tag:'Beichten, blamieren oder „Ich hab noch nie“ spielen.',min:2,max:16,color:'#f7b5d3',ink:'#3a0622',accent:'#c2114e',on:'#ffffff',art,
+R.register({id:'wahrheit',daten:()=>[['Wahrheit',W.map((l,i)=>['wahrheit.w'+i,l,NORM])],['Pflicht',P.map((l,i)=>['wahrheit.p'+i,l,NORM])],['Nur zu zweit',[...W2.map((l,i)=>['wahrheit.wduo'+i,l,NORM]),...P2.map((l,i)=>['wahrheit.pduo'+i,l,NORM])]],['Handyaufgaben',HP.map((l,i)=>['wahrheit.h'+i,l,NORM])],['Ich hab noch nie',N.map((l,i)=>['wahrheit.n'+i,l,NORM])],['Ersatzaufgaben',[['wahrheit.e',E,NORM]]]],title:'Wahrheit oder Pflicht',tag:'Beichten, blamieren oder „Ich hab noch nie“ spielen.',words:'pflicht flaschendrehen trinken trinkspiel ich hab noch nie never have i ever beichten mutprobe',min:2,max:16,color:'#f7b5d3',ink:'#3a0622',accent:'#c2114e',on:'#ffffff',art,
 rules:['Wahrheit oder Pflicht: Schubs die Flasche an. Wen sie trifft, der wählt eine Karte oder wirft die Münze. Zu zweit wechselt ihr euch ab.','Geschafft gibt einen Punkt. Einmal pro Zug darfst du tauschen. Kneifen geht immer.','Ich hab noch nie: Alle haben zehn Finger. Wer es doch getan hat, tippt sich an und verliert einen.','Was euch zu viel ist, lasst ihr einfach weg.'],
 start});
 })();

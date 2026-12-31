@@ -499,7 +499,7 @@ function reveal(live){
  const c=chooser(),g=guesser(),ok=S.guess===S.side;
  html(`<div class="sp"><span class="tag t">${nm(c)} nimmt …</span>${half('u',0,'','div')}<div class="seam"><span class="or go">oder</span></div>${half('d',1,'','div')}</div>`);
  const done=()=>{swallow(S.side);$('.tag').remove();root.querySelectorAll('.h').forEach(x=>x.innerHTML='');
-  $('.sp').insertAdjacentHTML('beforeend',`<div class="res" role="status">${FACE}<p class="dark">${nm(c)} nimmt</p><p class="big">${esc(S.q[S.side])}</p><p class="stamp ${ok?'':'no'}">${S.line[0]}</p><p class="dark">${ok?`Ein Punkt für ${nm(g)}. ${S.line[1]}`:S.line[1]}</p>${N===2?`<p class="dark">${nm(0)} ${S.sc[0]} : ${S.sc[1]} ${nm(1)}</p>`:''}<button class="btn" data-a="aft">${S.r===S.nx?'Moment, da gibt es ein Aber':S.r+1>=S.total?'Zum Ergebnis':`${nm(g)}, jetzt wählst du`}</button></div>`);
+  $('.sp').insertAdjacentHTML('beforeend',`<div class="res" role="status">${FACE}<p class="dark">${nm(c)} nimmt</p><p class="big">${esc(S.q[S.side])}</p><p class="stamp ${ok?'':'no'}">${S.line[0]}</p><p class="dark">${ok?`Ein Punkt für ${nm(g)}. ${S.line[1]}`:S.line[1]}</p>${N===2?`<p class="dark">${nm(0)} ${S.sc[0]} : ${S.sc[1]} ${nm(1)}</p>`:''}<button class="btn" data-a="aft">${S.r===S.nx?'Moment, da gibt es ein Aber':S.r+1>=S.total?'Zur Siegerehrung':`${nm(g)}, jetzt wählst du`}</button></div>`);
   $('.res').classList.add(ok?'joy':'sad');if(live){fx.stamp($('.stamp'));ok?sound.good():(sound.bad(),fx.shake($('.res .big')));buzz(ok?60:[40,40,40])}};
  if(!live)return done();
  sound.drum(1300);const hs=root.querySelectorAll('.h');let k=0;const wob=()=>{if(k>5)return done();const x=k%2?1.5:.67;hs[0].style.flexGrow=x;hs[0].classList.toggle('joy',x>1);hs[1].classList.toggle('joy',x<1);hs[0].classList.toggle('sad',x<1);hs[1].classList.toggle('sad',x>1);k++;later(220,wob)};wob()}
@@ -513,7 +513,7 @@ function aber(live){const s=abSide(),d=duo(),c=chooser(),last=S.ab.at(-1),r=S.ab
 <p class="old">${d?nm(c)+' nimmt':'Ihr nehmt'}: ${esc(S.q[s])}</p>${S.ab.length>1?`<p class="hint">${S.ab.slice(0,-1).map(x=>'Aber '+esc(x)).join('. ')}.</p>`:''}
 <div class="mid">${r===null?`<p class="word">ABER</p><p class="big">${esc(last)}.</p>`:`<p class="stamp no">${r?(d?'Standhaft!':'Alle standhaft!'):(d?'Umgefallen!':'Es bröckelt!')}</p><p class="big">${r?(d?'Nicht mal das hilft.':'Euch ist nicht zu helfen.'):(d?`Dann also: ${esc(S.q[1-s])}`:'Wer gewechselt ist, schuldet allen eine Erklärung.')}</p>`}</div>
 ${r===null?`<button class="btn" data-a="stay">${d?'Ich bleib dabei':'Alle bleiben dabei'}</button><button class="btn btn2" data-a="fall">${d?'Dann lieber das andere':'Jemand wechselt'}</button>`
-:`<button class="btn" data-a="next">${S.r+1>=S.total?'Zum Ergebnis':d?`${nm(guesser())}, jetzt wählst du`:'Nächste Frage'}</button>${r&&S.ab.length<3?'<button class="btn btn2" data-a="more">Noch ein Aber drauflegen</button>':''}`}</div>`);
+:`<button class="btn" data-a="next">${S.r+1>=S.total?'Zur Siegerehrung':d?`${nm(guesser())}, jetzt wählst du`:'Nächste Frage'}</button>${r&&S.ab.length<3?'<button class="btn btn2" data-a="more">Noch ein Aber drauflegen</button>':''}`}</div>`);
  if(live)fx.stamp($('.word')||$('.stamp'));if(live&&r===null){sound.boom();buzz(90)}}
 function next(){S.r++;if(S.r>=S.total){S.ph='end';save();return end(true)}
  S.ph=duo()?'pick':'ask';newQ();save();if(duo())pick();else ask()}
@@ -528,7 +528,7 @@ function setUp(k){S.vor=JSON.stringify({uni:S.uni,tie:S.tie,out:S.out,hard:S.har
  if(!S.hard||s<S.hard.s)S.hard={s,q:S.q,up:k};
  S.task=draw('eher.task',TASKS);S.ph='dist';save();dist(true)}
 const minor=()=>{const k=S.up,m=Math.min(k,N-k);return m&&2*k!==N?{m,side:k<N-k?0:1}:null};
-function dist(live){const k=S.up,m=minor(),pts=S.prize==='punkt',nr=S.r===S.nx?'Moment, da gibt es ein Aber':S.r+1>=S.total?'Zum Ergebnis':'Nächste Frage';
+function dist(live){const k=S.up,m=minor(),pts=S.prize==='punkt',nr=S.r===S.nx?'Moment, da gibt es ein Aber':S.r+1>=S.total?'Zur Siegerehrung':'Nächste Frage';
  html(`<div class="sp di${N>6?' many':''}">${half('u',0,'<b class="n">0</b>','div')}${half('d',1,'<b class="n">0</b>','div')}<div class="bar"></div></div>`);
  const hs=root.querySelectorAll('.h'),bar=$('.bar'),ns=root.querySelectorAll('.n');
  const done=()=>{hs.forEach((h,i)=>{const v=i?N-k:k,f=v/N;if(live)fx.count(ns[i],v,undefined,500);else ns[i].textContent=v;h.style.flexGrow=v?Math.min(.72,Math.max(.28,f)):0;h.classList.toggle('gone',!v);h.classList.toggle('small',f<.5&&v>0);h.classList.toggle('joy',f>.5);h.classList.toggle('sad',f<.5)});
@@ -536,7 +536,7 @@ function dist(live){const k=S.up,m=minor(),pts=S.prize==='punkt',nr=S.r===S.nx?'
   if(!m)t=k%N?`<p class="big stampy">Genau gespalten!</p><p>Kein Punkt, aber jede Seite darf der anderen einmal den Kopf schütteln.</p>`:`<p class="big stampy">Einstimmig!</p><p>Unheimlich. Habt ihr das abgesprochen?</p>`;
   else if(pts)t=`<p class="big stampy">${m.m===1?'Ganz allein! Wer war das?':`Die ${m.m} Mutigen kriegen je einen Punkt`}</p><div class="chips">${P.map((p,i)=>`<button class="chip" data-who="${i}" aria-pressed="${S.sel.includes(i)}">${esc(p.name)}</button>`).join('')}</div>`;
   else t=`<p class="big stampy">${m.m===1?`Ganz allein ${m.side?'unten':'oben'}! Zur Strafe:`:`Die ${m.m} ${m.side?'unten':'oben'} müssen ran:`}</p><p style="font-size:19px">${esc(S.task)}</p>`;
-  bar.innerHTML=t+`<button class="btn" data-a="dnext">${nr}</button>${S.vor?'<button class="link zahl" data-a="zahl">Zahl ändern</button>':''}`;lab();
+  bar.innerHTML=t+`<button class="btn" data-a="dnext">${nr}</button>${S.vor?'<button class="link zahl" data-a="zahl">Vertippt? Ändern</button>':''}`;lab();
   if(live){fx.stamp($('.stampy'));sound.good();buzz(60)}};
  if(live){bar.innerHTML='<p class="big">Auszählung …</p>';sound.drum(900);later(950,done)}else done()}
 // Knopf im Punktemodus: erst wenn alle Namen stehen, gibt es Punkte
@@ -608,6 +608,6 @@ const up=e=>{if(dy===null)return;const d=e.clientY-dy;dy=null;if(!moved||lock)re
 root.addEventListener('pointerup',up);root.addEventListener('pointercancel',up);
 if(S&&S.q)show();else menu()}
 
-Rabatz.register({id:'eher',daten:()=>[['Fragen',KEYS.map(k=>['eher.'+k,PACKS[k][1]])],['Wendungen mit Aber',[['eher.aber',ABER]]],['Aufgaben',[['eher.task',TASKS]]]],title:'Was wär dir lieber?',tag:'Zwei Übel, eine Wahl. Und dann kommt das Aber.',min:2,max:16,color:'#d42a3a',ink:'#ffffff',accent:'#1d3557',on:'#ffffff',words:'würdest du eher entweder oder',art:ART,
+Rabatz.register({id:'eher',daten:()=>[['Fragen',KEYS.map(k=>['eher.'+k,PACKS[k][1]])],['Wendungen mit Aber',[['eher.aber',ABER]]],['Aufgaben',[['eher.task',TASKS]]]],title:'Was wär dir lieber?',tag:'Zwei Übel, eine Wahl. Und dann kommt das Aber.',min:2,max:16,color:'#d42a3a',ink:'#ffffff',accent:'#1d3557',on:'#ffffff',words:'würdest du eher entweder oder dilemma zu zweit',art:ART,
 rules:['Oben oder unten? Beides ist blöd oder beides ist toll, aber ihr müsst euch entscheiden.','Zu zweit wählt einer heimlich, der andere sagt es voraus. Jeder Treffer ist ein Punkt.','In der Gruppe zeigen alle auf drei nach oben oder unten. Die Minderheit kriegt Punkte oder eine Aufgabe.','Manchmal kommt ein Aber dazu. Bleibst du dann noch dabei?'],start});
 })();

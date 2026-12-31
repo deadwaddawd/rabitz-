@@ -75,7 +75,7 @@ if(!document.getElementById('css-zehn')){const s=document.createElement('style')
 .g-zehn .trio{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .g-zehn .wob{animation:g-zehn-wob .16s infinite alternate}@keyframes g-zehn-wob{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}`;document.head.append(s)}
 
-Rabatz.register({id:'zehn',daten:()=>[['Macken',Object.keys(P).map(k=>['zehn.'+k,P[k].n])],['Umgedreht',Object.keys(P).map(k=>['zehn.'+k+'.r',P[k].r])]],title:'10 von 10, aber\u00a0…',tag:'Perfekt, bis auf diese eine Macke. Was bleibt übrig?',min:2,max:12,color:'#ffb000',ink:'#2b1600',accent:'#b0105a',on:'#ffffff',words:'traumperson macke bewerten date',art:ART,
+Rabatz.register({id:'zehn',daten:()=>[['Macken',Object.keys(P).map(k=>['zehn.'+k,P[k].n])],['Umgedreht',Object.keys(P).map(k=>['zehn.'+k+'.r',P[k].r])]],title:'10 von 10, aber\u00a0…',tag:'Perfekt, bis auf diese eine Macke. Was bleibt übrig?',min:2,max:12,color:'#ffb000',ink:'#2b1600',accent:'#b0105a',on:'#ffffff',words:'traumperson macke bewerten date perfekt aber red flag',art:ART,
 rules:['Jemand ist eine glatte 10 von 10, hat aber eine Macke.','Wer dran ist, stellt heimlich ein, wie viele Punkte übrig bleiben.','Alle anderen schätzen diese Zahl.','Genau getroffen gibt 3 Punkte, eins daneben 2, zwei daneben 1.','Zu zweit sammelt ihr die Punkte gemeinsam und holt euch Medaillen.'],
 start(ctx){
 const el=ctx.root,N=ctx.players.length,nm=i=>esc(ctx.players[i].name),$=s=>el.querySelector(s);let S=ctx.saved,wait;
@@ -90,7 +90,7 @@ const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a.at(-1);
 const KS=N>6?[1,2,4]:[2,4];
 function setup(){const o=store.get('zehn.opt',{});let k=KS.includes(o.k)&&N<=6?o.k:KS[0],pack=MIX[o.pack]?o.pack:'mix';
  el.innerHTML=`<h2>Wer hat die Macke?</h2><div class="chips" data-packs>${Object.entries(MIX).map(([id,t])=>`<button class="chip" data-pack="${id}" aria-pressed="${id===pack}">${t}</button>`).join('')}</div>
-<div class="seg"><span>Karten pro Kopf</span>${KS.map(x=>`<button data-k="${x}" aria-pressed="${x===k}">${x}</button>`).join('')}</div><div class="fill">${figure('date')}<b class="num" hidden></b></div><button class="btn bot" data-start>Karte ziehen</button>`;
+<div class="seg"><span>Karten pro Person</span>${KS.map(x=>`<button data-k="${x}" aria-pressed="${x===k}">${x}</button>`).join('')}</div><div class="fill">${figure('date')}<b class="num" hidden></b></div><button class="btn bot" data-start>Karte ziehen</button>`;
  const show=()=>{const f=$('.fig'),t=document.createElement('div');t.innerHTML=figure(P[pack]?pack:'date');f.replaceWith(t.firstChild);pose(el,pack==='um'?2:10)};show();
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.pack){pack=d.pack;show()}else if(d.k)k=+d.k;else if('start'in d){store.set('zehn.opt',{k,pack});return begin(k,pack)}
@@ -132,7 +132,7 @@ function show(){const c=S.cards[S.turn],from=c.r?2:10;el.onclick=null;
 function shown(fresh){const last=S.turn+1>=total();
  if(!fresh)el.innerHTML=`${card()}<div class="stage">${figure(S.cards[S.turn].p)}<div class="num"></div></div><p class="center say"></p><div data-tips></div><button class="btn bot"></button>`;
  pose(el,S.secret);const s=S.secret,say=SAY[s<2?0:s<4?1:s<7?2:s<9?3:4];$('.say').innerHTML=`${nm(rater())} gibt ${s}. ${say[S.turn%3]}`;$('[data-tips]').innerHTML=tips(true);
- const b=$('.btn');b.disabled=false;b.textContent=last?'Zum Ergebnis':'Nächste Karte';b.onclick=null;
+ const b=$('.btn');b.disabled=false;b.textContent=last?N>2?'Zur Siegerehrung':'Zur Medaille':'Nächste Karte';b.onclick=null;
  if(fresh){fx.stamp($('.num'));const best=Math.max(...S.g.map(x=>pts(x[1]-s)));if(best===3){sound.good();buzz([30,40,80]);el.querySelectorAll('.tip.hit').forEach(fx.pop)}else if(!best){sound.bad();fx.shake($('.stage'))}else sound.pop()}
  later(()=>{b.onclick=()=>{if(last){S.phase='end';save();return end()}S.turn++;S.secret=null;S.g=[];S.phase='rate';save();rate()}},fresh?350:0)}
 

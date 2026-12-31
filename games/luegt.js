@@ -372,7 +372,7 @@ if(!document.getElementById('css-luegt')){const st=document.createElement('style
 @keyframes luegt-wob{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 `;document.head.append(st)}
 
-Rabatz.register({id:'luegt',daten:()=>[['Fragenpaare',Object.keys(DECK).map(k=>['luegt.'+k,DECK[k]])],['Ideen für Lügen',[['luegt.idee',IDEAS]]]],title:'Wer lügt?',tag:'Einer hatte heimlich eine andere Frage.',min:3,max:12,color:'#5b2bd9',ink:'#ffffff',accent:'#ffe14d',on:'#1c0a12',words:'lügner finden geheim frage bluff',art:ART,
+Rabatz.register({id:'luegt',daten:()=>[['Fragenpaare',Object.keys(DECK).map(k=>['luegt.'+k,DECK[k]])],['Ideen für Lügen',[['luegt.idee',IDEAS]]]],title:'Wer lügt?',tag:'Einer hatte heimlich eine andere Frage.',min:3,max:12,color:'#5b2bd9',ink:'#ffffff',accent:'#ffe14d',on:'#1c0a12',words:'lügner finden geheim frage bluff lügen lüge zwei wahrheiten eine lüge spion',art:ART,
 rules:['Das Handy geht reihum. Jeder beantwortet heimlich eine Frage.','Eine Person bekommt unbemerkt eine leicht andere Frage.','Alle Antworten und die echte Frage werden gezeigt. Jetzt redet sich jeder raus.','Auf drei zeigt ihr auf eine Person. Wer hat gelogen?','Lügner entkommt: 2 Punkte. Lügner erwischt: 1 Punkt für alle anderen.'],
 start(ctx){
  const R=ctx.root,P=ctx.players,N=P.length,rnd=n=>Math.floor(Math.random()*n);
@@ -391,6 +391,7 @@ start(ctx){
  const pass=(i,cb,text)=>{ctx.pass(P[i].name,cb,text);const b=R.querySelector('[data-pass]');b.disabled=true;setTimeout(()=>b.disabled=false,450)};// schützt vor Doppeltipp
 
  function begin(){ctx.neu();store.set('luegt.opt',{mode:S.mode,rounds:S.rounds,sec:S.sec});S={mode:S.mode,rounds:S.rounds,sec:S.sec,r:-1,pts:P.map(()=>0),off:rnd(N)};next()}
+ ctx.beimBeenden(()=>{if(['setup','end'].includes(S.ph)||!Math.max(0,...S.pts||[]))return false;if(S.ph!=='res'){if(S.r<1)return false;S.r--}go('end');return true});
  function next(){stop();S.r++;S.gain=null;S.pick=null;S.left=null;
   if(S.mode==='w'){S.i=(S.off+S.r)%N;S.lie=null;S.ideas=ideas();S.right=[];return go('wpick')}
   const ts=Object.keys(DECK).filter(x=>x!==S.q?.t),t=ts[Rabatz.topf(ts.map(x=>['luegt.'+x,DECK[x]]))];
