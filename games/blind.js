@@ -75,7 +75,7 @@ start(ctx){css();const el=ctx.root,P=ctx.players,N=P.length,cfg=store.get('blind
    if(S.m==='dunkel'&&!schluss){x.save();x.beginPath();x.rect(0,0,Q*g.c,Q*g.r);x.arc(px,py,Q*1.25,0,7,true);x.fillStyle=INK;x.fill();x.restore()}};raf=requestAnimationFrame(bild);
   const zahl=q('.zahl');ctx.timer(3,s=>{if(s){zahl.textContent=s;beep(520,140,'square',.12)}},()=>{zahl.remove();an=true;beep(1040,320,'square',.14);T=ctx.timer(MAXS,s=>{q('[data-t]').textContent=MAXS-s;if(s<=10&&s)sound.tick()},()=>landen(true))});
   A.stopp=b=>{if(R.sure(b))T?landen(true):(S.ph='bereit',show())}}
- const A={begin(){store.set('blind.cfg',{gr:S.gr,gem:S.gem,geg:S.geg,[nk]:S.n});S.k=0;S.z=[];S.rek=null;wahl();S.ph='bereit';show()},los(){if(performance.now()-seit>450)fliegen()},nochmal:()=>ctx.again(),raus:()=>ctx.exit(),weiter(){S.k++;if(S.k>=S.n*N)S.ph='ende';else{if(S.k%N===0)wahl();S.ph='bereit'}show()}};
+ const A={begin(){store.set('blind.cfg',{...store.get('blind.cfg',{}),gr:S.gr,gem:S.gem,geg:S.geg,[nk]:S.n});S.k=0;S.z=[];S.rek=null;wahl();S.ph='bereit';show()},los(){if(performance.now()-seit>450)fliegen()},nochmal:()=>ctx.again(),raus:()=>ctx.exit(),weiter(){S.k++;if(S.k>=S.n*N)S.ph='ende';else{if(S.k%N===0)wahl();S.ph='bereit'}show()}};
  el.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.set){S[d.set]=+d.v;return show()}if(d.a)A[d.a]?.(t)});
  show()}});
 })();

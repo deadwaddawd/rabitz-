@@ -55,7 +55,7 @@ summary{font:400 22px Anton,Impact,sans-serif;cursor:pointer;min-height:32px}det
 .intro h1{font-size:clamp(36px,11.500vw,60px)}.intro .sg{align-self:center;flex:none;padding:8px 26px}
 .intro .wer{flex:0 1 auto;min-height:104px;display:flex;flex-direction:column;gap:10px;margin:0 0 auto}.intro .wer>*{flex:none}.intro .wer>.players{flex:0 1 auto;min-height:46px;overflow-y:auto;overscroll-behavior:contain}
 .intro .wer .hint:empty{display:none}
-@media(max-height:580px){.intro .art{display:none}.intro h1{margin-top:auto}}
+@media(max-height:580px){#app.intro{gap:8px;padding-top:0}.intro .art{min-height:70px}.intro:has(.pl:nth-of-type(5)) .art{display:none}.intro:has(.pl:nth-of-type(5)) h1{margin-top:auto}}@media(max-height:540px){.intro .art{display:none}.intro h1{margin-top:auto}}
 @media(max-height:540px){#app.intro{height:auto}.intro .wer>.players{max-height:none;overflow:visible;flex:none}}
 dialog.regeln{border:0;border-radius:20px;background:#fff;color:#1c0a12;width:min(100vw - 28px,560px);max-width:none;max-height:calc(100dvh - 40px);padding:22px 20px 24px;overscroll-behavior:contain}
 .players:empty{display:none}dialog.regeln .seg button{background:#eadfe4}dialog.regeln .seg [aria-pressed=true]{background:#1c0a12}
@@ -123,5 +123,8 @@ html:has(.gib) #top{position:relative;z-index:1;color:#fff}
 @media(prefers-reduced-motion:no-preference){.wf svg{animation:wf 6s ease-in-out infinite}@keyframes wf{0%,84%,100%{transform:none}88%{transform:rotate(-14deg)}92%{transform:rotate(12deg)}96%{transform:rotate(-6deg)}}}
 .home>.hint:empty{display:none}
 #q::-webkit-search-cancel-button{display:none}
+
+#app>.klebt{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2;flex:none}#app>.klebt.los{position:static}
+.ehre{display:grid;gap:8px}.ehre>div{display:flex;align-items:center;gap:12px;background:#fff;color:#1c0a12;border-radius:16px;padding:6px 16px 0 8px;overflow:hidden;border-left:10px solid var(--c)}.ehre svg{width:66px;flex:none;align-self:end;display:block}.ehre p{flex:1;min-width:0;display:grid;padding-bottom:6px}.ehre p b{font:400 22px/1.15 Anton,Impact,sans-serif}.ehre strong,.ehre small{overflow-wrap:anywhere;line-height:1.25}.ehre>div>.big{font-size:30px}
 
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#1c0a12;z-index:60}

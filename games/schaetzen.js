@@ -287,6 +287,7 @@ const CSS=`
 .g-schaetzen .rank div{display:flex;justify-content:space-between;gap:10px;font-size:19px;font-weight:700}
 .g-schaetzen .rank span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .g-schaetzen .foot{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;margin-top:auto}
+@media(max-height:600px){.g-schaetzen .pad{gap:6px}.g-schaetzen .pad button{min-height:45px;font-size:24px}.g-schaetzen .disp{min-height:52px;padding:2px 14px}.g-schaetzen .disp b{font-size:34px}.g-schaetzen .joker{min-height:44px;font-size:15px}}
 @keyframes g-schaetzen-pop{from{transform:scale(.3)}}`;
 const {esc,sound,store}=Rabatz;
 const NF=new Intl.NumberFormat('de-DE');
