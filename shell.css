@@ -147,5 +147,6 @@ html:has(.gib) #top{position:relative;z-index:1;color:#fff}
 .bildr figure:not(.da) *{animation:none!important}.bildr figure:not(.da) .bauf{opacity:1}
 @media(prefers-reduced-motion:reduce){.bauf,.brei,.bflug,.uhrz{animation:none}.brei{transform:translateX(123px)}.bflug{offset-distance:50%}}
 @media(max-height:600px){.bildr figure svg{height:196px;width:auto;margin:auto}.bildr figcaption{font-size:16px;min-height:78px}}
+.staende{display:grid;gap:8px;flex:none;width:100%}@media(max-height:600px){.staende{display:flex}.staende .bi:not(:only-child){width:auto;padding:6px 10px}.staende .bi:not(:only-child) span{display:none}.staende .pstand:not(.bi){flex:1;min-width:0}.bildr ol{margin:8px 0 4px;gap:6px;font-size:16px}.bildr>.link{min-height:36px;padding:4px;margin-bottom:0}}
 
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#1c0a12;z-index:60}

@@ -15,7 +15,7 @@ KURZ={wahrheit:'Wahrheit?',team:'Traumteam',tabu:'Verboten!',eher:'Was lieber?',
 OHNE=['wer-eher','koepfe','linie','bingo','finger','ranking'],
 // Zu zweit spielt ihr diese als Team
 TEAM2=['tabu','krach','kritzeln','blind','einer','gleich','zehn','eher'],
-ohne=(id,n)=>OHNE.includes(id)||n===2&&TEAM2.includes(id)||n>2&&id==='code',
+ohne=(id,n)=>OHNE.includes(id)||n===2&&(TEAM2.includes(id)||id==='ueberleb'&&!window.claude)||n>2&&id==='code',
 CATS=[['','Alles'],['kurz','Kurz'],['bluff','Bluffen'],['raten','Raten'],['fragen','Fragen'],['zocken','Zocken']];
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -92,7 +92,7 @@ const mic=(btn,input,hint)=>{const SR=window.SpeechRecognition||window.webkitSpe
 const micStop=()=>{rec?.abort();rec=null};
 const MIC='<svg class="mic" viewBox="0 0 24 24" width="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.500v3"/></svg>';
 
-const VERSION='4.1',BAU='31.12.2026, 13:17 (4a9340)';
+const VERSION='4.1.1',BAU='31.12.2026, 13:34 (b2574d)';
 let players=store.get('players',[]),sel=[],cur=null,live=null,dazu=false;
 const cat={w:'',all:false,y:0,neu:true}; // Startseite merkt sich Filter und Stelle
 // Wer aussetzt, bleibt für den Abend draußen, bis der Name wieder angetippt wird
@@ -141,7 +141,7 @@ let wache=null,wachT=0;const wach=async()=>{if(wache||wachT||!live||document.hid
 addEventListener('pointerdown',()=>{wach()},{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)sound.nacht(false);else wach()});
 // iPhone: Als „playback“ angemeldet ist der Ton auch bei stummgeschaltetem Gerät zu hören. Das hält Musik vom selben Handy an,
 // darum nur in Spielen, bei denen man den Ton braucht, ohne auf das Bild zu schauen
-const LAUT=['bombe','gleich','sekunde','stirnraten','krach','tabu','finger','duell','wetten','werwolf'],tonArt=()=>{try{const s=navigator.audioSession;if(s&&cur!=='rueckwaerts'){const t=live&&!mute&&LAUT.includes(cur)?'playback':'auto';if(s.type!==t)s.type=t}}catch{}};
+const LAUT=['bombe','gleich','sekunde','stirnraten','krach','tabu','finger','duell','wetten','werwolf','imposter','kritzeln','luegt','team','teuerstes'],tonArt=()=>{try{const s=navigator.audioSession;if(s&&cur!=='rueckwaerts'){const t=live&&!mute&&LAUT.includes(cur)?'playback':'auto';if(s.type!==t)s.type=t}}catch{}};
 // Statistik nur auf diesem Gerät: Partien und Spielzeit je Spiel
 let uhr=0;const zeit=()=>{if(live&&uhr&&cur){const s=Math.round((Date.now()-uhr)/1000),a=store.get('stat',{}),x=a[cur]??={n:0,s:0};if(s>0&&s<6*3600)x.s+=s;store.set('stat',a)}uhr=0};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)zeit();else if(live)uhr=Date.now()});
@@ -260,8 +260,9 @@ function schlussbild(k){if(k.closest('.nochmal'))return;const w=document.createE
  if(getComputedStyle(k).position==='sticky')w.classList.add('haft');k.style.position='static';k.before(w);w.append(k);
  if(voll||dann){const d=document.createElement('button');d.className='btn dann';d.innerHTML=voll?'<small>Alle Spiele gespielt</small>Zur Krönung':`<small>${finale()?'Finale, zählt doppelt':'Als Nächstes'}</small>${esc(games[dann].title)}`;d.onclick=e=>{e.stopPropagation();sound.pop();if(!voll)return intro(dann);stopp();kroenung()};w.append(d);(party?k:d).classList.add('leise')}
  w.append(z);
- {const g=store.get('bingo.lauf',null);if(g&&cur!=='bingo'&&g.scr!=='end'&&Date.now()-g.t<864e5&&g.p?.length&&games.bingo){const b=document.createElement('button');b.className='pstand bi';b.innerHTML='<b>Euer Bingo</b><span>Ist gerade etwas passiert?</span>';b.onclick=e=>{e.stopPropagation();sound.pop();stopp();play('bingo',g.p.map(p=>p.name),g,null,{danach:dann||null})};w.before(b)}}
- if(party?.l.length){const t=tabelle(party);if(t.length){const b=document.createElement('button');b.className='pstand';b.innerHTML=`<b>${party.soll?`Spiel ${Math.min(gez(party),party.soll)} von ${party.soll}`:'Party'}</b><span>${t.slice(0,t.length===4?4:3).map(a=>`${esc(a.n)} ${a.x}`).join(', ')}${t.length>4?` <u>und ${t.length-3} weitere</u>`:''}</span>`;b.onclick=e=>{e.stopPropagation();sound.tap();stopp();partySeite()};w.before(b)}}}
+ const st=document.createElement('div');st.className='staende';w.before(st);
+ {const g=store.get('bingo.lauf',null);if(g&&cur!=='bingo'&&g.scr!=='end'&&Date.now()-g.t<864e5&&g.p?.length&&games.bingo){const b=document.createElement('button');b.className='pstand bi';b.innerHTML='<b>Euer Bingo</b><span>Ist gerade etwas passiert?</span>';b.onclick=e=>{e.stopPropagation();sound.pop();stopp();play('bingo',g.p.map(p=>p.name),g,null,{danach:dann||null})};st.append(b)}}
+ if(party?.l.length){const t=tabelle(party);if(t.length){const b=document.createElement('button');b.className='pstand';b.innerHTML=`<b>${party.soll?`Spiel ${Math.min(gez(party),party.soll)} von ${party.soll}`:'Party'}</b><span>${t.slice(0,t.length===4?4:3).map(a=>`${esc(a.n)} ${a.x}`).join(', ')}${t.length>4?` <u>und ${t.length-3} weitere</u>`:''}</span>`;b.onclick=e=>{e.stopPropagation();sound.tap();stopp();partySeite()};st.append(b)}}if(!st.firstChild)st.remove()}
 function clear(){micStop();$('.meldung')?.remove();stopp();
  const o=app(),n=document.createElement('main');n.id='app';o.replaceWith(n);scrollTo(0,0);let head='',ended=false;$('dialog.regeln')?.close();
  new MutationObserver(()=>{const h=n.querySelector('h1,h2'),t=h?.textContent||'';if(h&&t!==head){head=t;fx.pop(h)}

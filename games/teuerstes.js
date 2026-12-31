@@ -64,9 +64,10 @@ label{font-weight:700;display:block}label input{margin-top:4px}
 .hero{width:100%;height:auto;display:block}
 .lk{display:flex;justify-content:space-between;gap:8px}.dz{background:var(--r);color:#fff;border-radius:8px;padding:2px 10px}
 .vier{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ding{background:#fff;border-radius:14px;border:4px solid #fff;padding:10px;display:grid;grid-template-rows:auto 1fr auto;gap:6px;min-width:0;min-height:136px}.ding i{font:400 22px/32px Anton,Impact,sans-serif;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;text-align:center}.ding b{font-size:16px;line-height:1.22;hyphens:auto;overflow-wrap:break-word}.ding .price{font-size:22px;color:#8a7f55;white-space:nowrap}.ding.auf .price{color:var(--ink)}.ding.top{background:var(--r);color:#fff;border-color:var(--ink)}.ding.top .price{color:var(--y);font-size:25px}.bebt{animation:teu-sh .12s infinite alternate}
-.vier.eng .ding{min-height:0;padding:6px 10px;gap:3px}.vier.eng b{font-size:15px;line-height:1.15}.vier.eng i{font-size:17px;line-height:24px;width:24px;height:24px}
+.vier.eng .ding{min-height:0;padding:6px 10px;gap:3px}.vier.eng .ding{grid-template-columns:auto 1fr;grid-template-rows:1fr auto}.vier.eng .price{grid-column:1/-1}.vier.eng b{font-size:15px;line-height:1.15}.vier.eng i{font-size:17px;line-height:24px;width:24px;height:24px}
 .zz{font:400 min(44vw,26vh)/1 Anton,Impact,sans-serif;text-align:center}.zz.ruf{font-size:min(17vw,12vh);color:var(--r)}.nz{font-weight:700}
-.wrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wrs button{background:#fff;border:4px solid var(--c);min-height:52px;padding:4px;font:400 19px Anton,Impact,sans-serif;overflow:hidden;text-overflow:ellipsis}.wrs [aria-pressed=true]{background:var(--c);color:#fff}
+.wrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wrs button{background:#fff;border:4px solid var(--c);min-height:52px;padding:4px;font:400 19px Anton,Impact,sans-serif;overflow:hidden;text-overflow:ellipsis}.wrs.viel{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.wrs.viel button{min-height:44px;font-size:15px;border-width:3px}@media(max-height:700px){.wrs.viel{gap:5px}.wrs.viel button{min-height:40px}}
+.wrs [aria-pressed=true]{background:var(--c);color:#fff}
 @media(max-height:600px){.ding{min-height:112px;padding:6px 8px;gap:3px}.ding b{font-size:15px;line-height:1.15}.ding i{font-size:17px;line-height:24px;width:24px;height:24px}.vier{gap:7px}.wrs button{min-height:44px;font-size:17px}.nz{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.bebt{animation:none}.load i{animation:none;width:100%}.bm,.bs,.be,.bl,.slip .bon,.tile.hot .price{animation:none}}
 }
@@ -224,12 +225,14 @@ Ein Tarnkappenbomber#2000000000#Die B-2 mit Entwicklungskosten.
 Das Baseball-Team New York Mets#2000000000#2020 verkauft.`.split('\n').map(z=>{const[n,p,t]=z.split('#');return{n,p:+p,t}});
 const EURO=n=>{const f=(x,d)=>x.toLocaleString('de-DE',{minimumFractionDigits:0,maximumFractionDigits:d});return n>=1e9?f(n/1e9,1)+' Mrd. €':n>=1e6?f(n/1e6,1)+' Mio. €':n<10?n.toLocaleString('de-DE',{minimumFractionDigits:2})+' €':f(n,0)+' €'};
 // Vier Dinge für Runde k von n: am Anfang liegt das teuerste weit vorn, am Ende wird es eng
-function vier(k,n,weg){const eng=n>1?k/(n-1):0,vorn=4-2.3*eng,weit=eng<.5?3000:300;let best=null;
- for(let v=0;v<60;v++){const l=[Rabatz.draw('teuer',WARE.filter(w=>!weg.has(w.n)),w=>w.n)];
-  for(const w of Rabatz.shuffle([...WARE])){if(l.length>3)break;if(weg.has(w.n)||l.includes(w))continue;const a=[...l,w].sort((x,y)=>y.p-x.p);
-   if(a[0].p/a[1].p>=vorn&&a.every((x,i)=>!i||a[i-1].p/x.p>=1.4)&&a[0].p/a.at(-1).p<=weit)l.push(w)}
-  best=l;if(l.length>3)break}
- return Rabatz.shuffle(best)}
+function vier(k,n,weg){const id=w=>w.n,eng=n>1?k/(n-1):0,vorn=4-2.3*eng,weit=eng<.5?3000:300,R=Rabatz;if(R.offen('teuer',WARE,id)<12)R.store.del('deck.teuer');
+ // Neue Dinge zuerst, schon gezeigte nur, wenn sonst nichts passt
+ const frei=WARE.filter(w=>!weg.has(w.n)),neu=frei.filter(w=>R.offen('teuer',[w],id)),alt=frei.filter(w=>!neu.includes(w));let best=null,b=9;
+ for(let v=0;v<80&&b;v++){const l=[];
+  for(const w of[...R.shuffle(neu),...R.shuffle(alt)]){if(l.length>3)break;const a=[...l,w].sort((x,y)=>y.p-x.p);
+   if(!l.length||(a[0].p/a[1].p>=vorn||l.length<3&&a[0].p/a[1].p>=1.4)&&a.every((x,i)=>!i||a[i-1].p/x.p>=1.4)&&a[0].p/a.at(-1).p<=weit)l.push(w)}
+  const a=[...l].sort((x,y)=>y.p-x.p);if(l.length<4||a[0].p/a[1].p<vorn)continue;const z=l.filter(w=>alt.includes(w)).length;if(z<b){b=z;best=l}}
+ best??=R.shuffle(frei).slice(0,4);best.forEach(w=>R.draw('teuer',[w],id));return R.shuffle(best)}
 function startLokal(ctx){
  const el=ctx.root,{esc,sound,fx,buzz,store}=Rabatz,P=ctx.players,$=s=>el.querySelector(s),cfg=store.get('teuer.cfg',{}),nm=i=>esc(P[i].name),pts=n=>n===1?'1 Punkt':n+' Punkte',calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
  let S=ctx.saved?.v==='L1'?ctx.saved:{v:'L1',ph:'setup',n:cfg.n??7},wahl=new Set,T=null,uhren=[],seit=0;
@@ -245,7 +248,7 @@ function startLokal(ctx){
  auf(){el.innerHTML=`${kopf()}<h2 class="center" data-t>Finger oben lassen!</h2>${karten()}<div style="flex:1"></div>`;const r=S.q.map((n,i)=>[W(n).p,i]).sort((a,b)=>a[0]-b[0]),ds=[...el.querySelectorAll('.ding')];
   r.forEach(([p,i],j)=>bald(500+j*950+(j===3?700:0),()=>{const d=ds[i];d.querySelector('.price').textContent=EURO(p);if(j<3){d.classList.add('auf');sound.tap();fx.pop(d);if(j===2){sound.drum(1300);if(!calm())ds[r[3][1]].classList.add('bebt')}}
    else{d.classList.remove('bebt');d.classList.add('top');fx.stamp(d);sound.win();buzz([80,50,160]);bald(700,()=>{S.ph='wer';show()})}}))},
- wer(){wahl=new Set;const t=W(S.q[teuer()]);el.innerHTML=`${kopf()}${karten(true).replace('"vier"','"vier eng"')}<p class="center nz">${esc(t.t)}</p><h3 class="center">Wer hat die ${teuer()+1} gezeigt?</h3><div class="wrs">${P.map((p,i)=>`<button data-i="${i}" style="--c:${p.color}" aria-pressed="false">${nm(i)}</button>`).join('')}</div><div style="flex:1"></div><button class="btn" data-do="fertig">Niemand</button>`},
+ wer(){wahl=new Set;const t=W(S.q[teuer()]);el.innerHTML=`${kopf()}${karten(true).replace('"vier"','"vier eng"')}<p class="center nz">${esc(t.t)}</p><h3 class="center">Wer hat die ${teuer()+1} gezeigt?</h3><div class="wrs${P.length>6?' viel':''}">${P.map((p,i)=>`<button data-i="${i}" style="--c:${p.color}" aria-pressed="false">${nm(i)}</button>`).join('')}</div><div style="flex:1"></div><button class="btn" data-do="fertig">Niemand</button>`},
  ende(){const m=Math.max(...S.sc);ctx.ergebnis(m?[...S.sc]:null);ctx.siegerehrung({werte:S.sc,text:i=>pts(S.sc[i]),titel:m?null:'Alle knapp daneben'})}};
  const show=()=>{T?.stop();T=null;seit=performance.now();save();V[S.ph]();scrollTo(0,0)};
  const A={begin(){store.set('teuer.cfg',{n:S.n});S.k=0;S.sc=P.map(()=>0);S.weg=[];neu();show()},zahl(){S.ph='zahl';show()},
@@ -254,7 +257,7 @@ function startLokal(ctx){
   if(d.i){const i=+d.i;wahl.has(i)?wahl.delete(i):wahl.add(i);b.setAttribute('aria-pressed',wahl.has(i));sound.tick();const n=wahl.size,g=(n===1&&P.length>2?2:1)*(dopp()?2:1);$('[data-do=fertig]').textContent=!n?'Niemand':n===1?`${P[[...wahl][0]].name}: ${pts(g)}`:`Je ${pts(g)} für ${n} Leute`;return}
   if(d.do&&performance.now()-seit>350)A[d.do]?.()});
  if(S.ph==='zahl')S.ph='frage';show()}
-Rabatz.register({id:'teuerstes',daten:()=>[['Dinge mit Preis',[['teuer',WARE.map(w=>w.n)]]],['Kategorien Preise',[['teuerstes',PRICE.map(c=>c[0])]]],['Kategorien Aktien',[['teuerstes',INV.map(c=>c[0]+c[1])]]]],title:'Das Teuerste gewinnt',tag:'Banane, Pokal oder Büffel: Was kostet am meisten?',words:'geld preis marken luxus shopping quiz auto aktie',min:2,max:6,color:'#ffd60a',ink:'#1a1400',accent:'#dc1420',on:'#fff',art,
+Rabatz.register({id:'teuerstes',daten:()=>[['Dinge mit Preis',[['teuer',WARE.map(w=>w.n)]]],['Kategorien Preise',[['teuerstes',PRICE.map(c=>c[0])]]],['Kategorien Aktien',[['teuerstes',INV.map(c=>c[0]+c[1])]]]],title:'Das Teuerste gewinnt',tag:'Banane, Pokal oder Büffel: Was kostet am meisten?',words:'geld preis marken luxus shopping quiz auto aktie',min:2,max:window.claude?6:10,color:'#ffd60a',ink:'#1a1400',accent:'#dc1420',on:'#fff',art,
 rules:['Das Handy liegt in der Mitte und zeigt vier Dinge mit echten Preisen.','Jede Person sucht sich still das teuerste aus.','Auf drei zeigen alle gleichzeitig die Zahl mit den Fingern.','Richtig gibt 1 Punkt, als Einzige richtig 2. Die letzte Runde zählt doppelt.'],
 rulesKi:['Pro Runde gibt es eine Kategorie, zum Beispiel Automarke.','Reihum nennt jede Person etwas möglichst Teures.','Claude sucht den höchsten Preis im Netz. So lange tippt ihr, wer vorn liegt.','Die höchste Summe aus allen Runden gewinnt. Bei Gleichstand zählen die Sterne fürs richtige Tippen.'],
 start(ctx){if(!window.claude?.use)return startLokal(ctx);
