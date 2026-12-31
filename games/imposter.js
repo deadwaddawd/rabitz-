@@ -523,7 +523,7 @@ ${S.shown?'<p class="center"><b>Richtig geraten?</b></p><div class="row"><button
  function score(){
   const c=caught(),k=S.imp.length,all=c.length===k,one=k===1;
   const t=!c.length?(one?'Der Imposter entkommt!':'Die Imposter entkommen!'):!all?'Nur halb geschnappt!':S.ok?'Erwischt, aber schlau!':'Erwischt!';
-  html(`<h2>${t}</h2><p>${one?'Imposter war':'Imposter waren'} <b>${list(S.imp)}</b>.${S.tw?'':` Das Wort: <b>${esc(S.w)}</b>.`}</p>${S.tw?`<div class="panel">${words()}</div>`:''}<div class="panel" data-rang>${rank(S.add)}</div><p class="center"><b>Wer hat auf ${one?'den Imposter':'einen Imposter'} gezeigt?</b> Je 1 Punkt extra.</p><div class="chips" style="justify-content:center">${pl.map((p,i)=>S.imp.includes(i)?'':`<button class="chip" data-spur="${i}" aria-pressed="${!!S.spur?.includes(i)}">${nm(i)}</button>`).join('')}</div>
+  html(`<h2>${t}</h2><p>${one?'Imposter war':'Imposter waren'} <b>${list(S.imp)}</b>.${S.tw?'':` Das Wort: <b>${esc(S.w)}</b>.`}</p>${S.tw?`<div class="panel">${words()}</div>`:''}<p class="center"><b>Wer hat auf ${one?'den Imposter':'einen Imposter'} gezeigt?</b> Je 1 Punkt extra.</p><div class="chips" style="justify-content:center">${pl.map((p,i)=>S.imp.includes(i)?'':`<button class="chip" data-spur="${i}" aria-pressed="${!!S.spur?.includes(i)}">${nm(i)}</button>`).join('')}</div><div class="panel" data-rang>${rank(S.add)}</div>
 <div class="im-stick"><button class="btn" data-a="deal">Nächste Runde</button></div><button class="btn2" data-a="end">Zur Siegerehrung</button><div class="im-links"><button class="link" data-a="set">Einstellungen</button></div>`);
  }
  ctx.beimBeenden(()=>{if(!S.fr||S.ph==='end'||!Math.max(...S.pts))return false;go('end');return true});

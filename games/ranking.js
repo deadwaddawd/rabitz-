@@ -159,6 +159,7 @@ if(!document.getElementById('g-ranking-css')){const s=document.createElement('st
 .g-ranking .rk-solo li{display:flex;align-items:center;gap:12px;background:#f6eef0;border-radius:10px;min-height:42px;padding:4px 10px 4px 5px;font-weight:700;font-size:18px;line-height:1.15}
 .g-ranking .rk-solo li>i{flex:none;text-align:center}.g-ranking .rk-solo li>span{flex:1}
 .g-ranking .rk-solo .rk-one{font:400 24px/1.1 Anton,Impact,sans-serif;background:#ffe14d;min-height:54px}
+.g-ranking .rk-urteil{text-align:center;font-size:22px;margin:0 0 10px}
 .g-ranking .rk-note{padding:10px 14px 13px;text-align:center;border-top:3px solid #3a0616;line-height:1.35}
 .g-ranking .rk-note .big{display:block;font-size:22px;margin:2px 0 4px}
 .g-ranking .chip[aria-pressed=true]{background:var(--c);color:#fff;outline:3px solid #3a0616}
@@ -262,9 +263,9 @@ start(ctx){
 <div class="rk-note">Am ähnlichsten: <b>${esc(P[pairs[0][0]].name)} und ${esc(P[pairs[0][1]].name)}</b>, ${pairs[0][2]} %<br>Am weitesten auseinander: <b>${esc(P[lo[0]].name)} und ${esc(P[lo[1]].name)}</b>, ${lo[2]} %${sp[0]?`<br>Größter Streit der Runde: <b>${esc(item(sp[1]))}</b>. ${esc(sp[2])} sagt Platz ${sp[3]+1}, ${esc(sp[4])} Platz ${sp[5]+1}.`:''}</div></div>`}
   paint(`${N>2?`<p class="hint center">Tippt zwei Namen an und vergleicht sie.</p><div class="chips" style="justify-content:center">${P.map(p=>`<button class="chip" data-a="sel" data-v="${p.i}" style="--c:${p.color}" aria-pressed="${S.sel.includes(p.i)}">${esc(p.name)}</button>`).join('')}</div>`:''}
 <div class="rk-shot"><header><div class="big">${esc(th().t)}</div><p>Platz 1: ${esc(th().b)}</p></header>
-<div class="rk-vs"><b style="--c:${P[a].color}">${esc(P[a].name)}</b><span class="rk-pct">${pc} %</span><b style="--c:${P[b].color}">${esc(P[b].name)}</b></div>
+<div class="rk-vs"><b style="--c:${P[a].color}">${esc(P[a].name)}</b><span class="rk-pct">${pc} %</span><b style="--c:${P[b].color}">${esc(P[b].name)}</b></div><p class="big rk-urteil">${verdict(pc)}</p>
 <ol class="rk-tab" ${pc<40?'data-still':''}>${S.items.map((_,p)=>{const x=at(a,p),y=at(b,p);return`<li class="${x===y?'rk-same':''}"><span>${esc(x)}</span><i>${p+1}</i><span>${esc(y)}</span></li>`}).join('')}</ol>
-<div class="rk-note"><span class="big">${verdict(pc)}</span>${m?`Größter Streitpunkt: <b>${esc(item(wk))}</b><br>${esc(P[a].name)} sagt Platz ${R[a][wk]+1}, ${esc(P[b].name)} Platz ${R[b][wk]+1}.`:'Kein einziger Streitpunkt. Habt ihr geschummelt?'}</div></div>${extra}${END}`);
+<div class="rk-note">${m===1?'Kein echter Streit. Ihr habt nur Nachbarn vertauscht.':m?`Größter Streitpunkt: <b>${esc(item(wk))}</b><br>${esc(P[a].name)} sagt Platz ${R[a][wk]+1}, ${esc(P[b].name)} Platz ${R[b][wk]+1}.`:'Kein einziger Streitpunkt. Habt ihr geschummelt?'}</div></div>${extra}${END}`);
   if(first){const e=root.querySelector('.rk-pct');fx.count(e,pc,x=>Math.round(x)+' %',900);fx.stamp(root.querySelector('.rk-shot'))}}
  const END=`<button class="btn" data-a="again">Nochmal</button><button class="btn2" data-a="exit">Anderes Spiel</button>`;
 

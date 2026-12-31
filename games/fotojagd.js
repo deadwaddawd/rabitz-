@@ -175,6 +175,7 @@ const css=`.g-fotojagd .job{text-align:center;padding:22px 16px}.g-fotojagd .job
 .g-fotojagd .shot input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;padding:0}
 .g-fotojagd .shot:focus-within{outline:3px solid #fff;outline-offset:2px}
 .g-fotojagd .pola{background:#fff;color:#1c0a12;padding:10px 10px 12px;margin:0 auto;width:fit-content;max-width:100%;transform:rotate(-2deg);border:2px solid #04262a}
+.g-fotojagd .beste .pola img{max-height:22vh}@media(max-height:600px){.g-fotojagd .zwei .pola img{max-height:34vh!important}}
 .g-fotojagd .pola img{display:block;max-width:100%;max-height:34vh;margin:auto}
 .g-fotojagd .pola .weg{width:200px;max-width:100%;height:150px;background:#cfeef1;display:grid;place-items:center;text-align:center;padding:12px;font-size:15px}
 .g-fotojagd .pola figcaption{font-weight:700;text-align:center;padding-top:8px;max-width:280px;margin:auto;overflow-wrap:anywhere}
@@ -270,7 +271,7 @@ function start(ctx){
  reveal:()=>{const r=S.res[S.k],last=S.k+1>=S.res.length;
   return`<p class="center"><b>${last?'Das beste Foto':`Foto ${S.k+1} von ${S.res.length}`}</b><br>${esc(S.job)}</p><div class="fill">${pola(imgs[key(r.p)]?.url,esc(r.titel)+`<br><small style="font-size:15px">von ${nm(r.p)}</small>`)}${urteil(r)}</div><button class="btn" data-do="${last?'rank':'nextr'}">${last?'Zur Rangliste':'Nächstes Foto'}</button>`},
  rank:()=>{const m=Math.max(...P.map((_,p)=>sum(p))),w=P.map((_,p)=>p).filter(p=>sum(p)===m);
-  return`<div class="fill"><h2 class="center">${m<=0?'Keiner punktet':w.length===1?`${nm(w[0])} holt die Runde`:'Geteilter Rundensieg'}</h2>${rang(1)}<p class="center">Runde ${S.r+1} von ${S.n}</p></div><button class="btn" data-do="next">${S.r+1<S.n?'Nächster Auftrag':'Zur Siegerehrung'}</button>`},
+  return`<div class="fill"><h2 class="center">${m<=0?'Keiner punktet':w.length===1?`${nm(w[0])} holt die Runde`:'Geteilter Rundensieg'}</h2>${m>0&&w.length===1&&imgs[key(w[0])]?.url&&innerHeight>N*52+380?`<div class="beste">${pola(imgs[key(w[0])].url,'Bestes Fundstück')}</div>`:''}${rang(1)}<p class="center">Runde ${S.r+1} von ${S.n}</p></div><button class="btn" data-do="next">${S.r+1<S.n?'Nächster Auftrag':'Zur Siegerehrung'}</button>`},
  lost:()=>`<div class="fill center">${mini}<h2>Die Fotos sind weg</h2><p>Die Seite wurde neu geladen und Fotos werden nirgends gespeichert. Eure Punkte sind noch da.</p></div><button class="btn" data-do="redo">Runde neu starten</button><button class="link" data-do="skip">Runde überspringen</button>`,
  end:()=>{const g=S.hist.filter(h=>imgs[h.key]);ctx.ergebnis([...S.sc]);ctx.siegerehrung({werte:S.sc,text:i=>pts(S.sc[i]),titel:Math.max(...S.sc)?null:'Niemand hat gepunktet',extra:`${g.length?`<h2>Eure Galerie</h2><p class="hint">Tippe auf ein Foto, um es groß zu sehen. Beim Verlassen ist alles gelöscht.</p><div class="gal">${g.map(h=>`<button data-do="big">${pola(imgs[h.key].url,`${esc(h.titel)}<small>${esc(h.job)}</small><small>${nm(h.p)}, ${pts(h.n)}</small>`)}</button>`).join('')}</div>`:S.hist.length?'<p class="hint center">Die Galerie ging beim Neuladen verloren.</p>':''}`})}
  };

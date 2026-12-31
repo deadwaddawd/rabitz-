@@ -324,6 +324,7 @@ if(!document.getElementById('css-luegt')){const st=document.createElement('style
 .g-luegt .opt [aria-pressed=true]{background:#1c0a12;color:#fff}
 @media(max-height:600px){.g-luegt .rank{gap:2px}}.g-luegt .sticky{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2;margin-top:auto}
 .g-luegt .disp{background:#1c0a12;color:#ffe14d;border-radius:14px;min-height:64px;display:flex;align-items:baseline;justify-content:center;gap:10px;padding:8px;font:400 40px/1.2 Anton,Impact,sans-serif}
+@media(max-height:680px){.g-luegt .figr{display:none}}
 .g-luegt .disp small{font:700 18px Barlow,Arial,sans-serif;color:#fff}
 .g-luegt .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .g-luegt .pad button{background:#fff;color:#1c0a12;font:400 27px Anton,Impact,sans-serif;min-height:54px;padding:4px}
@@ -425,7 +426,7 @@ start(ctx){
  function result(anim){
   const hit=S.pick===S.liar,l=S.liar,q=S.q;
   const show=()=>{const v=S.ans[l],a=q.t==='p'?P[v].name:q.t==='n'?Number(v).toLocaleString('de-DE')+' '+unit(v,q.u):q.t==='s'?v+' von 10':v;
-   set(`${fig(hit?24:106,hit?'oh':'')}<h1 class="center" style="font-size:clamp(34px,11vw,54px)">${hit?'Erwischt!':'Entkommen!'}</h1><p class="center"><b>${nm(l)}</b> hatte die andere Frage${hit||S.pick<0?'':`, nicht ${nm(S.pick)}`}.</p>
+   set(`<div class="figr">${fig(hit?24:106,hit?'oh':'')}</div><h1 class="center" style="font-size:clamp(34px,11vw,54px)">${hit?'Erwischt!':'Entkommen!'}</h1><p class="center"><b>${nm(l)}</b> hatte die andere Frage${hit||S.pick<0?'':`, nicht ${nm(S.pick)}`}.<br><b>${hit?`Alle anderen bekommen 1 Punkt.`:`${nm(l)} bekommt 2 Punkte.`}</b></p>
 <div class="panel two"><div><small>Frage für ${nm(l)}</small><p>${esc(q.b)}</p></div><div><small>Antwort</small><p>${esc(a)}</p></div><div><small>Frage für alle anderen</small><p>${esc(q.a)}</p></div></div>${rank()}${nextBtns()}`);
    if(anim){fx.stamp(R.querySelector('h1'));hit?sound.good():(sound.bad(),fx.shake(R.querySelector('.fig')));buzz(hit?[60,40,60]:300)}};
   if(!anim)return show();
