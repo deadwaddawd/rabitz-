@@ -4,8 +4,8 @@ const COLORS=['#d3142e','#1440b8','#0a7a4b','#7a22b5','#b34700','#00708a','#b012
 // In der Fassung für die Website setzt bauen.py hier die Adresse ein: Diese Spiele brauchen die KI und öffnen sich in Claude
 const CLAUDE='https://claude.ai/artifact/7TSsWe2qyHJRUNEJKZviXK',KI={teuerstes:1,ueberleb:1},KI_PLUS={fotojagd:1,team:1},WEB='https://deadwaddawd.github.io/rabitz-/';
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
-const games={},ORDER=['rueckwaerts','teuerstes','ueberleb','imposter','blind','duell','nah','fotojagd','stirnraten','finger','krach','luegt','einer','koepfe','ranking','schaetzen','gleich','werwolf','kritzeln','wetten','zehn','team','eher','code','tabu','bombe','wer-eher','wahrheit','bingo'],
-TAGS={rueckwaerts:'raten',blind:'zocken',nah:'raten',gleich:'fragen',krach:'raten',einer:'fragen',duell:'zocken',code:'zocken',finger:'zocken',kritzeln:'raten',stirnraten:'raten',tabu:'raten',schaetzen:'raten',teuerstes:'raten',wetten:'raten',imposter:'bluff',luegt:'bluff',werwolf:'bluff',koepfe:'fragen','wer-eher':'fragen',wahrheit:'fragen',eher:'fragen',zehn:'fragen',ranking:'fragen',ueberleb:'zocken',fotojagd:'zocken',team:'zocken',bombe:'zocken',bingo:'zocken'},CATS=[['','Alles'],['bluff','Bluffen'],['raten','Raten'],['fragen','Fragen'],['zocken','Zocken']];
+const games={},ORDER=['rueckwaerts','teuerstes','ueberleb','imposter','blind','duell','sekunde','nah','fotojagd','stirnraten','finger','krach','luegt','einer','koepfe','ranking','schaetzen','gleich','werwolf','kritzeln','wetten','zehn','team','eher','code','tabu','bombe','wer-eher','wahrheit','bingo'],
+TAGS={rueckwaerts:'raten',blind:'zocken',nah:'raten',gleich:'fragen',sekunde:'raten',krach:'raten',einer:'fragen',duell:'zocken',code:'zocken',finger:'zocken',kritzeln:'raten',stirnraten:'raten',tabu:'raten',schaetzen:'raten',teuerstes:'raten',wetten:'raten',imposter:'bluff',luegt:'bluff',werwolf:'bluff',koepfe:'fragen','wer-eher':'fragen',wahrheit:'fragen',eher:'fragen',zehn:'fragen',ranking:'fragen',ueberleb:'zocken',fotojagd:'zocken',team:'zocken',bombe:'zocken',bingo:'zocken'},CATS=[['','Alles'],['bluff','Bluffen'],['raten','Raten'],['fragen','Fragen'],['zocken','Zocken']];
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('rabatz.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('rabatz.'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('rabatz.'+k)}catch{}}};
@@ -57,7 +57,7 @@ const mic=(btn,input,hint)=>{const SR=window.SpeechRecognition||window.webkitSpe
 const micStop=()=>{rec?.abort();rec=null};
 const MIC='<svg class="mic" viewBox="0 0 24 24" width="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.500v3"/></svg>';
 
-const VERSION='2.7',BAU='31.12.2026, 01:38 (ddece0)';
+const VERSION='2.8',BAU='31.12.2026, 01:43 (be1518)';
 let players=store.get('players',[]),sel=[],cur=null,live=null,dazu=false;
 const cat={w:'',all:false,y:0,neu:true}; // Startseite merkt sich Filter und Stelle
 // Wer aussetzt, bleibt für den Abend draußen, bis der Name wieder angetippt wird
@@ -240,7 +240,7 @@ const VOLLBILD=()=>!CLAUDE||standalone()||!/iPhone|iPad/.test(navigator.userAgen
 // Spielbilder bewegen sich nur, solange man sie sieht
 let auge;const sichtbar=f=>{auge?.disconnect();if(!('IntersectionObserver'in window))return;auge=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('da',x.isIntersecting)),{rootMargin:'20px'});f.querySelectorAll('.tile').forEach(t=>auge.observe(t))};
 // Startknopf in der Einrichtung jedes Spiels: „Los geht’s“ drückt ihn nach der ersten Partie gleich mit, „Nochmal“ auch
-const START={teuerstes:'[data-do=begin]',ueberleb:'[data-a=begin]',schaetzen:'[data-a=begin]',kritzeln:'[data-a=begin]',wetten:'[data-a=begin]',tabu:'[data-a=begin]',luegt:'[data-a=begin]',imposter:'[data-a=deal]',werwolf:'[data-a=deal]',bingo:'[data-a=deal]',blind:'[data-a=begin]',nah:'[data-a=begin]',krach:'[data-a=begin]',gleich:'[data-a=begin]',einer:'[data-a=begin]',duell:'[data-los]',fotojagd:'[data-do=go]',stirnraten:'[data-go]',koepfe:'[data-a=go]',ranking:'[data-a=go]',team:'[data-a=go]',code:'[data-a=go]','wer-eher':'[data-a=go]',zehn:'[data-start]',eher:'[data-a=new]',bombe:'[data-a=los]',wahrheit:'[data-a=los]'};
+const START={teuerstes:'[data-do=begin]',ueberleb:'[data-a=begin]',schaetzen:'[data-a=begin]',kritzeln:'[data-a=begin]',wetten:'[data-a=begin]',tabu:'[data-a=begin]',luegt:'[data-a=begin]',imposter:'[data-a=deal]',werwolf:'[data-a=deal]',bingo:'[data-a=deal]',blind:'[data-a=begin]',nah:'[data-a=begin]',krach:'[data-a=begin]',gleich:'[data-a=begin]',sekunde:'[data-a=begin]',einer:'[data-a=begin]',duell:'[data-los]',fotojagd:'[data-do=go]',stirnraten:'[data-go]',koepfe:'[data-a=go]',ranking:'[data-a=go]',team:'[data-a=go]',code:'[data-a=go]','wer-eher':'[data-a=go]',zehn:'[data-start]',eher:'[data-a=new]',bombe:'[data-a=los]',wahrheit:'[data-a=los]'};
 const kennt=(id,n)=>!!store.get('stat',{})[id]?.n&&!!START[id]&&id!=='bingo'&&!(id==='tabu'&&n>3)&&!(id==='werwolf'&&!store.get('werwolf.cfg2.'+n,null));
 // Sprung zu Claude: Die Namen reisen im Link mit, …#teuerstes-party-Tom-Anna. Alles außer Buchstaben und Ziffern wird zu Z + vier Zeichen
 const nameAus=n=>[...n].flatMap(c=>c.split('')).map(c=>c==='Z'?'ZZ':/[A-Za-z0-9]/.test(c)?c:'Z'+c.charCodeAt(0).toString(16).padStart(4,'0')).join(''),nameEin=t=>t.replace(/Z(Z|[0-9a-f]{4})/g,(_,x)=>x==='Z'?'Z':String.fromCharCode(parseInt(x,16))).trim().slice(0,16);
