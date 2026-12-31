@@ -297,6 +297,7 @@ const css=`
 .g-team .bar{display:flex;align-items:center;gap:10px}
 .g-team .bar h2{font-size:30px;flex:1}
 .g-team .geld{font:400 30px/1 Anton,Impact,sans-serif;color:var(--accent);white-space:nowrap}
+.g-team .ruf{background:#ffb52e;color:#1c0a12;border-radius:14px;padding:10px 14px;text-align:center}.g-team .ruf small{display:block;font-weight:700}.g-team .ruf b{font:400 22px/1.15 Anton,Impact,sans-serif}
 .g-team .task{font-size:16px;line-height:1.3;display:flex;gap:6px;align-items:center}.g-team .task span{flex:1}
 .g-team .slots{display:flex;gap:4px}
 .g-team .slots i{width:32px;height:32px;border-radius:8px;border:2px dashed rgba(255,255,255,.6);display:block}
@@ -364,6 +365,7 @@ const ART=`<svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="#1c0a12" str
 const ERR={not_granted:'Claude darf hier gerade nicht mitspielen.',rate_limited:'Claude braucht eine Pause. Versucht es gleich nochmal oder urteilt selbst.',refused:'Claude will zu diesen Teams nichts sagen.',invalid_json:'Claude hat sich beim Urteil verhaspelt.',timeout:'Claude überlegt zu lange.'};
 const cap=(k)=>{try{return Promise.resolve(window.claude?.use?.(k)).then(x=>x??null,()=>null)}catch{return Promise.resolve(null)}};
 
+const RUFE=`Und wenn „A#“ einfach keine Lust hat?|„A#“ und „B#“ können sich nicht ausstehen!|Wozu braucht man da bitte „A#“?|„A#“ hat letzte Woche schon versagt!|Was, wenn „B#“ verschläft?|„A#“ hat Höhenangst!|„A#“ frisst euch das ganze Budget weg!|Ohne „B#“ wärt ihr besser dran!|„A#“ arbeitet heimlich für die Gegenseite!|Und wer passt auf „A#“ auf?|„A#“ fällt doch beim ersten Windstoß um!|„B#“ will mehr Geld, sofort!|Was macht „A#“, wenn es regnet?|„A#“ hat Hunger. Und jetzt?|Euer Plan steht und fällt mit „A#“, oder?|„A#“ gegen „B#“, wer hat das Sagen?|Mal ehrlich, „A#“ war nur ein Fehlkauf!|„A#“ ist allergisch gegen Teamarbeit!|„B#“ redet zu viel und verrät alles!|Und wenn jemand „A#“ klaut?|„A#“ hat den Schlüssel verloren!|Habt ihr „B#“ überhaupt gefragt?|„A#“ war auf dem Foto viel größer!|Was kann „A#“, was meine Oma nicht kann?|„A#“ sitzt gerade auf dem Klo. Plan B?|Hat „B#“ dafür einen Führerschein?|„A#“ hat mitten in der Mission Feierabend!|Die Polizei fragt nach „A#“. Was sagt ihr?|„A#“ wird seekrank!|Warum steht „B#“ hinten und schweigt?|„A#“ hat nur drei Prozent Akku!|Erklär das mal der Versicherung von „A#“!|Und wenn „A#“ sich in „B#“ verliebt?|„A#“ lacht immer im falschen Moment!|Ihr habt doch nur gekauft, was billig war!|Was ist das Geheimnis von „A#“?|„B#“ hat Angst im Dunkeln!|„A#“ gibt gleich ein Interview. Was darf es nicht verraten?|Das klappt nie! Oder doch, „A#“?|„A#“ kündigt in fünf Sekunden!`.split('|');
 function start(ctx){
  const el=ctx.root,P=ctx.players,N=P.length,duo=N===2,name=i=>esc(P[i].name);
  let S=ctx.saved,sel=-1,busy=false,T=null,sample=null,tts=null,abort=null,aiErr='',talking=false,run=0;
@@ -422,7 +424,7 @@ ${fate?'<p class="hint center">Tippe deinen Star an. Sein Würfel zählt doppelt
   const side=i=>{const x=S.team[i][Math.max(0,k)];if(k<0)return`<div><p class="nm">${name(i)}</p><div class="sum">${vor(i)}</div><div class="seite"><div class="parade" style="flex-wrap:wrap">${S.team[i].map(x=>face(x.c)).join('')}</div></div></div>`;
    const v=val(i,k);return`<div><p class="nm">${name(i)}</p><div class="sum" data-to="${tot(i)}" data-from="${tot(i)-v.sum}">${tot(i)}</div><div class="seite">${face(x.c)}<h3 lang="de">${esc(CARDS[x.c].n)}</h3>${die(v.d)}<div class="calc"><div><span>Preis</span><b>${v.p}</b></div>${v.m?`<div><span>Passt</span><b>+${v.m}</b></div>`:''}${v.e?`<div><span>Ereignis</span><b>+${v.e}</b></div>`:''}<div class="late"><span>Würfel${v.star?' mal 2':''}</span><b>+${v.r}</b></div></div><p class="late">${esc(v.t)}</p></div></div>`};
   return`<div class="panel center" style="padding:12px 14px"><b>${esc(E[0])}</b><br>Karten mit ${TR[E[1]][0]} bekommen +2.</div><div class="duo">${side(0)}${side(1)}</div><div class="fill"></div><div class="buy"><button class="btn" data-a="scene">${S.step>=4?'Zur Siegerehrung':`Szene ${S.step+1} von 4 würfeln`}</button></div>`},
- vote(){if(!S.votes)return`<div class="fill center"><h2>Wer hat das beste Team?</h2><p>${mis()}</p><div class="rank">${P.map((p,i)=>`<div><b style="text-align:left">${name(i)}</b>${slots(i)}</div>`).join('')}</div><p>Bei „Zeigt!“ zeigen alle gleichzeitig auf eine Person. Dein eigenes Team ist tabu.</p></div><button class="btn" data-a="count">Countdown starten</button>`;
+ vote(){if(!S.votes)return`<div class="fill center"><h2>Wer hat das beste Team?</h2><p>${mis()}</p><div class="rank">${P.map((p,i)=>`<div><b style="text-align:left">${name(i)}</b>${slots(i)}</div>`).join('')}</div>${bonus().length?`<p><b>Beste Ausrüstung:</b> ${bonus().map(name).join(' und ')} mit ${Math.max(...passen())} passenden Symbolen. Das zählt wie eine Stimme extra.</p>`:''}<p>Bei „Zeigt!“ zeigen alle gleichzeitig auf eine Person. Dein eigenes Team ist tabu.</p></div><button class="btn" data-a="count">Countdown starten</button>`;
   const s=S.votes.reduce((a,b)=>a+b,0);
   return`<div class="fill"><h2 class="center">Wie viele Finger?</h2>${P.map((p,i)=>`<div class="step"><b>${name(i)}</b><button data-a="dn" data-v="${i}" aria-label="Weniger für ${name(i)}" ${S.votes[i]?'':'disabled'}>−</button><output>${S.votes[i]}</output><button data-a="up" data-v="${i}" aria-label="Mehr für ${name(i)}" ${s<N&&S.votes[i]<N-1?'':'disabled'}>+</button></div>`).join('')}<p class="center hint">${s<N?`Noch ${N-s} ${N-s===1?'Stimme':'Stimmen'} zu verteilen.`:'Alle Stimmen sind drin.'}</p></div><button class="btn" data-a="tally" ${s===N?'':'disabled'}>Auswerten</button>`},
  result(){if(S.over)ctx.ergebnis(P.map((_,i)=>S.champ.includes(i)?1e6:S.n>1?S.cup[i]*1e3+S.sum[i]:S.res.pts[i]));const R=S.res,w=S.over?S.champ:R.w,names=w.map(name),W=names.length>1?names.slice(0,-1).join(', ')+' und '+names.at(-1):names[0];
@@ -432,6 +434,8 @@ ${fate?'<p class="hint center">Tippe deinen Star an. Sein Würfel zählt doppelt
 ${S.over?'<button class="btn" data-a="again">Nochmal</button><button class="btn btn2" data-a="exit">Anderes Spiel</button>':`<button class="btn" data-a="round">Runde ${S.round+1}</button>`}`}
  };
  const vor=i=>S.lob===i?4:0;
+ // Ab drei Leuten: Das Team mit den meisten passenden Symbolen bekommt eine Stimme extra
+ const passen=()=>P.map((p,i)=>S.team[i].reduce((a,x)=>a+match(x.c),0)),bonus=()=>{const m=passen(),h=Math.max(...m),w=m.map((x,i)=>i).filter(i=>m[i]===h);return h&&w.length<=2&&w.length<N?w:[]};
  function val(i,k){const x=S.team[i][k],d=S.fate.d[i][k],star=S.star[i]===k,m=match(x.c)*3,e=CARDS[x.c].t.includes(EVENTS[S.fate.e][1])?2:0,r=star?d*2:d;return{p:x.p,m,e,d,r,star,sum:x.p+m+e+r,t:LINES[d<3?0:d<5?1:2][S.fate.l[i][k]]}}
  function show(){if(ctx.dead)return;el.innerHTML=V[S.phase]()}
  function go(p){hush();T?.stop();T=null;S.phase=p;save();show();scrollTo(0,0)}
@@ -464,6 +468,8 @@ Antworte nur mit JSON: {"teams":[{"team":1,"geschichte":"...","punkte":7,"held":
   catch(e){if(ctx.dead||me!==run)return;busy=false;const c=late?'timeout':e?.code;if(c==='not_granted')sample=null;aiErr=ERR[c]||'Die Verbindung zu Claude hat nicht geklappt.';sound.bad();show()}
   finally{clearInterval(iv);clearTimeout(to);if(me===run)abort=null}}
 
+ // Nach acht Sekunden kommt ein Einwand, den die anderen laut vorlesen
+ function zwischenruf(){const i=(S.first+S.round-1+S.def)%N,k=shuffle(S.team[i]).map(x=>CARDS[x.c].n),h=el.querySelector('.task');if(!h)return;const d=document.createElement('div');d.className='ruf';d.setAttribute('role','alert');d.innerHTML=`<small>Zwischenruf, laut vorlesen</small><b>${esc(draw('team.z',RUFE).replace('A#',k[0]).replace('B#',k[1]))}</b>`;h.replaceWith(d);sound.boom();buzz(80);fx.stamp(d)}
  const A={
   n(v){S.n=+v;Rabatz.store.set('team.n',S.n);save();show()},
   how(v){S.how=v;Rabatz.store.set('team.ai',v==='ai');save();show()},
@@ -481,7 +487,7 @@ Antworte nur mit JSON: {"teams":[{"team":1,"geschichte":"...","punkte":7,"held":
    later(()=>{busy=false;show();scrollTo(0,0)},420)},
   star(v){if(T)return;S.star[(S.first+S.round-1+S.def)%N]=+v;save();const y=scrollY;show();scrollTo(0,y);fx.pop(el.querySelectorAll('.mem')[+v])},
   talk(v,b){if(T)return;const c=el.querySelector('.clock');b.textContent='Fertig';b.dataset.a='fin';sound.pop();
-   T=ctx.timer(20,s=>{c.textContent=s;if(s<=5&&s>0){sound.tick();fx.pop(c)}},()=>{sound.bad();buzz([80,40,80]);c.textContent='0';b.textContent='Weiter';fx.shake(c)})},
+   T=ctx.timer(20,s=>{c.textContent=s;if(s===12)zwischenruf();if(s<=5&&s>0){sound.tick();fx.pop(c)}},()=>{sound.bad();buzz([80,40,80]);c.textContent='0';b.textContent='Weiter';fx.shake(c)})},
   fin(){T?.stop();T=null;S.def++;if(S.def<N)return go('defend');if(S.mode==='ai'){go('judge');return ask()}fallback()},
   ai(){ask()},self(){fallback()},
   open(){busy=true;const b=el.querySelector('.btn');b.disabled=true;b.textContent='Trommelwirbel';sound.drum(1000);
@@ -494,7 +500,7 @@ Antworte nur mit JSON: {"teams":[{"team":1,"geschichte":"...","punkte":7,"held":
    later(()=>{busy=false;b.disabled=false;b.textContent=t;el.querySelectorAll('.seite').forEach(e=>{e.classList.remove('roll');fx.pop(e)});ss.forEach(e=>{e.textContent=e.dataset.to;fx.pop(e)});sound.good();buzz(25)},900)},
   count(v,b){busy=true;b.disabled=true;let k=3;const h=el.querySelector('h2');const f=()=>{if(ctx.dead)return;if(k){h.textContent=k--;h.style.fontSize='110px';sound.tick();setTimeout(f,800)}else{h.textContent='Zeigt!';sound.boom();buzz(120);fx.shake(el);setTimeout(()=>{if(ctx.dead)return;busy=false;S.votes=P.map(()=>0);save();show()},1300)}};f()},
   up(v){S.votes[+v]++;save();show()},dn(v){S.votes[+v]--;save();show()},
-  tally(v,b){busy=true;b.disabled=true;b.textContent='Trommelwirbel';sound.drum(1000);later(()=>{busy=false;finish([...S.votes],'vote')},1000)},
+  tally(v,b){busy=true;b.disabled=true;b.textContent='Trommelwirbel';sound.drum(1000);later(()=>{busy=false;const b=bonus();finish(S.votes.map((x,i)=>x+(b.includes(i)?1:0)),'vote')},1000)},
   async tts(v,b){if(!tts)return;if(talking){hush();b.textContent='Vorlesen';return}talking=true;b.textContent='Stopp';const h=el.querySelector('#g-team-h');h.textContent='';
    try{await tts.speak(S.v[S.order[S.step]].g,{language:'de'})}catch(e){if(b.isConnected&&talking){if(e?.code==='not_granted'){tts=null;b.hidden=true}else if(e?.code!=='stopped')h.textContent='Vorlesen klappt gerade nicht.'}}
    if(b.isConnected){talking=false;b.textContent='Vorlesen'}},
@@ -503,7 +509,7 @@ Antworte nur mit JSON: {"teams":[{"team":1,"geschichte":"...","punkte":7,"held":
  el.addEventListener('input',e=>{if(e.target.matches('[data-arg]')){S.arg[(S.first+S.round-1+S.def)%N]=e.target.value.slice(0,90);save()}});
  show();
 }
-Rabatz.register({id:'team',daten:()=>[['Karten',BY.map((l,p)=>['team.k'+p,l]).filter(x=>x[1])],['Missionen',[['team.m',MISSIONS]]],['Ereignisse',[['team.e',EVENTS]]]],title:'20-Euro-Traumteam',tag:'Kauft euer Team, rettet die Mission, redet euch raus.',min:2,max:6,color:'#1d4e89',ink:'#ffffff',accent:'#ffb52e',on:'#1c0a12',words:'kaufen draft budget ki zu zweit manager',art:ART,
-rules:['Alle bekommen dieselbe Mission und 20 Euro.','Kauft reihum vier Karten. Was weg ist, ist weg.','Danach verteidigt jede Person ihr Team 20 Sekunden lang.','Dann urteilt die Runde. Zu zweit bringt die bessere Rede 4 Punkte Vorsprung, danach wird gewürfelt.','Bei Gleichstand gewinnt, wer mehr Geld übrig hat.'],
+Rabatz.register({id:'team',daten:()=>[['Karten',BY.map((l,p)=>['team.k'+p,l]).filter(x=>x[1])],['Missionen',[['team.m',MISSIONS]]],['Zwischenrufe',[['team.z',RUFE]]],['Ereignisse',[['team.e',EVENTS]]]],title:'20-Euro-Traumteam',tag:'Kauft euer Team, rettet die Mission, redet euch raus.',min:2,max:6,color:'#1d4e89',ink:'#ffffff',accent:'#ffb52e',on:'#1c0a12',words:'kaufen draft budget ki zu zweit manager',art:ART,
+rules:['Alle bekommen dieselbe Mission und 20 Euro.','Kauft reihum vier Karten. Was weg ist, ist weg.','Danach verteidigt jede Person ihr Team 20 Sekunden lang. Mittendrin kommt ein Zwischenruf, den müsst ihr kontern.','Dann urteilt die Runde. Die meisten passenden Symbole zählen wie eine Stimme extra. Zu zweit bringt die bessere Rede 4 Punkte Vorsprung, danach wird gewürfelt.','Bei Gleichstand gewinnt, wer mehr Geld übrig hat.'],
 rulesKi:['Alle bekommen dieselbe Mission und 20 Euro.','Kauft reihum vier Karten. Was weg ist, ist weg.','Danach verteidigt jede Person ihr Team 20 Sekunden lang.','Dann urteilt Claude oder die Runde. Zu zweit könnt ihr auch würfeln, die bessere Rede bringt dann 4 Punkte Vorsprung.','Bei Gleichstand gewinnt, wer mehr Geld übrig hat.'],start});
 })();

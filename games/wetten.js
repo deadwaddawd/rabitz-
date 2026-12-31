@@ -229,7 +229,7 @@ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
 // Handy gesperrt oder App gewechselt: Uhr anhalten
 const vis=()=>{if(document.hidden&&S.phase==='count'){S.phase='ready';save();render()}};
 document.addEventListener('visibilitychange',vis);ctx.onEnd(()=>document.removeEventListener('visibilitychange',vis));
-if(!S){const o=store.get('wetten.opt',{});S={phase:'setup',goal:N===3?3:[3,5,7].includes(o.goal)?o.goal:5,body:o.body!==false,team:N>3&&o.team!==false}}
+if(!S){const o=store.get('wetten.opt',{});S={phase:'setup',goal:N===3?3:[3,5,7].includes(o.goal)?o.goal:N>4&&o.team===false?3:5,body:o.body!==false,team:N>3&&o.team!==false}}
 if(S.phase==='count')S.phase='ready';if(S.phase==='drum')S.phase='result';
 render()}
 

@@ -61,6 +61,7 @@ if(!document.getElementById('css-zehn')){const s=document.createElement('style')
 .g-zehn .bar i{font:400 21px Anton,Impact,sans-serif;display:grid;place-items:center;color:#2b1600;pointer-events:none}
 .g-zehn .bar i.on{background:#ffd566}.g-zehn .bar i.cur{background:#b0105a;color:#fff;font-size:30px}
 .g-zehn .ends{display:flex;justify-content:space-between;font-size:15px;font-weight:700;margin-top:4px}
+@media(max-height:620px){.g-zehn .vor{display:none}}.g-zehn .stage.mini .fig{display:none}.g-zehn .stage.mini{display:block;text-align:center;min-height:0;height:auto;padding:0}.g-zehn .stage.mini .num{font-size:64px;line-height:1}.g-zehn .treff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.g-zehn .treff.viel{grid-template-columns:repeat(3,minmax(0,1fr))}.g-zehn .treff button{background:#fff;color:#2b1600;border:4px solid var(--c);min-height:54px;padding:4px 6px;font:400 19px/1.1 Anton,Impact,sans-serif;overflow:hidden}.g-zehn .treff small{display:block;font:700 13px/1.2 Barlow,sans-serif;opacity:.75}.g-zehn .treff [aria-pressed=true]{background:var(--c);color:#fff}.g-zehn .treff [aria-pressed=true] small{opacity:1}.g-zehn [hidden]{display:none}
 .g-zehn .tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.g-zehn .tips.one{grid-template-columns:1fr}
 .g-zehn .tip{display:flex;align-items:center;gap:8px;background:#fff3d2;color:#2b1600;border-radius:12px;padding:6px 10px;min-height:48px;font-weight:700}
 .g-zehn .tip span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.g-zehn .tip b{font:400 25px Anton,Impact,sans-serif}
@@ -76,7 +77,7 @@ if(!document.getElementById('css-zehn')){const s=document.createElement('style')
 .g-zehn .wob{animation:g-zehn-wob .16s infinite alternate}@keyframes g-zehn-wob{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}`;document.head.append(s)}
 
 Rabatz.register({id:'zehn',daten:()=>[['Macken',Object.keys(P).map(k=>['zehn.'+k,P[k].n])],['Umgedreht',Object.keys(P).map(k=>['zehn.'+k+'.r',P[k].r])]],title:'10 von 10, aber\u00a0…',tag:'Perfekt, bis auf diese eine Macke. Was bleibt übrig?',min:2,max:12,color:'#ffb000',ink:'#2b1600',accent:'#b0105a',on:'#ffffff',words:'traumperson macke bewerten date perfekt aber red flag',art:ART,
-rules:['Jemand ist eine glatte 10 von 10, hat aber eine Macke.','Wer dran ist, stellt heimlich ein, wie viele Punkte übrig bleiben.','Alle anderen schätzen diese Zahl.','Genau getroffen gibt 3 Punkte, eins daneben 2, zwei daneben 1.','Zu zweit sammelt ihr die Punkte gemeinsam und holt euch Medaillen.'],
+rules:['Jemand ist eine glatte 10 von 10, hat aber eine Macke.','Wer dran ist, stellt heimlich ein, wie viele Punkte übrig bleiben.','Alle anderen schätzen diese Zahl. Ab vier Leuten zeigen alle gleichzeitig 0 bis 10 Finger.','Genau getroffen gibt 3 Punkte, eins daneben 2. Schätzt ihr reihum, gibt zwei daneben noch 1.','Zu zweit sammelt ihr die Punkte gemeinsam und holt euch Medaillen.'],
 start(ctx){
 const el=ctx.root,N=ctx.players.length,nm=i=>esc(ctx.players[i].name),$=s=>el.querySelector(s);let S=ctx.saved,wait;
 const save=()=>ctx.save(S),mod=x=>((x%N)+N)%N,later=(f,ms)=>{wait=setTimeout(()=>{if(!ctx.dead)f()},ms)};
@@ -88,19 +89,19 @@ const pts=d=>Math.max(0,3-Math.abs(d)),dec=x=>x.toLocaleString('de-DE',{maximumF
 const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a.at(-1);
 
 const KS=N>6?[1,2,4]:[2,4];
-function setup(){const o=store.get('zehn.opt',{});let k=KS.includes(o.k)&&N<=6?o.k:KS[0],pack=MIX[o.pack]?o.pack:'mix';
+function setup(){const o=store.get('zehn.opt',{});let alle=N>2&&(o.alle??N>3);let k=KS.includes(o.k)&&N<=6?o.k:KS[0],pack=MIX[o.pack]?o.pack:'mix';
  el.innerHTML=`<h2>Wer hat die Macke?</h2><div class="chips" data-packs>${Object.entries(MIX).map(([id,t])=>`<button class="chip" data-pack="${id}" aria-pressed="${id===pack}">${t}</button>`).join('')}</div>
-<div class="seg"><span>Karten pro Person</span>${KS.map(x=>`<button data-k="${x}" aria-pressed="${x===k}">${x}</button>`).join('')}</div><div class="fill">${figure('date')}<b class="num" hidden></b></div><button class="btn bot" data-start>Karte ziehen</button>`;
+<div class="seg"><span>Karten pro Person</span>${KS.map(x=>`<button data-k="${x}" aria-pressed="${x===k}">${x}</button>`).join('')}</div>${N>2?`<div class="seg"><span>Schätzen</span><button data-alle="1" aria-pressed="${alle}">Alle zugleich</button><button data-alle="0" aria-pressed="${!alle}">Reihum</button></div>`:''}<div class="fill vor">${figure('date')}<b class="num" hidden></b></div><button class="btn bot" data-start>Karte ziehen</button>`;
  const show=()=>{const f=$('.fig'),t=document.createElement('div');t.innerHTML=figure(P[pack]?pack:'date');f.replaceWith(t.firstChild);pose(el,pack==='um'?2:10)};show();
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.pack){pack=d.pack;show()}else if(d.k)k=+d.k;else if('start'in d){store.set('zehn.opt',{k,pack});return begin(k,pack)}
-  el.querySelectorAll('[data-pack]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pack===pack));el.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.k===k))}}
+  if(d.pack){pack=d.pack;show()}else if(d.k)k=+d.k;else if(d.alle)alle=d.alle==='1';else if('start'in d){store.set('zehn.opt',{...o,k,pack,...(N>2?{alle}:{})});return begin(k,pack,alle)}
+  el.querySelectorAll('[data-pack]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.pack===pack));el.querySelectorAll('[data-alle]').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.alle==='1')===alle));el.querySelectorAll('[data-k]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.k===k))}}
 
-function begin(k,pack){const cards=[];let bag=[];
+function begin(k,pack,alle){const cards=[];let bag=[];
  for(let t=0;t<N*k;t++){const round=Math.floor(t/N),r=pack==='um'||(k===2&&round===1)||(k===4&&round===2);if(!bag.length)bag=shuffle(PK);
   const p=P[pack]?pack:bag.pop(),list=P[p][r?'r':'n'];let x,i=0;do x=draw('zehn.'+p+(r?'.r':''),list);while(cards.some(c=>c.t===x)&&++i<80);
   cards.push({p,r,t:x})}
- S={k,pack,cards,first:Math.floor(Math.random()*N),turn:0,phase:'rate',secret:null,g:[],log:[]};save();ctx.pass(ctx.players[rater()].name,rate,'Du bewertest heimlich. Die anderen schauen weg.')}
+ S={k,pack,alle,cards,first:Math.floor(Math.random()*N),turn:0,phase:'rate',secret:null,g:[],log:[]};save();ctx.pass(ctx.players[rater()].name,rate,'Du bewertest heimlich. Die anderen schauen weg.')}
 
 const card=()=>{const c=S.cards[S.turn];return`<div class="panel card${c.r?' rev':''}"><small>${P[c.p].who} ist ${c.p==='urlaub'?(c.r?'nur 2 von 10':'10 von 10'):(c.r?'nur eine 2 von 10':'eine 10 von 10')}, aber</small><p${c.t.length>62?' class="long"':''}>${esc(c.t)}</p></div>`};
 // Bewerten und Schätzen nutzen denselben Regler. Erst ziehen, dann bestätigen: schützt vor Doppeltipps.
@@ -115,14 +116,22 @@ function pick(head,sub,go,cb){const c=S.cards[S.turn];let v=null;el.onclick=null
  sc.onpointerdown=e=>{down=true;try{sc.setPointerCapture(e.pointerId)}catch{}at(e)};sc.onpointermove=e=>{if(down)at(e)};sc.onpointerup=sc.onpointercancel=()=>{down=false};
  sc.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();set((v??5)+d)}};
  b.onclick=()=>{if(v!==null){b.onclick=null;cb(v)}}}
-function rate(){const r=rater();pick(`${nm(r)}, was bleibt übrig?`,`Karte ${S.turn+1} von ${total()}. Heimlich, alle anderen schauen weg.`,v=>`${v} von 10, geheim`,v=>{S.secret=v;S.g=[];S.phase='guess';save();ctx.pass(ctx.players[guesser()].name,guess,`${ctx.players[r].name} hat sich entschieden. Pokerface!`)})}
+function rate(){const r=rater();pick(`${nm(r)}, was bleibt übrig?`,`Karte ${S.turn+1} von ${total()}. Heimlich, alle anderen schauen weg.`,v=>`${v} von 10, geheim`,v=>{S.secret=v;S.g=[];if(S.alle){S.phase='zeigt';save();return zeigt()}S.phase='guess';save();ctx.pass(ctx.players[guesser()].name,guess,`${ctx.players[r].name} hat sich entschieden. Pokerface!`)})}
 function guess(){const g=guesser(),r=rater(),more=S.g.length<N-2;pick(`${nm(g)} schätzt`,N>2?(S.g.length?`Handy an ${nm(g)} geben. `:'')+`Was hat ${nm(r)} gegeben?`:`Was hat ${nm(r)} gegeben?`,v=>more?`${v}, und weitergeben`:`Ich sage ${v}`,
  v=>{S.g.push([g,v]);if(S.g.length<N-1){save();guess()}else{S.phase='show';save();show()}})}
+
+// Alle zugleich: Handy in die Mitte, auf null zeigt jeder 0 bis 10 Finger
+function zeigt(){const r=rater();el.onclick=null;el.innerHTML=`${card()}<div class="fill center"><h2>Was bleibt bei ${nm(r)} übrig?</h2><p data-t>Handy in die Mitte. Alle außer ${nm(r)} zeigen gleich 0 bis 10 Finger. Eine Faust ist 0.</p><b class="big" data-z style="font-size:min(34vw,22vh);line-height:1" hidden></b></div><button class="btn bot">Runterzählen</button>`;scrollTo(0,0);
+ const b=$('.btn');b.onclick=()=>{b.onclick=null;b.style.visibility='hidden';$('h2').hidden=$('[data-t]').hidden=true;const z=$('[data-z]');z.hidden=false;let k=3;const f=()=>{if(!z.isConnected)return;if(k){z.textContent=k--;fx.pop(z);sound.tick();return later(f,800)}z.style.fontSize='min(24vw,18vh)';z.textContent='ZEIGT!';fx.stamp(z);sound.pop();buzz([60,40,120]);later(()=>{S.phase='show';save();show()},1500)};f()}}
+// Antippen: erst genau getroffen, dann eins daneben, dann wieder nichts
+function treffer(){const l=S.log.at(-1);l.w??={};$('[data-tips]').innerHTML=`<div class="treff${N>7?' viel':''}">${ctx.players.map((p,i)=>i===l.r?'':`<button data-w="${i}" style="--c:${p.color}"><span>${nm(i)}</span><small></small></button>`).join('')}</div>`;
+ const m=()=>el.querySelectorAll('[data-w]').forEach(b=>{const w=l.w[b.dataset.w]||0;b.setAttribute('aria-pressed',!!w);b.lastChild.textContent=w===3?'Genau, +3':w===2?'1 daneben, +2':'daneben'});m();
+ el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const w=l.w[b.dataset.w]||0;l.w[b.dataset.w]=w===3?2:w?0:3;save();sound.tick();m()})}
 
 const SAY=[['Da ist nichts mehr zu retten.','Eiskalt.','Nächste Person, bitte.'],['Autsch, das saß.','Das wird ein kurzes Vergnügen.','Knallhart.'],['Kann man mit leben. Irgendwie.','Klingt nach langem Überlegen.','Schulterzucken deluxe.'],['Halb so wild.','Großes Herz.','Da wird ein Auge zugedrückt.'],['Juckt hier wirklich niemanden.','Heiliger Bimbam, ist das gnädig.','Macke? Welche Macke?']];
 function tips(open){return`<div class="tips${N===2?' one':''}">${(open?[...S.g].sort((a,b)=>pts(b[1]-S.secret)-pts(a[1]-S.secret)):S.g).map(([i,v])=>{const p=pts(v-S.secret);return`<div class="tip${open?(p===3?' hit':p?'':' zero'):''}" data-v="${v}"><span>${nm(i)}</span><b>${v}</b>${open?`<em>+${p}</em>`:''}</div>`}).join('')}</div>`}
 function show(){const c=S.cards[S.turn],from=c.r?2:10;el.onclick=null;
- el.innerHTML=`${card()}<div class="stage">${figure(c.p)}<div class="num" role="status">${from}</div></div><p class="center say">${nm(rater())} hat die Zahl im Kopf. Eure Tipps:</p><div data-tips>${tips(false)}</div><button class="btn bot">Aufdecken</button>`;pose(el,from);scrollTo(0,0);
+ el.innerHTML=`${card()}<div class="stage">${figure(c.p)}<div class="num" role="status">${from}</div></div><p class="center say">${S.alle?'Lasst die Finger stehen!':`${nm(rater())} hat die Zahl im Kopf. Eure Tipps:`}</p><div data-tips>${tips(false)}</div><button class="btn bot">Aufdecken</button>`;pose(el,from);scrollTo(0,0);
  $('.btn').onclick=()=>{S.log.push({r:rater(),s:S.secret,g:S.g,c:S.turn});S.phase='done';save();
   const b=$('.btn'),stage=$('.stage');b.disabled=true;b.textContent='Trommelwirbel';if(matchMedia('(prefers-reduced-motion:reduce)').matches)return shown(true);
   sound.drum(800);$('.fig').classList.add('wob');let v=from;const dir=Math.sign(S.secret-from);
@@ -131,27 +140,27 @@ function show(){const c=S.cards[S.turn],from=c.r?2:10;el.onclick=null;
   stage.scrollIntoView({block:'nearest'});later(()=>{$('.fig').classList.remove('wob');step()},v===S.secret?1300:850)}}
 function shown(fresh){const last=S.turn+1>=total();
  if(!fresh)el.innerHTML=`${card()}<div class="stage">${figure(S.cards[S.turn].p)}<div class="num"></div></div><p class="center say"></p><div data-tips></div><button class="btn bot"></button>`;
- pose(el,S.secret);const s=S.secret,say=SAY[s<2?0:s<4?1:s<7?2:s<9?3:4];$('.say').innerHTML=`${nm(rater())} gibt ${s}. ${say[S.turn%3]}`;$('[data-tips]').innerHTML=tips(true);
+ pose(el,S.secret);const s=S.secret,say=SAY[s<2?0:s<4?1:s<7?2:s<9?3:4];$('.say').innerHTML=`${nm(rater())} gibt ${s}. ${say[S.turn%3]}`;if(S.alle){$('.say').innerHTML=`${nm(rater())} gibt ${s}. <b>Wer lag richtig?</b><br><small>Zweimal tippen heißt eins daneben.</small>`;$('.stage').classList.toggle('mini',N>5&&innerHeight<700);treffer()}else $('[data-tips]').innerHTML=tips(true);
  const b=$('.btn');b.disabled=false;b.textContent=last?N>2?'Zur Siegerehrung':'Zur Medaille':'Nächste Karte';b.onclick=null;
- if(fresh){fx.stamp($('.num'));const best=Math.max(...S.g.map(x=>pts(x[1]-s)));if(best===3){sound.good();buzz([30,40,80]);el.querySelectorAll('.tip.hit').forEach(fx.pop)}else if(!best){sound.bad();fx.shake($('.stage'))}else sound.pop()}
- later(()=>{b.onclick=()=>{if(last){S.phase='end';save();return end()}S.turn++;S.secret=null;S.g=[];S.phase='rate';save();rate()}},fresh?350:0)}
+ if(fresh){fx.stamp($('.num'));const best=S.alle?1:Math.max(...S.g.map(x=>pts(x[1]-s)));if(best===3){sound.good();buzz([30,40,80]);el.querySelectorAll('.tip.hit').forEach(fx.pop)}else if(!best){sound.bad();fx.shake($('.stage'))}else sound.pop()}
+ later(()=>{b.onclick=()=>{if(last){S.phase='end';save();return end()}S.turn++;S.secret=null;S.g=[];S.phase='rate';save();S.alle?ctx.pass(ctx.players[rater()].name,rate,'Du bewertest heimlich. Die anderen schauen weg.'):rate()}},fresh?350:0)}
 
 function end(){el.onclick=null;const sc=Array(N).fill(0),rs=ctx.players.map(()=>[]),pair={};
- for(const l of S.log){rs[l.r].push(l.s);for(const[i,v]of l.g){sc[i]+=pts(v-l.s);(pair[i+'>'+l.r]??=[]).push(Math.abs(v-l.s))}}
- const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,all=ctx.players.map((_,i)=>i),mx=Math.max(...sc),win=all.filter(i=>sc[i]===mx),m=rs.map(avg);duo=N===2,sum=sc.reduce((a,b)=>a+b,0),voll=S.log.length*3,med=['Gold','Silber','Bronze'].find((_,i)=>sum/voll>=[.7,.5,.3][i]);ctx.ergebnis(mx&&!duo?sc:null);
- const pr=Object.entries(pair).map(([k,d])=>({k:k.split('>').map(Number),d:avg(d)})).sort((a,b)=>a.d-b.d),bp=pr.filter(x=>x.d===pr[0].d);
+ for(const l of S.log){rs[l.r].push(l.s);for(const i in l.w||{})sc[i]+=l.w[i];for(const[i,v]of l.g){sc[i]+=pts(v-l.s);(pair[i+'>'+l.r]??=[]).push(Math.abs(v-l.s))}}
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,all=ctx.players.map((_,i)=>i),mx=Math.max(...sc),win=all.filter(i=>sc[i]===mx),m=rs.map(avg);duo=N===2,sum=sc.reduce((a,b)=>a+b,0),voll=S.log.length*3,med=['Gold','Silber','Bronze'].find((_,i)=>sum/voll>=[.7,.5,.3][i]);ctx.ergebnis(mx&&!duo?sc:null);
+ const pr=Object.entries(pair).map(([k,d])=>({k:k.split('>').map(Number),d:avg(d)})).sort((a,b)=>a.d-b.d),bp=pr.filter(x=>x.d===pr[0]?.d);
  const know=x=>`${nm(x.k[0])} kennt ${nm(x.k[1])}`,off=d=>d?`im Schnitt ${dec(d)} daneben`:'jedes Mal auf den Punkt';
  const lo=Math.min(...m),hi=Math.max(...m),who=v=>join(all.filter(i=>m[i]===v).map(nm));
  const verb=v=>m.filter(x=>x===v).length>1?'geben':'gibt';
  const fight=[...S.log].sort((a,b)=>avg(b.g.map(x=>Math.abs(x[1]-b.s)))-avg(a.g.map(x=>Math.abs(x[1]-a.s))))[0],fc=S.cards[fight.c],fd=avg(fight.g.map(x=>Math.abs(x[1]-fight.s)));
- const known=N===2?pr.map(x=>`<strong>${know(x)}</strong><br>${off(x.d)}`).join('<br>'):`<strong>${bp.slice(0,2).map(know).join('<br>')}</strong><br>${off(pr[0].d)}${bp.length>2?`, genau wie ${bp.length-2} ${bp.length===3?'weiteres Paar':'weitere Paare'}`:''}`;
+ const known=S.alle?'':N===2?pr.map(x=>`<strong>${know(x)}</strong><br>${off(x.d)}`).join('<br>'):`<strong>${bp.slice(0,2).map(know).join('<br>')}</strong><br>${off(pr[0].d)}${bp.length>2?`, genau wie ${bp.length-2} ${bp.length===3?'weiteres Paar':'weitere Paare'}`:''}`;
  el.innerHTML=`<h1 class="center" style="font-size:clamp(34px,10.500vw,52px)">${!mx?'Ihr kennt euch kein Stück':duo?med?med+'!':'Da geht noch was':win.length===N?'Gleichstand':win.length>3?`${win.length} teilen sich den Sieg`:`${join(win.map(nm))} ${win.length>1?'lesen':'liest'} Gedanken`}</h1>
 ${duo?`<p class="center big" style="font-size:30px">${sum} von ${voll} Punkten</p>`:`<div class="panel rank">${[...all].sort((a,b)=>sc[b]-sc[a]).map(i=>`<div><i style="background:${ctx.players[i].color}"></i><span>${nm(i)}</span><b>${sc[i]}</b></div>`).join('')}</div>`}
-<div class="panel facts"><div><small>Wer kennt wen am besten?</small>${known}</div>${lo===hi?`<div><small>Streng oder gnädig?</small><strong>Alle genau gleich</strong><br>im Schnitt ${dec(lo)} Punkte</div>`:`<div class="trio"><div><small>Am strengsten</small><strong>${who(lo)}</strong><br>${verb(lo)} im Schnitt ${dec(lo)}</div><div><small>Am gnädigsten</small><strong>${who(hi)}</strong><br>${verb(hi)} im Schnitt ${dec(hi)}</div></div>`}
+<div class="panel facts">${S.alle?'':`<div><small>Wer kennt wen am besten?</small>${known}</div>`}${lo===hi?`<div><small>Streng oder gnädig?</small><strong>Alle genau gleich</strong><br>im Schnitt ${dec(lo)} Punkte</div>`:`<div class="trio"><div><small>Am strengsten</small><strong>${who(lo)}</strong><br>${verb(lo)} im Schnitt ${dec(lo)}</div><div><small>Am gnädigsten</small><strong>${who(hi)}</strong><br>${verb(hi)} im Schnitt ${dec(hi)}</div></div>`}
 ${fd>=2?`<div><small>Größte Überraschung</small><strong>${nm(fight.r)} gab ${fight.s}</strong> für „${P[fc.p].who}: ${esc(fc.t.replace(/\.$/,''))}“</div>`:''}</div>
 <div class="bot" style="display:grid;gap:10px"><button class="btn" data-again>Nochmal</button></div><button class="btn2" data-exit>Anderes Spiel</button>`;scrollTo(0,0);
- $('[data-again]').onclick=()=>{ctx.neu();begin(S.k,S.pack)};$('[data-exit]').onclick=()=>ctx.exit()}
+ $('[data-again]').onclick=()=>{ctx.neu();begin(S.k,S.pack,S.alle)};$('[data-exit]').onclick=()=>ctx.exit()}
 
-if(!S)setup();else if(S.phase==='rate')ctx.pass(ctx.players[rater()].name,rate,'Du bewertest heimlich. Die anderen schauen weg.');else if(S.phase==='guess')ctx.pass(ctx.players[guesser()].name,guess,'Jetzt schätzt du.');else if(S.phase==='show')show();else if(S.phase==='done')shown(false);else end();
+if(!S)setup();else if(S.phase==='rate')ctx.pass(ctx.players[rater()].name,rate,'Du bewertest heimlich. Die anderen schauen weg.');else if(S.phase==='guess')ctx.pass(ctx.players[guesser()].name,guess,'Jetzt schätzt du.');else if(S.phase==='zeigt')zeigt();else if(S.phase==='show')show();else if(S.phase==='done')shown(false);else end();
 }});
 })();
