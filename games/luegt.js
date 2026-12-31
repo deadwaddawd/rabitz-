@@ -73,7 +73,7 @@ Wie viele Socken ohne Partner liegen bei dir herum?|Wie viele Socken mit Loch li
 Wie viele Minuten suchst du pro Woche nach Schlüssel, Handy oder Brille?|Wie viele Minuten räumst du pro Woche auf?|Minuten|999
 Wie viele Leute hier könntest du im Armdrücken schlagen?|Wie viele Leute hier könntest du im Wettessen schlagen?|Leute|20
 Wie viele Tage könntest du komplett schweigen?|Wie viele Tage könntest du nur die Wahrheit sagen?|Tage|365
-Wie viele Burger schaffst du?|Wie viele Burger isst du im Jahr?|Stück|50
+Wie viele Burger schaffst du?|Wie viele Burger isst du im Monat?|Stück|50
 Wie viele Ketchup-Portionen brauchst du für eine Tüte Pommes?|Wie viele Servietten brauchst du für einen Döner?|Stück|30
 Wie viele Prozent Akku machen dich nervös?|Mit wie viel Prozent Akku gehst du aus dem Haus?|Prozent|100
 Wie viele Prozent deiner guten Vorsätze ziehst du durch?|Wie viele Prozent deiner Träume weißt du morgens noch?|Prozent|100
@@ -102,7 +102,7 @@ Wer schummelt bei Brettspielen?|Wer kann bei Brettspielen nicht verlieren?
 Wer hat das ordentlichste Zimmer?|Wer räumt nur auf, wenn Besuch kommt?
 Wer gibt die besten Ratschläge?|Wer gibt am häufigsten ungefragt Ratschläge?
 Mit wem würdest du eine Weltreise machen?|Mit wem würdest du eine Wohnung teilen?
-Wer würde im Zoo das Gehege verwechseln?|Wer würde aus dem Zoo ein Tier mitnehmen wollen?
+Wer würde im Zoo verloren gehen?|Wer würde aus dem Zoo ein Tier mitnehmen wollen?
 Wer weint bei Filmen am ehesten?|Wer redet bei Filmen ständig dazwischen?
 Wer schläft bei Filmen immer ein?|Wer verrät bei Filmen immer das Ende?
 Wer könnte einen Tag lang König oder Königin spielen?|Wer könnte einen Tag lang komplett schweigen?
@@ -123,7 +123,7 @@ Wer würde sich ein peinliches Tattoo stechen lassen?|Wer würde am ehesten Fall
 Wer hat als Kind am meisten angestellt?|Wer war als Kind bestimmt ganz brav?
 Wer kann am besten lügen?|Wer wird beim Lügen sofort rot?
 Wer ist morgens am schlimmsten gelaunt?|Wer ist morgens unerträglich gut gelaunt?
-Wer könnte Politik machen?|Wer könnte eine Sekte aus Versehen gründen?
+Wer könnte Politik machen?|Wer könnte aus Versehen eine Sekte gründen?
 Wer hat die besten Ausreden?|Wer entschuldigt sich zu oft?
 Wer ist heute am besten angezogen?|Wer hat heute am längsten vor dem Spiegel gestanden?
 Wer hätte im Mittelalter überlebt?|Wer wäre im Mittelalter am Hof der Hofnarr gewesen?

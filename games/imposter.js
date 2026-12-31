@@ -97,9 +97,9 @@ Clown|geschminkt
 Richterin|Entscheidung
 Taxifahrer|Rückbank
 Tätowiererin|für immer
-Schornsteinfeger|Glück
+Schornsteinfeger|Silvester
 Metzger|Messer
-Imkerin|Schutzanzug
+Imkerin|Geduld
 Müllwerker|Tonne
 Busfahrer|Haltestelle
 Bestatterin|schwarz
@@ -108,7 +108,7 @@ Optikerin|scharf
 Klempner|Rohre
 Schiedsrichter|unbeliebt
 Bademeisterin|Pfeife
-Souffleuse|flüstern
+Souffleuse|unsichtbar
 Zauberer|Ablenkung
 Koch|Hitze
 Influencerin|Werbung
@@ -143,16 +143,16 @@ Delfin|freundlich
 Wal|riesig
 Tintenfisch|viele Arme
 Qualle|durchsichtig
-Chamäleon|Farbe
+Chamäleon|Zunge
 Zebra|Muster
-Hamster|Rad
+Hamster|Kinderzimmer
 Kuh|Wiese
 Schwein|Schlamm
 Ziege|klettern
 Hahn|Wecker
 Taube|Stadt
 Möwe|dreist
-Storch|lange Beine
+Storch|Dach
 Schwan|elegant
 Frosch|Teich
 Schnecke|Schleim
@@ -162,7 +162,7 @@ Waschbär|Maske
 Fuchs|schlau
 Hirsch|Wald
 Kamel|Durst
-Lama|spucken
+Lama|Wolle
 Stinktier|Abstand
 Wolf|Rudel
 Goldfisch|Glas`],
@@ -180,10 +180,10 @@ Batman|Nacht
 Fluch der Karibik|Rum
 Matrix|Sonnenbrille
 Zurück in die Zukunft|Auto
-E.T.|Fahrrad
+E.T.|Heimweh
 Der weiße Hai|Musik
 Kevin allein zu Haus|Fallen
-Drei Haselnüsse für Aschenbrödel|Schuh
+Drei Haselnüsse für Aschenbrödel|Winter
 Der Schuh des Manitu|Western
 Fack ju Göhte|Unterricht
 Rocky|Treppe
@@ -258,7 +258,7 @@ Tischtennis|Keller
 Volleyball|Netz
 Golf|Wiese
 Boxen|Ecke
-Judo|Gürtel
+Judo|Respekt
 Fechten|Maske
 Bogenschießen|zielen
 Schwimmen|Bahn
@@ -274,9 +274,9 @@ Speerwerfen|weit
 Hürdenlauf|Rhythmus
 Skispringen|fliegen
 Snowboard|quer
-Eiskunstlauf|Pirouette
+Eiskunstlauf|Kostüm
 Eishockey|Prügelei
-Curling|wischen
+Curling|gemütlich
 Biathlon|Puls
 Bobfahren|eng
 Reiten|Sattel

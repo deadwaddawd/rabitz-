@@ -170,7 +170,7 @@ Jemand hat sich ver|rechnet
 Ein Team streitet unter|einander
 Jemand schlägt schon das nächste Spiel vor
 Jemand erinnert an eine alte Niederlage
-Letzter Platz und erster Platz sitzen neben|einander
+Der letzte Platz wird plötzlich Erster
 Jemand gewinnt zweimal hinter|einander
 `)},
 familie:{n:'Familienfeier',l:L(`
@@ -365,7 +365,7 @@ Zwei greifen gleich|zeitig in die Schüssel
 Jemand knistert in der leisesten Szene
 Jemand klaut eine Decke
 Es wird um den besten Platz ver|handelt
-Jemand hat kalte Füße
+Jemand beschwert sich über kalte Füße
 Die Fern|bedienung ist ver|schwunden
 Die Fern|bedienung liegt unter jemandem
 Der Film lädt oder ruckelt

@@ -111,7 +111,7 @@ Sätze zum Chef|harmlos|Kündigung
 Was man nachts um drei macht|vernünftig|völlig verrückt
 Was man mit einer Million macht|sparsam|verprasst
 Was man im Aufzug tut|höflich|unmöglich
-Was man an einem Tag schafft|locker|nie im Leben
+Was man sich für einen Tag vornimmt|locker|nie im Leben
 Was im Kühlschrank liegt|ganz frisch|lebt schon
 Fußballvereine|unbeliebt|beliebt
 Historische Ereignisse|lange her|gerade erst

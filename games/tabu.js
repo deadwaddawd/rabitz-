@@ -182,7 +182,7 @@ Meerjungfrau:Fisch,Schwanz,Arielle,schwimmen,halb
 Aschenputtel:Schuh,Prinz,Ball,Stiefmutter,Tauben
 Rapunzel:Haare,Turm,lang,herunterlassen,Zopf
 Rotkäppchen:Wolf,Großmutter,Korb,Wald,Jäger
-Drache:Feuer,fliegen,Ritter,Schuppen,Schnur
+Drache:Feuer,fliegen,Ritter,Schuppen,Höhle
 Osterhase:Eier,verstecken,Frühling,Nest,bunt
 Weihnachtsmann:Bart,Geschenke,rot,Rentiere,Schlitten
 Zombie:Untote,Gehirn,beißen,langsam,Grab
@@ -311,13 +311,13 @@ Weißer Hai:Zähne,Meer,Flosse,Film,beißen
 Biber:Damm,Zähne,Holz,Fluss,nagen
 Pfau:Federn,Rad,bunt,eitel,Vogel
 Ameise:Haufen,klein,krabbeln,fleißig,Königin
-Specknacken:Hals,Falten,dick,Kopf,hinten
+Nackenkissen:Flugzeug,schlafen,Hals,Reise,weich
 Seilspringen:hüpfen,Boxer,Kinder,Schnur,schwingen
 Handstand:Kopf,turnen,Beine,Wand,umgekehrt
 Armdrücken:Tisch,Kraft,Muskeln,Ellenbogen,Gegner
 Billard:Kugeln,Tisch,Queue,Loch,grün
 Eislaufen:Kufen,Winter,Schlittschuhe,rutschen,Halle
-Darten:Pfeil,Scheibe,werfen,Mitte,Kneipe
+Darts:Pfeil,Scheibe,werfen,Mitte,Kneipe
 Stuhltanz:Musik,sitzen,Kinder,Reise nach Jerusalem,Kreis
 Archäologe:Knochen,graben,Indiana Jones,alt,Pinsel
 Stuntman:gefährlich,Film,Schauspieler,fallen,Double

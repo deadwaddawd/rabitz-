@@ -58,7 +58,7 @@ Das ungesündeste Lebensmittel im Haus
 Das gesündeste Lebensmittel im Haus
 Etwas aus dem Kühlschrank mit Starpotenzial
 Ein Gewürz, das niemand benutzt
-Etwas, das du geschenkt bekommen hättest, ohne dich zu freuen
+Ein Geschenk, über das sich niemand freuen würde
 Ein perfektes Notgeschenk für heute Abend
 Etwas, das man nur mit zwei Händen benutzen kann
 Etwas, das es vor 30 Jahren noch nicht gab
@@ -67,7 +67,7 @@ Ein Ding mit ganz viel Text drauf
 Etwas, das man falsch herum hinstellen kann und es sieht besser aus
 Etwas, das wie ein Buchstabe aussieht
 Etwas, das wie ein Tier aussieht, aber keins ist
-Etwas, das ein Geräusch macht
+Etwas, das man auf dem Foto fast hören kann
 Etwas Durchsichtiges
 Etwas, durch das man hindurchschauen kann, aber nicht soll
 Der schönste Schatten, den du findest
@@ -86,7 +86,7 @@ Etwas, das du als Kind geliebt hättest
 Etwas, das nach Montagmorgen aussieht
 Etwas, das nach Party aussieht
 Etwas, das nach Weltraum aussieht
-Etwas, das nach Schule riecht oder so aussieht
+Etwas, das nach Schule aussieht
 Der beste Ersatz für einen Fußball
 Der beste Ersatz für einen Regenschirm
 Der beste Ersatz für eine Krone
@@ -105,10 +105,10 @@ Ein Turm aus drei Dingen
 Ein Gesicht aus Gegenständen, schnell gelegt
 Ein Stillleben namens „Mein Dienstag“
 Etwas, das größer ist als ein Mikrowellenherd
-Etwas, das kleiner ist als eine Münze
+Etwas, das genau so groß ist wie deine Hand
 Etwas, das länger ist als dein Arm
 Etwas, das weniger als einen Euro wert ist
-Etwas, das man nie mit nur einem Versuch zubekommt
+Etwas, das man nie beim ersten Versuch zubekommt
 Etwas, das man ständig verlegt
 Etwas, das immer im Weg steht
 Etwas, das zu schade zum Benutzen ist

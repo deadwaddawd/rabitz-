@@ -134,5 +134,6 @@ html:has(.gib) #top{position:relative;z-index:1;color:#fff}
 .ende{gap:8px}#app .ende>.btn{flex:1 1 0;min-width:0;padding:6px 8px;min-height:62px;font-size:19px;line-height:1.1;hyphens:auto;overflow-wrap:anywhere}#app .ende>.leise{background:#fff;color:#1c0a12}.ende .dann small{display:block;font:700 13px/1.2 Barlow,sans-serif;opacity:.85;margin-bottom:2px}.ende .zahn{width:52px}
 .fin{text-align:center;padding:10px 14px;margin:0}.fin .big{font-size:22px}.fin p{margin:2px 0}.alte .link{display:block;min-height:36px;padding:4px 0}
 .intro:has(.fin) .art{display:none}
+#app .ende>.leise,.ende .zahn{border:2px solid rgba(28,10,18,.3)}
 
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#1c0a12;z-index:60}
