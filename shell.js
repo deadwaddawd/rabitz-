@@ -92,7 +92,7 @@ const mic=(btn,input,hint)=>{const SR=window.SpeechRecognition||window.webkitSpe
 const micStop=()=>{rec?.abort();rec=null};
 const MIC='<svg class="mic" viewBox="0 0 24 24" width="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.500v3"/></svg>';
 
-const VERSION='4.0',BAU='31.12.2026, 13:13 (14d022)';
+const VERSION='4.1',BAU='31.12.2026, 13:17 (4a9340)';
 let players=store.get('players',[]),sel=[],cur=null,live=null,dazu=false;
 const cat={w:'',all:false,y:0,neu:true}; // Startseite merkt sich Filter und Stelle
 // Wer aussetzt, bleibt für den Abend draußen, bis der Name wieder angetippt wird
@@ -116,7 +116,12 @@ const fenster=(titel,html)=>{$('dialog.regeln')?.remove();const d=document.creat
  d.onclick=e=>{if(e.target===d||e.target.closest('[data-zu]'))d.close()};d.onclose=()=>{d.remove();if(!$('dialog[open]'))document.documentElement.classList.remove('dunkel')};document.body.append(d);d.showModal();document.documentElement.classList.add('dunkel');d.scrollTop=0;fx.pop(d);return d};
 // Fenster mitten im Spiel: Uhren stehen, bis es zugeht
 const ruhend=d=>{const L=live,an=L?L.timers.filter(t=>t.an):[];an.forEach(t=>t.pause());L?.halt.forEach(f=>f(true));d.addEventListener('close',()=>{if(live===L){an.forEach(t=>t.resume());L?.halt.forEach(f=>f(false))}})};
-const regeln=g=>{ruhend(fenster('So geht’s',`<ol>${((window.claude&&g.rulesKi)||g.rules).map(r=>`<li>${esc(r)}</li>`).join('')}</ol>`))};
+const regeln=g=>{const B=Rabatz.bilder?.[g.id],l=((window.claude&&g.rulesKi)||g.rules).map(r=>`<li>${esc(r)}</li>`).join('');if(!B)return ruhend(fenster('So geht’s',`<ol>${l}</ol>`));
+ // Bildergeschichte zum Wischen, die Regeln als Text stehen hinter „Als Text lesen“
+ const d=fenster('So geht’s',`<button class="zuk" data-zu aria-label="Schließen">×</button><div class="strip" tabindex="-1">${B.map(([f,b,t],i)=>`<figure><svg viewBox="0 0 320 230" aria-hidden="true"><rect width="320" height="230" fill="${f}"/>${b}</svg><figcaption><b>${i+1}</b><span>${esc(t)}</span></figcaption></figure>`).join('')}</div><div class="pkt" aria-hidden="true">${B.map(()=>'<i></i>').join('')}</div><ol hidden>${l}</ol><button class="link" data-text>Als Text lesen</button>`);d.classList.add('bildr');
+ const w=$('.strip',d),z=$('.btn[data-zu]',d),F=[...w.children],nr=()=>Math.round(w.scrollLeft/w.clientWidth),da=()=>{const n=w.hidden?B.length-1:nr();F.forEach((f,i)=>f.classList.toggle('da',i===n));[...$('.pkt',d).children].forEach((p,i)=>p.classList.toggle('an',i===n));const e=n>=B.length-1;z.textContent=e?'Alles klar':'Weiter';z.toggleAttribute('data-zu',e)};
+ w.onscroll=da;da();z.addEventListener('click',e=>{if(z.hasAttribute('data-zu'))return;e.stopPropagation();sound.tap();w.scrollTo({left:(nr()+1)*w.clientWidth,behavior:calm()?'auto':'smooth'})});
+ $('[data-text]',d).onclick=e=>{const an=!w.hidden;w.hidden=$('.pkt',d).hidden=an;$('ol',d).hidden=!an;e.target.textContent=an?'Als Bilder zeigen':'Als Text lesen';da();d.scrollTop=0};ruhend(d)};
 const wirklich=()=>{const d=fenster('Spiel beenden?','<p>Was noch nicht fertig gespielt ist, zählt dann nicht.</p><button class="btn2" data-weg style="margin-bottom:12px">Beenden</button>');$('.btn[data-zu]',d).textContent='Weiterspielen';ruhend(d);$('[data-weg]',d).onclick=()=>{const id=cur,m=live;d.close();m?.ende?.()||intro(id)}};
 addEventListener('click',e=>{if(e.target.closest?.('[data-regeln]')&&games[cur]){if(live)$('.psb')?.click();regeln(games[cur])}});
 const TON=()=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.500v5h4l5.500 4.500V5L7 9.500z" fill="currentColor"/>${mute?'<path d="M16 9.500l5 5M21 9.500l-5 5"':'<path d="M15.500 9q2.500 3 0 6M18.500 6.500q5 5.500 0 11"'} fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"/></svg>`;
@@ -405,4 +410,4 @@ function dev(tab='inhalt'){zeit();cur='dev';theme();store.del('session');spur('d
   if(w==='deck.'){try{Object.keys(localStorage).filter(k=>k.startsWith('rabatz.deck.')).forEach(k=>localStorage.removeItem(k))}catch{}}else{store.del(w);if(w==='stat')store.del('seit')}
   w==='dev'?raus():dev(tab)}}
 function boot(){if(codeLink())return;const s=store.get('session',null),h=hashLesen();if(s&&games[s.id]&&s.s&&Date.now()-s.t<3*36e5&&Array.isArray(s.names)&&(!h||h.id===s.id&&(!h.namen.length||!s.l?.fertig&&h.namen.join()===s.names.join()))){try{return play(s.id,s.names,s.s,s.l)}catch(e){console.error(e)}}const k=store.get('krone',0),q=store.get('partys',[])[0]?.q;if(q&&!party&&!h&&Date.now()-k<2*36e5)return partySeite(q);ankommen()||home()}
-return{sure,und,ton:()=>`<button class="ti" data-regeln aria-label="So geht’s">?</button><button class="ti" data-ton aria-label="Ton">${TON()}</button>`,fenster,offen,topf,umstellen,register:g=>{games[g.id]=g},boot,esc,shuffle,draw,sound,fx,buzz,beep,mic,micStop,MIC,store}})();
+return{leute:{HAUT,HAAR},sure,und,ton:()=>`<button class="ti" data-regeln aria-label="So geht’s">?</button><button class="ti" data-ton aria-label="Ton">${TON()}</button>`,fenster,offen,topf,umstellen,register:g=>{games[g.id]=g},boot,esc,shuffle,draw,sound,fx,buzz,beep,mic,micStop,MIC,store}})();
