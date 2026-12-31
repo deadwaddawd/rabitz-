@@ -33,9 +33,10 @@ const umstellen=(key,list,id=selbst)=>{const a=store.get('deck.'+key,null);if(a?
 // Wie viele sind noch neu? topf([[key,list,id],…]) wählt einen Stapel, die mit vielen neuen Karten öfter, leere erst ganz am Ende
 const offen=(key,list,id=selbst)=>{const u=deck(key,list,id);return list.filter(x=>!u.has(summe(id(x)))).length};
 const topf=l=>{let g=l.map(x=>offen(...x));if(!g.some(Boolean))g=l.map(x=>x[1].length);let r=Math.random()*g.reduce((a,b)=>a+b,0);for(let i=0;i<g.length;i++)if((r-=g[i])<0)return i;return g.findLastIndex?.(Boolean)??0};
-let ac;const audio=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}return ac};
-addEventListener('pointerdown',audio,{passive:true});
-let mute=store.get('mute',false);
+let ac;const audio=()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{});tonRuhe()}catch{}return ac};
+// Akku: Die Tonanlage des Handys bleibt nur wach, solange etwas klingen kann. Im Spiel erst nach zwei stillen Minuten aus
+let tonT=0;const tonRuhe=()=>{clearTimeout(tonT);tonT=setTimeout(()=>{if(nachtK)return tonRuhe();if(ac?.state==='running')ac.suspend().catch(()=>{})},live?12e4:1e4)};
+let mute=store.get('mute',false);addEventListener('pointerdown',()=>{if(!mute)audio()},{passive:true});
 // Alles läuft über einen Begrenzer, damit auch viele Klänge zugleich nicht knacken
 let mix;const pult=()=>{const a=audio();if(!a||mute)return null;if(mix?.context!==a){mix=a.createDynamicsCompressor();mix.threshold.value=-14;mix.ratio.value=6;mix.connect(a.destination)}return a};
 // Ein Ton: f Tonhöhe oder [von,bis], d Länge, t Beginn in Sekunden, v Lautstärke, w Wellenform, lp Tiefpass oder [von,bis], an Einschwingzeit
@@ -92,7 +93,7 @@ const mic=(btn,input,hint)=>{const SR=window.SpeechRecognition||window.webkitSpe
 const micStop=()=>{rec?.abort();rec=null};
 const MIC='<svg class="mic" viewBox="0 0 24 24" width="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.500v3"/></svg>';
 
-const VERSION='4.5',BAU='31.12.2026, 16:25 (98eb81)';
+const VERSION='4.6',BAU='31.12.2026, 16:56 (341a47)';
 let players=store.get('players',[]),sel=[],cur=null,live=null,dazu=false;
 const cat={w:'',all:false,y:0,neu:true}; // Startseite merkt sich Filter und Stelle
 // Wer aussetzt, bleibt für den Abend draußen, bis der Name wieder angetippt wird
@@ -122,7 +123,7 @@ const spielart=id=>!ARTEN[id]?'':window.claude?store.get('art.'+id,'ki'):KI_PLUS
 const regeln=g=>{const mitKi=(ARTEN[g.id]?spielart(g.id)==='ki':window.claude)&&g.rulesKi,B=((mitKi&&Rabatz.bilder?.[g.id+'_ki'])||Rabatz.bilder?.[g.id])?.(),l=(((ARTEN[g.id]?spielart(g.id)==='ki':window.claude)&&g.rulesKi)||g.rules).map(r=>`<li>${esc(r)}</li>`).join('');if(!B)return ruhend(fenster('So geht’s',`<ol>${l}</ol>`));
  // Bildergeschichte zum Wischen, die Regeln als Text stehen hinter „Als Text lesen“
  const d=fenster('So geht’s',`<button class="zuk" data-zu aria-label="Schließen">×</button><div class="strip" tabindex="-1">${B.map(([f,b,t],i)=>`<figure><svg viewBox="0 0 320 230" aria-hidden="true"><rect width="320" height="230" fill="${f}"/><g class="alles">${b}</g></svg><figcaption><b>${i+1}</b><span>${esc(t)}</span></figcaption></figure>`).join('')}</div><div class="pkt" aria-hidden="true">${B.map(()=>'<i></i>').join('')}</div><ol hidden>${l}</ol><button class="link" data-text>Als Text lesen</button>`);d.classList.add('bildr');
- const film=[...d.querySelectorAll('figure>svg')].map((s,i)=>Rabatz.film(s,B[i][3])),ruhe=calm();let zeigt=-1,laeuft=-1,ruht=0;if(ruhe)film.forEach((f,i)=>f.zeit(B[i][4]||B[i][3]-.6));d.addEventListener('close',()=>film.forEach(f=>f.weg()));
+ const film=[...d.querySelectorAll('figure>svg')].map((s,i)=>Rabatz.film(s,B[i][3])),ruhe=calm();let zeigt=-1,laeuft=-1,ruht=0;if(ruhe)film.forEach((f,i)=>f.zeit(B[i][4]||B[i][3]-.6));const schlummer=()=>film[zeigt]?.halt(),weiter=()=>{if(d.open&&!ruhe)film[zeigt]?.an()};document.addEventListener('ruht',schlummer);document.addEventListener('munter',weiter);d.addEventListener('close',()=>{document.removeEventListener('ruht',schlummer);document.removeEventListener('munter',weiter);film.forEach(f=>f.weg())});
  const w=$('.strip',d),z=$('.btn[data-zu]',d),F=[...w.children],nr=()=>Math.round(w.scrollLeft/w.clientWidth),da=()=>{const n=w.hidden?B.length-1:nr();if(!ruhe&&zeigt!==(w.hidden?-1:n)){film[zeigt]?.halt();const alt=zeigt;zeigt=w.hidden?-1:n;film[zeigt]?.zeit(.3);setTimeout(()=>{if(d.open&&alt>=0&&zeigt!==alt)film[alt].zeit(.3)},450)}
   // Erst wenn das Wischen steht, läuft die Szene los, immer von vorn
   if(!ruhe){const erst=laeuft===-1,los=()=>{if(!d.open||zeigt<0||laeuft===zeigt)return;if(Math.abs(w.scrollLeft-zeigt*w.clientWidth)>4)return ruht=setTimeout(los,90);laeuft=zeigt;film[zeigt].an()};clearTimeout(ruht);if(laeuft!==zeigt){if(laeuft>=0)laeuft=-2;ruht=setTimeout(los,erst?0:120)}}
@@ -144,8 +145,13 @@ addEventListener('popstate',e=>{if(!frei)return;const id=e.state?.spiel;if(id){i
  const d=$('dialog.regeln');if(d){d.close();return spur(cur)}if(live){spur(cur);const b=$('#top [data-top]'),r=b.getBoundingClientRect(),o=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);if(o===b)return b.click();const p=$('.psb');if(p&&!p.hidden&&!$('.mn'))return p.click();return wirklich()}home()});
 // Solange ein Spiel läuft, bleibt der Bildschirm an. Nach einem App-Wechsel wird neu angefragt, spätestens beim nächsten Tippen
 let wache=null,wachT=0;const wach=async()=>{if(wache||wachT||!live||document.hidden||!navigator.wakeLock)return;wachT=1;try{const w=await navigator.wakeLock.request('screen');if(!live||document.hidden)w.release().catch(()=>{});else{wache=w;w.addEventListener('release',()=>{if(wache===w)wache=null})}}catch{}wachT=0},
- schlaf=()=>setTimeout(()=>{if(!live&&wache){const w=wache;wache=null;w.release().catch(()=>{})}},400);
-addEventListener('pointerdown',()=>{wach()},{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)sound.nacht(false);else wach()});
+ los=()=>{const w=wache;wache=null;w?.release().catch(()=>{})},schlaf=()=>setTimeout(()=>{if(!live&&wache){const w=wache;wache=null;w.release().catch(()=>{})}},400);
+// Akku: Nach zehn Minuten ohne Tippen darf sich der Bildschirm wieder ausschalten, der Spielstand bleibt
+let wachU=0;const wachZeit=()=>{clearTimeout(wachU);wachU=setTimeout(los,6e5)};
+addEventListener('pointerdown',()=>{wach();wachZeit()},{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden){sound.nacht(false);if(ac?.state==='running')ac.suspend().catch(()=>{})}else{wach();wachZeit()}});
+// Akku: Rührt 15 Sekunden niemand das Handy an (in „So geht’s“ 30), stehen außerhalb der Spiele alle Bilder still. Die nächste Berührung weckt sie
+let ruheT=0;const munter=()=>{const H=document.documentElement;if(H.classList.contains('ruht')){H.classList.remove('ruht');document.dispatchEvent(new Event('munter'))}clearTimeout(ruheT);ruheT=setTimeout(()=>{if(live&&!$('dialog[open]'))return munter();H.classList.add('ruht');document.dispatchEvent(new Event('ruht'))},$('dialog[open]')?3e4:15e3)};
+for(const t of['pointerdown','scroll','keydown'])addEventListener(t,munter,{passive:true,capture:true});munter();
 // iPhone: Als „playback“ angemeldet ist der Ton auch bei stummgeschaltetem Gerät zu hören. Das hält Musik vom selben Handy an,
 // darum nur in Spielen, bei denen man den Ton braucht, ohne auf das Bild zu schauen
 const LAUT=['bombe','gleich','sekunde','stirnraten','krach','tabu','finger','duell','wetten','werwolf','imposter','kritzeln','luegt','team','teuerstes'],tonArt=()=>{try{const s=navigator.audioSession;if(s&&cur!=='rueckwaerts'){const t=live&&!mute&&LAUT.includes(cur)?'playback':'auto';if(s.type!==t)s.type=t}}catch{}};
@@ -324,7 +330,7 @@ function home(){zeit();store.del('krone');dazu=false;partyLesen();if(party&&Date
   else if(t.game){sound.pop();cat.y=scrollY;intro(t.game)}})}
 const VOLLBILD=()=>!CLAUDE||standalone()||!/iPhone|iPad/.test(navigator.userAgent)?'':'<details class="panel"><summary>Ohne Leisten spielen</summary><p>Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Über das neue Symbol startet Zack im Vollbild.</p></details>';
 // Spielbilder bewegen sich nur, solange man sie sieht
-let auge;const sichtbar=f=>{auge?.disconnect();if(!('IntersectionObserver'in window))return;auge=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('da',x.isIntersecting)),{rootMargin:'20px'});f.querySelectorAll('.tile').forEach(t=>auge.observe(t))};
+let auge;const sichtbar=f=>{auge?.disconnect();if(!('IntersectionObserver'in window))return;auge=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('da',x.isIntersecting)),{rootMargin:'20px'});f.querySelectorAll('.tile').forEach(t=>auge.observe(t));const k=$('[data-logo]');if(k)auge.observe(k)};
 // Startknopf in der Einrichtung jedes Spiels: „Los geht’s“ drückt ihn nach der ersten Partie gleich mit, „Nochmal“ auch
 const START={teuerstes:'[data-do=begin]',ueberleb:'[data-a=begin]',schaetzen:'[data-a=begin]',kritzeln:'[data-a=begin]',wetten:'[data-a=begin]',tabu:'[data-a=begin]',luegt:'[data-a=begin]',imposter:'[data-a=deal]',werwolf:'[data-a=deal]',bingo:'[data-a=deal]',blind:'[data-a=begin]',nah:'[data-a=begin]',krach:'[data-a=begin]',gleich:'[data-a=begin]',linie:'[data-a=begin]',sekunde:'[data-a=begin]',einer:'[data-a=begin]',duell:'[data-los]',fotojagd:'[data-do=go]',stirnraten:'[data-go]',koepfe:'[data-a=go]',ranking:'[data-a=go]',team:'[data-a=go]',code:'[data-a=go]','wer-eher':'[data-a=go]',zehn:'[data-start]',eher:'[data-a=new]',bombe:'[data-a=los]',wahrheit:'[data-a=los]'};
 const kennt=(id,n)=>!!store.get('stat',{})[id]?.n&&!!START[id]&&id!=='bingo'&&!(id==='tabu'&&n>3)&&!(id==='werwolf'&&!store.get('werwolf.cfg2.'+n,null));

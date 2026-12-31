@@ -80,7 +80,6 @@ const IOS=/iPhone|iPad|Mac/.test(navigator.userAgent);let roh=null,sign=IOS?-1:1
 const grad=z=>Math.asin(Math.max(-1,Math.min(1,z)))*180/Math.PI;
 const onMotion=ev=>{const g=ev.accelerationIncludingGravity,a=ev.acceleration;if(g?.z==null)return null;const f=a?.z!=null,x=g.x-(f?a.x:0),y=g.y-(f?a.y:0),z=g.z-(f?a.z:0),l=Math.hypot(x,y,z);if(l<4)return null;mTime=performance.now();return roh=z/l};
 const lernen=()=>{if(!IOS&&roh!==null&&performance.now()-mTime<1000&&Math.abs(roh)>.35)sign=Math.sign(roh)};
-addEventListener('devicemotion',onMotion);
 let tilt=null,perms=null;const COL=['#ffe14d','#ff9ec4','#9be7ff','#c6f135','#ffb366'];
 const permsReady=(async()=>{try{perms=await window.claude?.use?.('permissions')??null;if(await perms?.state?.('motion')==='unavailable')tilt=false}catch{}})();
 const probe=()=>new Promise(res=>{let t;const f=e=>{if(e.beta==null)return;done(true)},done=v=>{clearTimeout(t);removeEventListener('deviceorientation',f);res(v)};addEventListener('deviceorientation',f);t=setTimeout(()=>done(false),1200)});
@@ -101,9 +100,10 @@ function start(ctx){
  let onClick=null,play=null;
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&onClick)onClick(b)});
  const onSize=()=>play?.layout(),onHide=()=>{if(document.hidden)play?.pause()};
- addEventListener('resize',onSize);document.addEventListener('visibilitychange',onHide);
+ // Sensoren laufen nur, solange dieses Spiel offen ist
+ addEventListener('devicemotion',onMotion);addEventListener('resize',onSize);document.addEventListener('visibilitychange',onHide);
  const unlock=()=>{document.documentElement.style.overflow=''};
- ctx.onEnd(()=>{removeEventListener('resize',onSize);play?.off();document.removeEventListener('visibilitychange',onHide);unlock()});
+ ctx.onEnd(()=>{removeEventListener('devicemotion',onMotion);removeEventListener('resize',onSize);play?.off();document.removeEventListener('visibilitychange',onHide);unlock()});
  const show=(html,fn)=>{el.innerHTML=html;onClick=fn;scrollTo(0,0)};
 
  function rank(){const o=ctx.players.map(p=>({p,s:S.scores[p.i]})).sort((a,b)=>b.s-a.s);
