@@ -519,7 +519,7 @@ function next(){S.r++;if(S.r>=S.total){S.ph='end';save();return end(true)}
  S.ph=duo()?'pick':'ask';newQ();save();if(duo())pick();else ask()}
 
 // Gruppe
-function ask(){html(`<div class="sp"><span class="tag t">Lest laut vor · ${cnt()}</span>${half('u',0,'','div')}<div class="seam"><button class="or go" data-a="cd" aria-label="oder. Antippen startet den Countdown">oder</button></div>${half('d',1,'','div')}<button class="tag b sk" data-a="skip">Andere Frage</button></div>`)}
+function ask(){html(`<div class="sp"><span class="tag t">Vorlesen, dann auf „oder“ tippen · ${cnt()}</span>${half('u',0,'','div')}<div class="seam"><button class="or go" data-a="cd" aria-label="oder. Antippen startet den Countdown">oder</button></div>${half('d',1,'','div')}<button class="tag b sk" data-a="skip">Andere Frage</button></div>`)}
 function cd(){if(lock)return;const o=$('.or'),hs=root.querySelectorAll('.h');lock=true;$('.sk')?.remove();$('.tag').textContent='Finger bereit: nach oben oder unten!';o.classList.remove('go');o.classList.add('num');o.disabled=true;let k=3;
  const f=()=>{if(k){o.textContent=k;beep(440+(3-k)*110,130);buzz(30);fx.pop(o);hs.forEach((h,i)=>{h.style.flexGrow=(k+i)%2?1.12:.9;h.style.setProperty('--py',i?'-6px':'6px')});k--;return later(750,f)}
   hs.forEach(h=>h.style.flexGrow=1);o.style.fontSize='30px';o.textContent='Zeigt!';fx.pop(o);beep(990,420);buzz(200);S.ph='count';save();later(1300,count)};f()}

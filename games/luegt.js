@@ -414,7 +414,7 @@ start(ctx){
    beep(i?440:880,i?140:420,'square',.14);buzz(i?40:200);if(i--)later(.85,step);else later(1.3,done)};step()}
 
  function ask(){const i=who(),q=S.q,text=i===S.liar?q.b:q.a;inp='';
-  const F={n:()=>`<div class="disp" aria-live="polite"><span data-num>0</span><small data-u>${esc(q.u)}</small></div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button class="aux" data-d="c">Leeren</button><button data-d="0">0</button><button class="aux" data-d="b">Zurück</button></div>`,
+  const F={n:()=>`<div class="disp" aria-live="polite"><span data-num>0</span><small data-u>${esc(q.u)}</small></div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}<button class="aux" data-d="c">Leeren</button><button data-d="0">0</button><button class="aux" data-d="b" aria-label="Letzte Ziffer löschen" style="font-size:24px">⌫</button></div>`,
    p:()=>people(-1),
    s:()=>`<div><div class="scale">${[1,2,3,4,5,6,7,8,9,10].map(d=>`<button data-s="${d}" aria-pressed="false">${d}</button>`).join('')}</div><div class="ends"><span>1 = gar nicht</span><span>10 = total</span></div></div>`,
    t:()=>`<div class="txt"><input data-txt maxlength="28" autocomplete="off" enterkeyhint="done" placeholder="Kurz und knapp" aria-label="Deine Antwort"><button data-mic aria-label="Antwort einsprechen">${MIC}</button></div><p class="hint" data-hint role="status">Leise tippen. Laut sprechen nur, wenn niemand zuhört, auch mit dem Mikrofon der Tastatur.</p>`};
@@ -440,7 +440,7 @@ start(ctx){
   if(ph==='ans')return pass(who(),()=>ask(),`${head()}. Niemand sonst schaut hin.`);
   if(ph==='mid')return set(`<h2 class="center">Alle fertig</h2><p class="center">Handy in die Mitte, alle schauen hin.</p>${cards('back')}${btn('show','Antworten aufdecken')}`);
   if(ph==='show'){set(`<h2 class="center">Eure Antworten</h2><p class="center">Wer passt nicht dazu? Gleich seht ihr die Frage.</p>${cards(anim?'':'still')}${btn('talk','Frage aufdecken')}`);if(anim)P.forEach((_,i)=>setTimeout(()=>!ctx.dead&&beep(420+i*50,70,'triangle',.12),i*140));return}
-  if(ph==='talk'){const body=()=>{set(`<div class="panel q" style="min-height:0"><small>Die echte Frage</small><p>${esc(S.q.a)}</p></div>${clock()}<p class="center"><b>${nm(S.first)}</b> fängt an. Jeder erklärt kurz seine Antwort.</p>${cards('still')}${btn('vote','Abstimmen')}`);if(anim){fx.stamp(R.querySelector('.q'));sound.pop()}runClock()};
+  if(ph==='talk'){const body=()=>{set(`<div class="panel q" style="min-height:0"><small>Die echte Frage</small><p>${esc(S.q.a)}</p></div>${clock()}<p class="center"><b>${nm(S.first)}</b> fängt an. Jeder erklärt seine Antwort. Hattest du eine andere Frage? Dann rede dich raus!</p>${cards('still')}${btn('vote','Abstimmen')}`);if(anim){fx.stamp(R.querySelector('.q'));sound.pop()}runClock()};
    if(!anim)return body();set(`<div class="fill center wob">${fig(40)}<h2>Die Frage war …</h2></div>`);sound.drum(1000);return later(1.1,body)}
   if(ph==='vote')return set(`<h2 class="center">Auf wen zeigt ihr?</h2>${people(S.pick)}<div class="row">${btn('again3','Gleichstand, nochmal','btn2')}${btn('none','Keine Einigung','btn2')}</div>${btn('acc','Enthüllen','btn sticky',S.pick==null?'disabled':'')}`);
   if(ph==='res')return result(anim);

@@ -196,7 +196,7 @@ function start(ctx){
   if(q1&&r===S_)return{q:'Wem schaust du ins Herz?',i:S.seen.length?'Bisher: '+S.seen.map(([i,x])=>`${nm(i)} ${x?'Wolf':'kein Wolf'}`).join(', ')+'.':fl,none:'Niemandem',off:i=>i===me};
   if(q1&&r===H&&S.heal)return{q:'Wen soll dein Heiltrank schützen?',i:'Er ist erst weg, wenn er jemanden rettet.',none:'Niemanden',off:()=>false};
   if(!q1&&r===H&&S.gift)return{q:'Wen vergiftest du?',i:'Das geht nur einmal im Spiel.',none:'Niemanden',off:i=>i===me||i===partner(me)||(S.heal&&i===S.ans[me].a)};
-  if(q1)return{q:hq,i:r===H?'Dein Heiltrank ist verbraucht.':fl,none:'Keine Ahnung',off:()=>false};
+  if(q1)return{q:hq,i:r===H?'Dein Heiltrank ist verbraucht.':S.night===1?'Nur zur Tarnung, damit niemand merkt, wer nachts zu tun hat. Tipp irgendwen an.':fl,none:'Keine Ahnung',off:()=>false};
   return{q:'Wen verdächtigst du?',i:'Der häufigste Name wird morgens anonym verraten.',none:'Noch niemanden',off:i=>i===me,sus:1}}
  function info(me){const r=S.roles[me],a=S.ans[me];
   if(r===W){const v=L.victim(L.wishes(S).map(x=>x.on)),more=S.order.slice(S.idx+1).some(i=>S.roles[i]===W);return['Das Rudel',v<0?`${more?'Noch':'Heute'} kein Opfer.`:`${more?'Bisher trifft es':'Es trifft'} ${nm(v)}.`]}
@@ -214,10 +214,10 @@ function start(ctx){
 
  function render(){const ph=S.ph;
   if(ph!=='morning'&&ph!=='dusk')sky(['hunter','shot','day','vote','verdict','wahl','erbe'].includes(ph)||(ph==='end'&&S.win==='dorf'));
-  if(ph==='setup'){const c=S.c,frei=L.platz(c,N),seg=(k,t,l)=>`<div class="seg"><span>${t}</span>${l.map(([v,x])=>`<button data-set="${k}" data-v="${v}" aria-pressed="${!!c[k]===!!+v}">${x}</button>`).join('')}</div>`;
+  if(ph==='setup'){const c=S.c,frei=L.platz(c,N);
    show(`<div class="seg ww-n"><h2>Werwölfe</h2><span></span><button data-w="-1" aria-label="Weniger Wölfe" ${c.w<=1?'disabled':''}>−</button><b class="big" aria-live="polite">${c.w}</b><button data-w="1" aria-label="Mehr Wölfe" ${c.w>=L.maxWolves(N)||frei<1?'disabled':''}>+</button></div>
-<div class="ww-cast">${EXTRA.map(k=>`<button class="ww-fig" data-rolle="${k}" aria-pressed="${!!c[k]}">${ROLE[k].i}${ROLE[k].n}</button>`).join('')}<div class="ww-fig">${frei?`<i>${frei}x</i>`:''}${ROLE.dorf.i}Dorfbewohner</div></div><p class="hint center" data-info role="status">${wahl?`<b>${ROLE[wahl].n}:</b> ${ROLE[wahl].t}`:'Tippt Rollen an, die mitspielen sollen.'}</p>
-${seg('auf','Rollen der Toten',[[0,'Geheim'],[1,'Zeigen']])}<div class="row ww-mehr"><button class="btn2" data-mehr>Mehr</button><button class="btn2" data-genau>Genaue Regeln</button></div>${foot('deal','Rollen verteilen')}`)}
+<div class="ww-cast">${EXTRA.map(k=>`<button class="ww-fig" data-rolle="${k}" aria-pressed="${!!c[k]}">${ROLE[k].i}${ROLE[k].n}</button>`).join('')}<div class="ww-fig">${frei?`<i>${frei}x</i>`:''}${ROLE.dorf.i}Dorfbewohner</div></div><p class="hint center" data-info role="status">${wahl?`<b>${ROLE[wahl].n}:</b> ${ROLE[wahl].t}`:'Passt so. Wer mag, tippt weitere Rollen an.'}</p>
+<div class="row ww-mehr"><button class="btn2" data-mehr>Mehr</button><button class="btn2" data-genau>Genaue Regeln</button></div>${foot('deal','Rollen verteilen')}`)}
   // Für alle Rollen gleicher Ablauf, gleiche Klänge, gleiche Dauer
   else if(ph==='reveal'){const i=S.idx;stop();ctx.pass(P[i].name,()=>{const r=S.roles[i],m=S.roles.map((x,k)=>k).filter(k=>S.roles[k]===W&&k!==i);
     show(`<div class="ww-fill">${card()}<p class="ww-late" style="font-size:20px" data-t></p></div>${foot('seen','Pst …',1)}`);drum(1000);
@@ -248,9 +248,9 @@ ${seg('auf','Rollen der Toten',[[0,'Geheim'],[1,'Zeigen']])}<div class="row ww-m
    show(`<h1 class="center" style="font-size:44px">${t}</h1><p class="center" style="font-size:19px">${S.txt}</p>${sayBtn(`${t}. ${S.txt}`)}${N<8?scene(true,S.win==='wolf'):''}<div class="ww-card ww-ende"><ul class="ww-list">${P.map((p,i)=>`<li>${ROLE[S.roles[i]].i}<span><b>${nm(i)}</b><small>${ROLE[S.roles[i]].n}<br>${S.fate[i]||'Hat überlebt'}</small></span></li>`).join('')}</ul></div><div class="ww-foot row"><button class="btn" data-a="again">Nochmal</button><button class="btn btn2" data-a="exit">Anderes Spiel</button></div>`);
    if(S.fresh){S.fresh=0;save();if(S.win==='wolf')later(howl,1300)}}
  }
- function mehr(){const c=S.c,h=()=>`<div class="seg"><span style="flex-basis:100%">Hauptmann (Stimme zählt doppelt)</span>${[[1,'Dabei'],[0,'Ohne']].map(([v,t])=>`<button data-hm="${v}" aria-pressed="${!!c.hm===!!v}">${t}</button>`).join('')}</div><div class="seg" style="margin:16px 0 20px"><span style="flex-basis:100%">Tempo der Nacht</span>${[[6,'Flott'],[9,'Mittel'],[12,'Ruhig']].map(([s,t])=>`<button data-tempo="${s}" aria-pressed="${c.sec===s}">${t}</button>`).join('')}</div>`;
+ function mehr(){const c=S.c,h=()=>`<div class="seg" style="margin-bottom:16px"><span style="flex-basis:100%">Rollen der Toten bis zum Ende</span>${[[0,'Geheim'],[1,'Zeigen']].map(([v,t])=>`<button data-auf="${v}" aria-pressed="${!!c.auf===!!v}">${t}</button>`).join('')}</div><div class="seg"><span style="flex-basis:100%">Hauptmann (Stimme zählt doppelt)</span>${[[1,'Dabei'],[0,'Ohne']].map(([v,t])=>`<button data-hm="${v}" aria-pressed="${!!c.hm===!!v}">${t}</button>`).join('')}</div><div class="seg" style="margin:16px 0 20px"><span style="flex-basis:100%">Tempo der Nacht</span>${[[6,'Flott'],[9,'Mittel'],[12,'Ruhig']].map(([s,t])=>`<button data-tempo="${s}" aria-pressed="${c.sec===s}">${t}</button>`).join('')}</div>`;
   const w=Rabatz.fenster('Mehr Einstellungen',`<div class="mehr">${h()}</div>`);
-  w.addEventListener('click',e=>{const b=e.target.closest('[data-hm],[data-tempo]');if(!b)return;if(b.dataset.hm)c.hm=b.dataset.hm==='1';else c.sec=+b.dataset.tempo;save();w.querySelector('.mehr').innerHTML=h()})}
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-hm],[data-tempo],[data-auf]');if(!b)return;if(b.dataset.auf)c.auf=b.dataset.auf==='1';else if(b.dataset.hm)c.hm=b.dataset.hm==='1';else c.sec=+b.dataset.tempo;save();w.querySelector('.mehr').innerHTML=h()})}
  const act={
   deal(){store.set('werwolf.cfg2.'+N,S.c);S={ph:'reveal',c:S.c,roles:shuffle(L.deck(S.c,N)),alive:P.map(()=>true),fate:P.map(()=>''),heal:!!S.c.hexe,gift:!!S.c.hexe,night:0,idx:0,seen:[],schutz:-1,hm:-1,leid:-1,paar:null,alt:false};go('reveal')},
   seen(){if(++S.idx<N)go('reveal');else beginNight()},

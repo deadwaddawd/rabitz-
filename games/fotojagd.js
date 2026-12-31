@@ -253,7 +253,7 @@ function start(ctx){
  const sum=p=>{const r=S.res.find(x=>x.p===p);return r?r.pts+r.bo:0};
  const urteil=r=>`<div class="urteil"><p class="big pkt">${pts(r.pts+r.bo)}</p>${r.passt?'':'<p><b>Passt nicht zum Auftrag</b></p>'}${r.bo?`<p><b>davon ${r.bo} für Tempo (${mmss(S.shots[r.p].t)})</b></p>`:''}<p>${esc(r.kom)}</p></div>`;
  const V={
- set:()=>`<div class="fill">${mini}${canKi===false?`<h2 class="center">${N===2?'Ihr wählt das bessere Foto':'Ihr seid die Jury'}</h2>`:`<h2 class="center">Wer wertet?</h2>
+ set:()=>`<div class="fill">${mini}${canKi===false?`<h2 class="center">${N===2?'Ihr wählt das bessere Foto':'Ihr seid die Jury'}</h2><p class="center">Alle suchen dasselbe. ${N===2?'Danach entscheidet ihr zusammen.':'Danach geben die anderen jedem Foto 0 bis 10 Punkte.'}</p>`:`<h2 class="center">Wer wertet?</h2>
 <div class="seg"><button style="flex:1" data-do="ki" data-v="1" aria-pressed="${S.ki}">Claude urteilt</button><button style="flex:1" data-do="ki" data-v="" aria-pressed="${!S.ki}">${N===2?'Ihr wählt selbst':'Runde stimmt ab'}</button></div>`}
 <p class="hint center">${canKi!==false&&S.ki?'Eure Fotos gehen zur Bewertung an Claude. Bitte nur Dinge knipsen, keine Leute.':'Die Fotos bleiben auf diesem Handy. Bitte nur Dinge knipsen, keine Leute.'}</p>
 <div class="seg"><span>Runden</span>${LANG.map(n=>`<button data-do="n" data-v="${n}" aria-pressed="${S.n===n}">${n}</button>`).join('')}</div><p class="hint center">Jede Suche dauert höchstens ${ZEIT} Sekunden.</p></div>
@@ -275,7 +275,7 @@ function start(ctx){
  end:()=>{const g=S.hist.filter(h=>imgs[h.key]);ctx.ergebnis([...S.sc]);ctx.siegerehrung({werte:S.sc,text:i=>pts(S.sc[i]),titel:Math.max(...S.sc)?null:'Niemand hat gepunktet',extra:`${g.length?`<h2>Eure Galerie</h2><p class="hint">Tippe auf ein Foto, um es groß zu sehen. Beim Verlassen ist alles gelöscht.</p><div class="gal">${g.map(h=>`<button data-do="big">${pola(imgs[h.key].url,`${esc(h.titel)}<small>${esc(h.job)}</small><small>${nm(h.p)}, ${pts(h.n)}</small>`)}</button>`).join('')}</div>`:S.hist.length?'<p class="hint center">Die Galerie ging beim Neuladen verloren.</p>':''}`})}
  };
  function render(top){if(ctx.dead)return;
-  if(S.ph==='pass'){save();return ctx.pass(P[who()].name,()=>{if(!S.start)S.start=Date.now();note='';S.ph='hunt';sound.pop();render(1)},S.start?'Deine Suche läuft noch. Schnell weiter!':`${vor}Runde ${S.r+1} von ${S.n}. Nach dem Tippen siehst du den Auftrag und hast ${ZEIT} Sekunden. Nichts verraten!`)}
+  if(S.ph==='pass'){save();return ctx.pass(P[who()].name,()=>{if(!S.start)S.start=Date.now();note='';S.ph='hunt';sound.pop();render(1)},S.start?'Deine Suche läuft noch. Schnell weiter!':`${vor}Runde ${S.r+1} von ${S.n}. Nach dem Tippen siehst du den Auftrag und hast ${ZEIT} Sekunden. Nichts verraten, alle suchen dasselbe!`)}
   const h=V[S.ph]();if(h!=null)el.innerHTML=h;save();if(top)scrollTo(0,0);tick()}
  function round(){S.ph='pass';S.turn=0;S.job=draw('fotojagd',JOBS);S.shots=Array(N).fill(null);S.res=[];S.q=[];S.k=0;S.start=S.camAt=0;shot=null;err=note='';render(1)}
  function advance(t=''){vor=t;S.start=S.camAt=0;shot=null;note='';S.turn++;if(S.turn<N)S.ph='pass';else{S.ph='all';S.q=shuffle(P.map((_,p)=>p).filter(p=>!S.shots[p].none))}render(1)}

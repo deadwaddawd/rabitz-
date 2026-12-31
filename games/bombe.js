@@ -431,7 +431,7 @@ start(ctx){
  let letzterTipp=0,frist=false,ereignisse=[],tipps=0,ruheBis=0,vorher=0;
  function brennt(){stop();S.phase='live';S.richt=1;save();doppelt=leise=angst=frist=false;ereignisse=[];tipps=0;letzterTipp=0;
   const tb=`<button class="tb" data-a="tipp" aria-label="Geantwortet, Bombe weitergeben"><span>${bombe()}</span></button>`,s=(i,k)=>`<div class="s ${k}" data-s="${i}" style="--c:${P[i].color}"></div>`;
-  setz(`<div class="glut"></div><div class="puls"></div>${DUO?`<div class="duo">${s(1,'oben')}${tb}${s(0,'unten')}</div>`:`<div class="band" aria-live="polite"></div><div class="panel auf"></div>${tb}`}<div class="fl"><span>Fertig? Irgendwo tippen!</span><button class="link" data-a="tausch">Aufgabe tauschen</button></div>`,true);zeig();
+  setz(`<div class="glut"></div><div class="puls"></div>${DUO?`<div class="duo">${s(1,'oben')}${tb}${s(0,'unten')}</div>`:`<div class="band" aria-live="polite"></div><div class="panel auf"></div>${tb}`}<div class="fl"><span>Antwort gesagt? Irgendwo tippen!</span><button class="link" data-a="tausch">Aufgabe tauschen</button></div>`,true);zeig();
   if(!ruhig())puls=R.querySelector('.puls').animate([{opacity:.08},{opacity:.5},{opacity:.08}],{duration:1500,iterations:Infinity,easing:'ease-in-out'});
   const [a,z]=DAUER[S.dauer];t0=performance.now();tau=(a+z)/2*(.35+Math.random()*.6);planAlarm(t0);ruheBis=t0+7000;
   T=ctx.timer(a+Math.random()*(z-a),null,knall);ticken();

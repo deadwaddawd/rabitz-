@@ -461,7 +461,8 @@ ${S.co?'':`<div class="seg"><span>Gespielt wird</span>${[[0,'Jeder einmal'],[15,
   ready(){const t=team(),e=expl(),res=S.left!=null,mates=S.teams[t].filter(i=>i!==e).map(nm).join(', ');
    show(`<div class="fill center"><p><b>${S.co?`Zug ${S.turn+1} von ${turns()}`:S.extra?`Gleichstand! Entscheidung mit ${len()} Sekunden`:S.goal?`Runde ${Math.floor(S.turn/2)+1}, Ziel ${S.goal} Punkte`:`Runde ${Math.floor(S.turn/2)+1} von ${rounds()}`}</b></p>
 ${whoBox(t,e)}
-${S.co?`<p>${others(e)}</p>`:`<p><b>Es ${S.teams[t].length>2?'raten':'rät'}:</b> ${mates}</p><p><b>Es passt auf:</b> ${esc(S.names[1-t])}. Schaut ${nm(e)} über die Schulter.</p>`}
+<p>${nm(e)} nimmt das Handy und erklärt das große Wort. Die fünf Wörter darunter sind verboten.</p>
+${S.co?`<p>${others(e)}</p>`:`<p><b>Es ${S.teams[t].length>2?'raten':'rät'}:</b> ${mates}</p><p><b>Es passt auf:</b> ${esc(S.names[1-t])}. Schaut mit aufs Handy und drückt „Verboten!“, sobald eins der Wörter fällt.</p>`}
 ${res?`<p><b>Der Zug läuft noch: ${S.left} Sekunden übrig.</b></p>`:''}</div><button class="btn" data-a="go">Ich bin ${nm(e)}, ${res?'weiter':'los'}!</button>`)},
   turn(){const [w,no]=CARDS[S.cur],l=Math.max(...w.split(/[ ]/).map(x=>x.length)),free=3-S.skips,wl=WILD[S.rule];
    show(`<div class="clock"><b data-t></b><div class="bar"><i></i></div><button data-a="pause">Pause</button></div>
