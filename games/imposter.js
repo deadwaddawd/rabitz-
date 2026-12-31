@@ -433,7 +433,7 @@ function start(ctx){
   const imp=shuffle(pl.map((_,i)=>i).filter(i=>i!==a)).slice(0,opt.k);
   // Der Imposter fängt seltener an, denn ohne ein gehörtes Wort ist er sofort verraten. Ganz ausgeschlossen wäre auch verräterisch
   let first=Math.floor(Math.random()*n);if(!tw&&imp.includes(first)&&Math.random()<.75)first=shuffle(pl.map((_,i)=>i).filter(i=>!imp.includes(i)))[0]??first;
-  [0,70,140,210].forEach(x=>later(sound.tick,x));go('deal',{rnd:S.rnd+1,w,h,t,tw,imp,hint:opt.hint,min:opt.min,di:0,back:null,first,picks:[],spur:[],ri:0,left:null,ok:null,add:null});
+  [0,70,140,210].forEach(x=>later(sound.tick,x));go('deal',{rnd:S.rnd+1,w,h,t,tw,imp,hint:opt.hint,min:opt.min,di:0,back:null,wr:1,first,picks:[],spur:[],ri:0,left:null,ok:null,add:null});
  }
  function card(i){
   const im=S.imp.includes(i),tw=!!S.tw,fake=im&&!tw;
@@ -476,8 +476,8 @@ ${own.length?`<div class="chips">${own.map((o,i)=>`<button class="chip" data-del
 <button class="btn btn2" data-a="set">Zurück</button>`);
  }
  function talk(){
-  const k=S.imp.length;
-  html(`<div class="fill center"><h1>${nm(S.first)}</h1><p class="big" style="font-size:26px">fängt an</p><p>Jeder sagt reihum <b>ein Wort</b> dazu. Nicht zu deutlich!</p><p>${S.tw?(k===1?'Einer von euch hat ein anderes Wort. Vielleicht du?':k+' von euch haben ein anderes Wort. Vielleicht du?'):k===1?'Ein Imposter hört mit.':k+' Imposter hören mit.'}</p></div><button class="btn" data-a="${S.min?'disc':'vote'}">${S.min?'Alle waren dran':'Abstimmen'}</button><button class="link" data-a="peek">Wort vergessen?</button>`);
+  const k=S.imp.length,w=S.wr||1;
+  html(`<div class="fill center"><p><b>Runde ${w}${w<3?' von 2':''}</b></p><h1>${nm(S.first)}</h1><p class="big" style="font-size:26px">fängt an</p><p>Jeder sagt reihum <b>${w>1?'noch ein Wort':'ein Wort'}</b> dazu. Nicht zu deutlich!</p><p>${S.tw?(k===1?'Einer von euch hat ein anderes Wort. Vielleicht du?':k+' von euch haben ein anderes Wort. Vielleicht du?'):k===1?'Ein Imposter hört mit.':k+' Imposter hören mit.'}</p></div>${w<2?'<button class="btn" data-a="mehr">Alle dran? Runde 2</button>':`${w<3?'<button class="btn btn2" data-a="mehr">Noch eine 3. Runde</button>':''}<button class="btn" data-a="vote">Abstimmen</button>`}<div class="im-links">${w>1&&S.min?`<button class="link" data-a="disc">Erst ${S.min} Minuten reden</button>`:''}<button class="link" data-a="peek">Wort vergessen?</button></div>`);
  }
  function disc(fresh){
   const f=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
@@ -534,6 +534,7 @@ ${S.shown?'<p class="center"><b>Richtig geraten?</b></p><div class="row"><button
  function render(){stop();micStop();({set:settings,own:ownView,deal:dealView,peek(){html(`<h2>Wer will nachsehen?</h2><div class="im-sus">${pl.map((p,i)=>`<button data-pk="${i}" style="--c:${p.color}">${esc(p.name)}</button>`).join('')}</div><button class="btn btn2" data-a="talk">Zurück</button>`)},talk,disc:()=>disc(false),vote,reveal,guess,score,end}[S.ph]||settings)()}
  const act={deal,own:()=>go('own'),set:()=>go('set'),talk:()=>go('talk'),peek:()=>go('peek'),
   next(){if(S.back)return go('talk',{back:null});if(S.di<n-1)go('deal',{di:S.di+1});else go('talk')},
+  mehr(){sound.pop();go('talk',{wr:(S.wr||1)+1})},
   disc(){S.ph='disc';S.left=S.min*60;save();stop();disc(true)},
   vote:()=>go('vote'),reveal:()=>go('reveal',{ri:0}),none:()=>{S.picks=[];if(S.noch!==(S.rnd||1)){S.noch=S.rnd||1;save();sound.tick();return vote()}S.noch=0;finish(false)},
   rnext(){if(S.ri<S.picks.length-1)go('reveal',{ri:S.ri+1});else if(caught().length)go('guess',{shown:false});else finish(false)},
@@ -558,5 +559,5 @@ ${S.shown?'<p class="center"><b>Richtig geraten?</b></p><div class="row"><button
  render();
 }
 Rabatz.register({id:'imposter',daten:()=>[['Wörter mit Hinweis',Object.keys(P).map(k=>['imposter.'+k,L[k]])],['Wortpaare',Object.keys(P).map(k=>['imposter.zwei.'+k,Z[k]])]],title:'Imposter',tag:'Alle kennen das Wort. Einer tut nur so.',words:'among us spion undercover lügen bluffen verräter geheimes wort agent wer lügt',min:3,max:16,color:'#17171f',ink:'#ffffff',accent:'#ff3b30',on:'#1c0a12',art,
-rules:['Alle sehen heimlich dasselbe Wort. Nur der Imposter nicht.','Reihum sagt jeder ein Wort dazu. Der Imposter blufft mit.','Dann stimmt ihr ab. Wer erwischt wird, darf das Wort noch raten. Wer auf den Imposter gezeigt hat, bekommt 1 Punkt extra.','Für Profis: Im Modus „Fast gleiches Wort“ weiß der Imposter selbst nicht, dass er es ist.'],start});
+rules:['Alle sehen heimlich dasselbe Wort. Nur der Imposter nicht.','Reihum sagt jeder ein Wort dazu, um zu zeigen, dass er das Wort kennt. Der Imposter blufft mit. So geht es zweimal reihum. Danach entscheidet ihr: noch eine dritte Runde oder abstimmen.','Dann stimmt ihr ab. Wer erwischt wird, darf das Wort noch raten. Wer auf den Imposter gezeigt hat, bekommt 1 Punkt extra.','Für Profis: Im Modus „Fast gleiches Wort“ weiß der Imposter selbst nicht, dass er es ist.'],start});
 })();
