@@ -275,7 +275,15 @@ const euro=(n,short)=>{n=+n||0;const f=(x,d)=>x.toLocaleString('de-DE',{maximumF
 const parse=t=>{t=String(t).toLowerCase();const m=/mrd|milliard/.test(t)?1e9:/mio|million/.test(t)?1e6:/tsd|tausend/.test(t)?1e3:1;
  const d=t.replace(/[^\d.,]/g,'');if(!/\d/.test(d))return NaN;
  return parseFloat(d.replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'))*m};
-const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const norm=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^\p{L}\p{N}]/gu,'');
+// Vertippt? Ein Buchstabe Unterschied ab fünf, zwei ab acht Zeichen. Zahlen müssen genau stimmen
+const fast=(a,b)=>{const n=Math.min(a.length,b.length),max=n>7?2:n>4?1:0;if(!max||Math.abs(a.length-b.length)>max||a.replace(/\D/g,'')!==b.replace(/\D/g,''))return false;
+ let v=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const z=[i];for(let j=1;j<=b.length;j++)z[j]=Math.min(v[j]+1,z[j-1]+1,v[j-1]+(a[i-1]===b[j-1]?0:1));v=z}return v.at(-1)<=max};
+// Preisliste: Dieselbe Sache kostet immer dasselbe, auch anders geschrieben, in der Revanche oder nächste Woche. Claude nennt dafür den richtigen Namen (name)
+const WOCHE=7*864e5,art=c=>[S.mode,S.mode==='price'?S.norm?'n':S.rec?'r':'h':'',norm(c.t),c.y||''].join('|');
+const merke=(c,namen,x)=>{const l=Object.entries(store.get('teuer.preise',{})).filter(([,e])=>Date.now()-e.t<WOCHE);namen.filter(Boolean).forEach(n=>{const k=art(c)+'|'+n,i=l.findIndex(e=>e[0]===k);if(i>=0)l.splice(i,1);l.push([k,{...x,t:Date.now()}])});store.set('teuer.preise',Object.fromEntries(l.slice(-300)))};
+const bekannt=(c,n)=>{const e=n&&store.get('teuer.preise',{})[art(c)+'|'+n];return e&&Date.now()-e.t<WOCHE?e:null};
+const PREIS=['val','item','note','sub','web','url','name','inv'],preis=a=>Object.fromEntries(PREIS.map(k=>[k,a[k]]));
 const name=p=>S.names[p]||'Spieler '+(p+1);
 const R=()=>S.rounds[S.i];
 const N=()=>S.names.length,all=()=>S.names.map((_,p)=>p),order=()=>all().map(k=>(S.i+k)%N());
@@ -317,20 +325,22 @@ function prompt(r,p){
 3. Nennt die Antwort sonst ein konkretes Produkt, zählt dessen üblicher Preis.
 4. Nennt sie eine Art von Ding, nimm die Ausführung, die Privatleute am häufigsten kaufen, und die Mitte der üblichen Preisspanne. Kaufen Privatleute so etwas nie, nimm das meistverkaufte Modell. Beispiele: Flugzeug = neue Cessna 172, Diamant = natürlicher Einkaräter, Messer = Kochmesser.
 Zusätze wie "golden", "limitiert" oder "von einem Promi" ignorierst du. Sondermodelle, Einzelstücke, Auktionen und Rekorde zählen nicht, ausser Punkt 1 trifft zu. Es gilt der Neupreis in Deutschland mit Mehrwertsteuer und ohne Extras, bei Tieren der Preis beim seriösen Züchter, bei Fossilien und Fundstücken ein gewöhnliches Stück im Handel. Rechne in Euro um.
-Antworte nur mit einem JSON-Objekt: {"status":"ok" oder "invalid" (Antwort passt nicht zur Kategorie oder existiert nicht),"item":"genauer Name des typischen Beispiels","price_eur":Zahl ohne Punkte oder Währung,"note":"ein kurzer deutscher Satz, höchstens 20 Wörter","url":"https-Adresse der wichtigsten Quelle oder leer"}`;
- if(S.mode==='price')return head+`Gesucht: ${c.d}. Es zählt immer der HÖCHSTE belegte Preis, nie der Durchschnitt. ${S.rec?'Auch Auktionsrekorde, Einzelstücke und Oldtimer zählen.':'Bei Marken, Herstellern und Alltagsdingen zählt der höchste Neupreis, auch von limitierten Sondermodellen und Einzelstücken. Auktions- und Sammlerpreise zählen dann nicht. Wo es naturgemäss keinen Neupreis gibt (Kunst, Ablösen, Sammelstücke, Tiere, Immobilien, Getragenes), zählt der höchste gezahlte Preis.'} Nennt die Antwort eine Art von Ding (z. B. "Messer" bei Küchenutensil), such das teuerste echte Exemplar dieser Art, egal von welcher Marke, das noch zur Kategorie passt. Nennt sie ein konkretes Produkt, zählt der höchste Preis dieses Produkts. Rechne in Euro um. Bei Schätzungen nimm den am besten belegten Wert und sag das in note.
-Antworte nur mit einem JSON-Objekt: {"status":"ok" oder "invalid" (Antwort passt nicht zur Kategorie oder existiert nicht),"item":"genauer Name des teuersten Stücks","price_eur":Zahl ohne Punkte oder Währung,"note":"ein kurzer deutscher Satz, höchstens 20 Wörter","url":"https-Adresse der wichtigsten Quelle oder leer"}`;
+Antworte nur mit einem JSON-Objekt: {"status":"ok" oder "invalid" (Antwort passt nicht zur Kategorie oder existiert nicht),"name":"was gemeint ist, mit richtiger Schreibweise und so kurz wie üblich, z. B. Ferrari statt ferrati, Volkswagen statt VW. Bei Marken und Herstellern nur die Marke, ohne Modell","item":"genauer Name des typischen Beispiels","price_eur":Zahl ohne Punkte oder Währung,"note":"ein kurzer deutscher Satz, höchstens 20 Wörter","url":"https-Adresse der wichtigsten Quelle oder leer"}`;
+ if(S.mode==='price')return head+`Gesucht: ${c.d}. Es zählt immer der HÖCHSTE belegte Preis, nie der Durchschnitt. ${S.rec?'Auch Auktionsrekorde, Einzelstücke und Oldtimer zählen.':'Bei Marken, Herstellern und Alltagsdingen zählt der höchste Neupreis, auch von limitierten Sondermodellen und Einzelstücken. Auktions- und Sammlerpreise zählen dann nicht, auch keine Versteigerung eines Neuwagens für einen guten Zweck. Wo es naturgemäss keinen Neupreis gibt (Kunst, Ablösen, Sammelstücke, Tiere, Immobilien, Getragenes), zählt der höchste gezahlte Preis.'} Nennt die Antwort eine Art von Ding (z. B. "Messer" bei Küchenutensil), such das teuerste echte Exemplar dieser Art, egal von welcher Marke, das noch zur Kategorie passt. Nennt sie ein konkretes Produkt, zählt der höchste Preis dieses Produkts. Rechne in Euro um. Bei Schätzungen nimm den am besten belegten Wert und sag das in note.
+Antworte nur mit einem JSON-Objekt: {"status":"ok" oder "invalid" (Antwort passt nicht zur Kategorie oder existiert nicht),"name":"was gemeint ist, mit richtiger Schreibweise und so kurz wie üblich, z. B. Ferrari statt ferrati, Volkswagen statt VW. Ein genanntes Modell gehört dazu","item":"genauer Name des teuersten Stücks","price_eur":Zahl ohne Punkte oder Währung,"note":"ein kurzer deutscher Satz, höchstens 20 Wörter","url":"https-Adresse der wichtigsten Quelle oder leer"}`;
  return head+`Szenario: 100 Euro wurden Anfang ${c.y} (erster Handelstag) in diesen Wert investiert und bis heute gehalten. Ermittle den Kurs damals und den aktuellen Kurs, beide in derselben Währung und beide um Aktiensplits bereinigt, ohne Dividenden. Bei Firmennamen nimm die Aktie der Firma oder ihres Mutterkonzerns. Prüfe die Splits sorgfältig.
 status: "ok"; "not_listed" wenn der Wert Anfang ${c.y} noch nicht handelbar war; "bankrupt" wenn er inzwischen wertlos ist; "invalid" wenn die Antwort nicht zur Kategorie passt.
-Antworte nur mit einem JSON-Objekt: {"status":"...","item":"Name des Werts","start_price":Zahl,"end_price":Zahl,"currency":"z. B. USD","note":"ein kurzer deutscher Satz, höchstens 20 Wörter","url":"https-Adresse der wichtigsten Quelle oder leer"}`}
+Antworte nur mit einem JSON-Objekt: {"status":"...","name":"was gemeint ist, mit richtiger Schreibweise und so kurz wie üblich, z. B. Ferrari statt ferrati, Volkswagen statt VW","item":"Name des Werts","start_price":Zahl,"end_price":Zahl,"currency":"z. B. USD","note":"ein kurzer deutscher Satz, höchstens 20 Wörter","url":"https-Adresse der wichtigsten Quelle oder leer"}`}
 const ERR={not_granted:'Claude wurde nicht erlaubt. Lade die Seite neu und tippe auf Erlauben, oder trag den Preis selbst ein.',rate_limited:'Gerade zu viele Anfragen oder dein Claude-Limit ist erreicht. Warte kurz.',session_expired:'Bitte melde dich neu bei Claude an.',invalid_json:'Die Antwort war unlesbar. Versuch es nochmal.',refused:'Dazu wollte Claude nichts sagen. Trag den Preis selbst ein.',none:'Claude ist hier nicht erreichbar. Öffne die Seite in der Claude-App oder angemeldet auf claude.ai, oder trag den Preis selbst ein.',slow:'Claude braucht zu lange. Versuch es nochmal oder trag den Preis selbst ein.',shape:'Kein klarer Preis gefunden. Versuch es nochmal.'};
 // Höchstens zwei Suchen gleichzeitig, der Rest wartet in der Schlange
 let busy=0;const queue=[];
 function pump(){while(busy<2&&queue.length){const j=queue.shift();if(j.c.signal.aborted)continue;busy++;let out=false;
  const free=()=>{if(!out){out=true;busy--;pump()}};j.c.signal.addEventListener('abort',free);j.go().finally(free)}}
 const drop=id=>{const c=ctl[id];delete ctl[id];c?.abort()},stopAll=()=>Object.keys(ctl).forEach(drop);
-function lookup(ri,p){
- const r=S.rounds[ri],a=r.a[p],id=ri+'-'+p;drop(id);const c=ctl[id]=new AbortController();
+function lookup(ri,p,neu){
+ const r=S.rounds[ri],a=r.a[p],id=ri+'-'+p;drop(id);a.neu=neu;
+ const da=!neu&&bekannt(r.cat,norm(a.txt));if(da){delete a.err;delete a.cut;delete a.wait;delete anim[id];Object.assign(a,preis(da),{st:'ok'});save();return}
+ const c=ctl[id]=new AbortController();
  a.st='load';a.wait=1;a.t=Date.now();delete a.err;delete a.cut;a.val=null;delete anim[id];
  queue.push({c,go:()=>search(ri,p,r,a,id,c)});pump()}
 async function search(ri,p,r,a,id,c){
@@ -350,7 +360,11 @@ async function search(ri,p,r,a,id,c){
   if(!Number.isFinite(v)||v<0)throw{code:'shape'};
   let sub='';if(S.mode==='inv'&&j.status==='ok')sub=`Kurs ${num(j.start_price).toLocaleString('de-DE',{maximumSignificantDigits:4})} → ${num(j.end_price).toLocaleString('de-DE',{maximumSignificantDigits:4})} ${String(j.currency||'').slice(0,5)}`;
   const tag={invalid:'Zählt nicht: 0 €. ',bankrupt:'Wertlos geworden: 0 €. ',not_listed:'Gab es damals noch nicht, die 100 € bleiben liegen. '}[j.status]||'';
-  Object.assign(a,{st:'ok',val:v,item:String(j.item||a.txt).slice(0,120),note:tag+String(j.note||'').slice(0,260),sub,web,url:/^https:\/\//.test(j.url||'')?j.url:''});
+  const name=norm(String(j.name||'').slice(0,80)),x={val:v,name,item:String(j.item||a.txt).slice(0,120),note:tag+String(j.note||'').slice(0,260),sub,web,inv:j.status==='invalid',url:/^https:\/\//.test(j.url||'')?j.url:''};
+  // Schon ein Preis für dieselbe Sache da? Dann gilt der. Wer „Nochmal suchen“ tippt, ersetzt ihn für alle
+  const gleich=name?r.a.filter((b,q)=>q!==p&&b.st==='ok'&&b.name===name):[],gilt=gleich.find(b=>!b.inv),alt=a.neu?null:gilt?preis(gilt):bekannt(r.cat,name);
+  Object.assign(a,x,alt||{},{st:'ok'});if(!a.inv)gleich.forEach(b=>Object.assign(b,preis(a)));delete a.neu;
+  if(web&&!a.inv)merke(r.cat,[norm(a.txt),name],preis(a));
  }catch(e){if(!live())return;a.st='err';a.err=ERR[e?.code]||'Das hat nicht geklappt. Versuch es nochmal.';if(e?.code==='slow')drop(id)}
  finally{clearTimeout(clock)}
  if(S.fix===p&&S.i===ri&&a.st==='ok')S.fix=null;
@@ -439,7 +453,7 @@ const A={mic:(v,b)=>{mic(b,$('#ans'),$('#mh'));return 1},mode:v=>S.mode=v,n:v=>{
  skip:()=>{R().tipx=1},open:()=>{R().tipx=1},fast:()=>{if(rv)rv.fast=true;return 1},
  retryAll:()=>{S.fix=null;R().a.forEach((a,p)=>{if(a.st==='err')lookup(S.i,p)})},
  back:()=>{const p=order()[S.turn-1];drop(S.i+'-'+p);S.turn--;S.draft=R().a[p].txt;R().a[p]=blank()},
- retry:v=>{S.fix=null;lookup(S.i,+v)},fix:v=>{S.fix=S.fix===+v?null:+v},
+ retry:v=>{S.fix=null;lookup(S.i,+v,1)},fix:v=>{S.fix=S.fix===+v?null:+v},
  next:()=>{S.fix=null;if(S.i+1<S.rounds.length){S.i++;S.turn=0;S.draft='';S.phase='ask'}else S.phase='end';render(true);return 1}};
 app.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b)return;if(A[b.dataset.do](b.dataset.v,b)!==1)render();if(b.dataset.do==='own')$('#own')?.focus();if(b.dataset.do==='fix')$('#fix')?.focus()});
 app.addEventListener('input',e=>{const i=e.target.id;if(i==='ans')S.draft=e.target.value;save()});
@@ -451,10 +465,11 @@ app.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  else if(f.id==='ansf'){const t=$('#ans').value.trim(),p=who();
   if(!t)return $('#ae').textContent='Sag erst etwas.';
   if(R().a.some((a,q)=>q!==p&&a.txt&&(norm(a.txt)||a.txt)===(norm(t)||t)))return $('#ae').textContent='Das ist schon vergeben. Nimm etwas anderes.';
+  const wie=all().find(q=>q!==p&&R().a[q].txt&&fast(norm(R().a[q].txt),norm(t)));if(wie!=null&&S.doch!==norm(t)){S.doch=norm(t);return $('#ae').textContent=`Das klingt wie „${R().a[wie].txt}“ von ${name(wie)}. Nimm etwas anderes. Ist es wirklich etwas anderes, gib es nochmal ab.`}S.doch='';
   R().a[p]={...blank(),txt:t};S.draft='';S.own=false;lookup(S.i,p);
   if(S.turn===N()-1){S.phase='reveal';R().a.forEach((a,q)=>{if(a.cut)lookup(S.i,q)})}else S.turn++;render(true);$('#ans')?.focus({preventScroll:true})}
  else if(f.dataset.fix){const p=+f.dataset.fix,v=parse($('#fix').value);if(!Number.isFinite(v))return $('#fe').textContent='Bitte einen Betrag eingeben, z. B. 250.000.';
-  drop(S.i+'-'+p);Object.assign(R().a[p],{st:'ok',val:v,item:'',sub:'',url:'',web:null,note:'Von Hand eingetragen.'});S.fix=null;if(done(R()))R().tipx=1;render()}});
+  drop(S.i+'-'+p);{const n=R().a[p].name;R().a.forEach((b,q)=>{if(q===p||n&&b.name===n&&b.st==='ok')Object.assign(b,{st:'ok',val:v,item:'',sub:'',url:'',web:null,inv:false,note:'Von Hand eingetragen.'})})}S.fix=null;if(done(R()))R().tipx=1;render()}});
 const use=(async()=>{try{sample=await window.claude?.use?.('sample')??null}catch{}})();
 function start(d){const s=d;
  if(s?.v===1&&V[s.phase]){S=Object.assign(fresh(),s);
