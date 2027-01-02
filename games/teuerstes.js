@@ -282,7 +282,7 @@ const fast=(a,b)=>{const n=Math.min(a.length,b.length),max=n>7?2:n>4?1:0;if(!max
 // Preisliste: Dieselbe Sache kostet immer dasselbe, auch anders geschrieben, in der Revanche oder nächste Woche. Claude nennt dafür den richtigen Namen (name)
 const WOCHE=7*864e5,art=c=>[S.mode,S.mode==='price'?S.norm?'n':S.rec?'r':'h':'',norm(c.t),c.y||''].join('|');
 const merke=(c,namen,x)=>{const l=Object.entries(store.get('teuer.preise',{})).filter(([,e])=>Date.now()-e.t<WOCHE);namen.filter(Boolean).forEach(n=>{const k=art(c)+'|'+n,i=l.findIndex(e=>e[0]===k);if(i>=0)l.splice(i,1);l.push([k,{...x,t:Date.now()}])});store.set('teuer.preise',Object.fromEntries(l.slice(-300)))};
-const bekannt=(c,n)=>{const e=n&&store.get('teuer.preise',{})[art(c)+'|'+n];return e&&Date.now()-e.t<WOCHE?e:null};
+const bekannt=(c,n)=>{const l=store.get('teuer.preise',{}),k=art(c)+'|',d=n&&l[k+n],e=d?.name&&l[k+d.name]||d;return e&&Date.now()-e.t<WOCHE?e:null};
 const PREIS=['val','item','note','sub','web','url','name','inv'],preis=a=>Object.fromEntries(PREIS.map(k=>[k,a[k]]));
 const name=p=>S.names[p]||'Spieler '+(p+1);
 const R=()=>S.rounds[S.i];
